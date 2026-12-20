@@ -340,7 +340,7 @@ export default async function HomePage() {
         <section className="bg-brand-navy-dark px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-[76rem] items-center gap-14 lg:grid-cols-2">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl ring-1 ring-white/10">
-              <Image src="/team.webp" alt="L’équipe MotoPayee au travail" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+              <Image src="/team-desk.webp" alt="L’équipe MotoPayee autour d’un ordinateur affichant la plateforme" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
             </div>
             <div>
               <Eyebrow light>Pourquoi MotoPayee</Eyebrow>
