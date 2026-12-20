@@ -39,7 +39,7 @@ export default function RecommendationCarousel() {
     <div className="mt-14">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <span className="text-brand-amber text-xs font-bold uppercase tracking-widest">Pour vous</span>
+          <span className="eyebrow">Pour vous</span>
           <h2 className="text-2xl font-extrabold text-brand-navy mt-1">Recommandations</h2>
         </div>
         <Link href="/listings" className="text-sm font-semibold text-brand-green flex items-center gap-1 hover:gap-2 transition-all">
@@ -55,9 +55,9 @@ export default function RecommendationCarousel() {
           <Link
             key={l.id}
             href={`/listings/${l.id}`}
-            className="flex-shrink-0 w-56 snap-start bg-white border border-gray-200 rounded-2xl overflow-hidden hover:shadow-lg transition group"
+            className="flex-shrink-0 w-56 snap-start bg-white border border-slate-200 rounded-xl overflow-hidden hover:shadow-lg transition group"
           >
-            <div className="h-32 bg-gray-100 flex items-center justify-center">
+            <div className="h-32 bg-slate-100 flex items-center justify-center">
               {l.media && l.media.length > 0 ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
@@ -66,16 +66,16 @@ export default function RecommendationCarousel() {
                   className="w-full h-full object-cover group-hover:scale-105 transition-transform"
                 />
               ) : (
-                <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-10 h-10 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
               )}
             </div>
             <div className="p-3">
-              <p className="text-sm font-bold text-gray-900 truncate">
+              <p className="text-sm font-bold text-slate-900 truncate">
                 {l.vehicle ? `${l.vehicle.year} ${l.vehicle.make} ${l.vehicle.model}` : 'Véhicule'}
               </p>
-              <p className="text-xs text-gray-400 mt-0.5">
+              <p className="text-xs text-slate-400 mt-0.5">
                 {l.vehicle ? `${l.vehicle.mileage_km.toLocaleString()} km` : ''}
               </p>
               <p className="text-sm font-extrabold text-brand-navy mt-2">{formatXAF(l.asking_price)}</p>

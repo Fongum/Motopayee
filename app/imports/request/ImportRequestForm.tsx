@@ -121,7 +121,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
           <input type="hidden" value={form.offerId} readOnly />
         )}
         <div>
-          <label htmlFor="make" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="make" className="block text-sm font-medium text-slate-700 mb-2">
             Marque
           </label>
           <input
@@ -130,12 +130,12 @@ export default function ImportRequestForm({ initialValues }: Props) {
             onChange={(event) => update('make', event.target.value)}
             required
             placeholder="Toyota"
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="model" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="model" className="block text-sm font-medium text-slate-700 mb-2">
             Modèle
           </label>
           <input
@@ -143,12 +143,12 @@ export default function ImportRequestForm({ initialValues }: Props) {
             value={form.model}
             onChange={(event) => update('model', event.target.value)}
             placeholder="RAV4"
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="yearMin" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="yearMin" className="block text-sm font-medium text-slate-700 mb-2">
             Année minimum
           </label>
           <input
@@ -159,12 +159,12 @@ export default function ImportRequestForm({ initialValues }: Props) {
             value={form.yearMin}
             onChange={(event) => update('yearMin', event.target.value)}
             placeholder="2016"
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="yearMax" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="yearMax" className="block text-sm font-medium text-slate-700 mb-2">
             Année maximum
           </label>
           <input
@@ -175,12 +175,12 @@ export default function ImportRequestForm({ initialValues }: Props) {
             value={form.yearMax}
             onChange={(event) => update('yearMax', event.target.value)}
             placeholder="2021"
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="budgetMaxXaf" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="budgetMaxXaf" className="block text-sm font-medium text-slate-700 mb-2">
             Budget max (XAF)
           </label>
           <input
@@ -192,19 +192,19 @@ export default function ImportRequestForm({ initialValues }: Props) {
             onChange={(event) => update('budgetMaxXaf', event.target.value)}
             required
             placeholder="12000000"
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           />
         </div>
 
         <div>
-          <label htmlFor="bodyType" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="bodyType" className="block text-sm font-medium text-slate-700 mb-2">
             Type de carrosserie
           </label>
           <select
             id="bodyType"
             value={form.bodyType}
             onChange={(event) => update('bodyType', event.target.value as FormState['bodyType'])}
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           >
             {BODY_TYPES.map((option) => (
               <option key={option.label} value={option.value}>
@@ -215,14 +215,14 @@ export default function ImportRequestForm({ initialValues }: Props) {
         </div>
 
         <div>
-          <label htmlFor="fuelType" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="fuelType" className="block text-sm font-medium text-slate-700 mb-2">
             Carburant
           </label>
           <select
             id="fuelType"
             value={form.fuelType}
             onChange={(event) => update('fuelType', event.target.value as FormState['fuelType'])}
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           >
             {FUEL_TYPES.map((option) => (
               <option key={option.label} value={option.value}>
@@ -233,14 +233,14 @@ export default function ImportRequestForm({ initialValues }: Props) {
         </div>
 
         <div>
-          <label htmlFor="transmission" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="transmission" className="block text-sm font-medium text-slate-700 mb-2">
             Transmission
           </label>
           <select
             id="transmission"
             value={form.transmission}
             onChange={(event) => update('transmission', event.target.value as FormState['transmission'])}
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           >
             {TRANSMISSIONS.map((option) => (
               <option key={option.label} value={option.value}>
@@ -251,7 +251,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
         </div>
 
         <div>
-          <label htmlFor="colorPreferences" className="block text-sm font-medium text-gray-700 mb-2">
+          <label htmlFor="colorPreferences" className="block text-sm font-medium text-slate-700 mb-2">
             Préférences de couleur
           </label>
           <input
@@ -259,13 +259,13 @@ export default function ImportRequestForm({ initialValues }: Props) {
             value={form.colorPreferences}
             onChange={(event) => update('colorPreferences', event.target.value)}
             placeholder="Blanc, noir, argent"
-            className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+            className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           />
         </div>
       </div>
 
       <div>
-        <label htmlFor="notes" className="block text-sm font-medium text-gray-700 mb-2">
+        <label htmlFor="notes" className="block text-sm font-medium text-slate-700 mb-2">
           Notes complémentaires
         </label>
         <textarea
@@ -274,27 +274,27 @@ export default function ImportRequestForm({ initialValues }: Props) {
           onChange={(event) => update('notes', event.target.value)}
           rows={5}
           placeholder="Kilométrage souhaité, préférence de titre, enchères uniquement, délai d'arrivée, etc."
-          className="w-full rounded-2xl border border-gray-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
+          className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
         />
       </div>
 
       {error && (
-        <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+        <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
           {error}
         </div>
       )}
 
-      <div className="flex items-center justify-between gap-4 rounded-2xl border border-blue-100 bg-blue-50 px-5 py-4">
+      <div className="flex items-center justify-between gap-4 rounded-xl border border-blue-100 bg-blue-50 px-5 py-4">
         <div>
           <p className="text-sm font-semibold text-brand-navy">Demande d&apos;import USA</p>
-          <p className="text-xs text-gray-600">
+          <p className="text-xs text-slate-600">
             MotoPayee examinera vos critères et préparera un devis auprès de notre partenaire d&apos;approvisionnement américain de confiance.
           </p>
         </div>
         <button
           type="submit"
           disabled={submitting}
-          className="rounded-xl bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy-dark disabled:opacity-60"
+          className="rounded-lg bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy-dark disabled:opacity-60"
         >
           {submitting ? 'Envoi...' : 'Envoyer la demande'}
         </button>

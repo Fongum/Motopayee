@@ -3,7 +3,7 @@ import { requireAdminPage } from '@/lib/auth/admin-access';
 import type { Metadata } from 'next';
 import AdminReviewActions from './AdminReviewActions';
 
-export const metadata: Metadata = { title: 'Modération des avis — MotoPayee' };
+export const metadata: Metadata = { title: 'Modération des avis' };
 
 const STATUS_FR: Record<string, { label: string; cls: string }> = {
   published: { label: 'Publié', cls: 'bg-green-100 text-green-700' },

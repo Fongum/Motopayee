@@ -27,7 +27,7 @@ export default function CallContactButton({
       onClick={() => {
         if (surface) trackContact({ surface, channel: 'call', listingId, hireListingId });
       }}
-      className={className ?? 'inline-flex items-center justify-center border border-gray-300 text-gray-700 font-medium px-4 py-2.5 rounded-xl hover:bg-gray-50 transition text-sm'}
+      className={className ?? 'inline-flex items-center justify-center border border-slate-300 text-slate-700 font-medium px-4 py-2.5 rounded-lg hover:bg-slate-50 transition text-sm'}
     >
       {label}
     </a>

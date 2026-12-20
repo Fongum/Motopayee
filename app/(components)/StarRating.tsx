@@ -14,7 +14,7 @@ export default function StarRating({ rating, count, size = 'sm' }: Props) {
         {stars.map((s) => (
           <svg
             key={s}
-            className={`${px} ${s <= Math.round(rating) ? 'text-amber-400' : 'text-gray-200'}`}
+            className={`${px} ${s <= Math.round(rating) ? 'text-amber-400' : 'text-slate-200'}`}
             fill="currentColor"
             viewBox="0 0 20 20"
           >
@@ -23,12 +23,12 @@ export default function StarRating({ rating, count, size = 'sm' }: Props) {
         ))}
       </div>
       {rating > 0 && (
-        <span className={`font-semibold ${size === 'sm' ? 'text-xs text-gray-600' : 'text-sm text-gray-700'}`}>
+        <span className={`font-semibold ${size === 'sm' ? 'text-xs text-slate-600' : 'text-sm text-slate-700'}`}>
           {rating.toFixed(1)}
         </span>
       )}
       {count !== undefined && (
-        <span className={`${size === 'sm' ? 'text-[10px]' : 'text-xs'} text-gray-400`}>
+        <span className={`${size === 'sm' ? 'text-[10px]' : 'text-xs'} text-slate-400`}>
           ({count})
         </span>
       )}

@@ -30,7 +30,7 @@ export default function PhotoGallery({ photos }: Props) {
 
   if (photos.length === 0) {
     return (
-      <div className="bg-gray-100 rounded-2xl h-64 md:h-96 flex items-center justify-center text-gray-400">
+      <div className="bg-slate-100 rounded-xl h-64 md:h-96 flex items-center justify-center text-slate-400">
         <span>Pas de photo disponible</span>
       </div>
     );
@@ -40,7 +40,7 @@ export default function PhotoGallery({ photos }: Props) {
     <>
       {/* Main photo */}
       <div
-        className="bg-gray-100 rounded-2xl h-64 md:h-96 overflow-hidden cursor-pointer relative group"
+        className="bg-slate-100 rounded-xl h-64 md:h-96 overflow-hidden cursor-pointer relative group"
         onClick={() => setLightboxIndex(0)}
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -66,7 +66,7 @@ export default function PhotoGallery({ photos }: Props) {
             <button
               key={p.id}
               onClick={() => setLightboxIndex(i + 1)}
-              className="w-20 h-16 bg-gray-200 rounded-lg flex-shrink-0 overflow-hidden hover:ring-2 hover:ring-brand-green transition"
+              className="w-20 h-16 bg-slate-200 rounded-lg flex-shrink-0 overflow-hidden hover:ring-2 hover:ring-brand-green transition"
             >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
@@ -81,7 +81,7 @@ export default function PhotoGallery({ photos }: Props) {
           {photos.length > 6 && (
             <button
               onClick={() => setLightboxIndex(6)}
-              className="w-20 h-16 bg-gray-800 rounded-lg flex-shrink-0 flex items-center justify-center text-white text-xs font-bold"
+              className="w-20 h-16 bg-slate-800 rounded-lg flex-shrink-0 flex items-center justify-center text-white text-xs font-bold"
             >
               +{photos.length - 6}
             </button>

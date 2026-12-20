@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { rowOrNull } from '@/lib/query-result';
 import type { Metadata } from 'next';
+import { SITE_URL } from '@/lib/site';
 import Navbar from '../../(components)/Navbar';
 import Footer from '../../(components)/Footer';
 import { supabaseAdmin, getCurrentUser } from '@/lib/auth/server';
@@ -68,9 +69,9 @@ async function getReviews(ownerId: string): Promise<ReviewData[]> {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const listing = await getListing(params.id);
-  if (!listing) return { title: 'Non trouvé — MotoPayee' };
+  if (!listing) return { title: 'Non trouvé' };
   return {
-    title: `${listing.year} ${listing.make} ${listing.model} à louer — MotoPayee`,
+    title: `${listing.year} ${listing.make} ${listing.model} à louer`,
     description: `Louez ${listing.year} ${listing.make} ${listing.model} à ${listing.city}. ${formatXAF(listing.daily_rate)}/jour.`,
   };
 }
@@ -118,20 +119,20 @@ export default async function HireDetailPage({ params }: Props) {
       }} />
       <Navbar />
       <ViewTracker listingId={listing.id} entityType="hire_listing" />
-      <main className="bg-gray-50 min-h-screen">
-        <div className="max-w-7xl mx-auto px-4 py-8">
+      <main className="bg-slate-50 min-h-screen">
+        <div className="container-page py-8">
           {/* Breadcrumb */}
-          <nav className="text-sm text-gray-400 mb-6">
-            <a href="/hire" className="hover:text-brand-navy">Location</a>
-            <span className="mx-2">/</span>
-            <span className="text-gray-600">{listing.year} {listing.make} {listing.model}</span>
+          <nav aria-label="Fil d’Ariane" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+            <a href="/" className="hover:text-brand-navy">Accueil</a><span aria-hidden className="text-slate-300">/</span><a href="/hire" className="hover:text-brand-navy">Louer</a>
+            <span aria-hidden className="text-slate-300">/</span>
+            <span className="text-slate-600">{listing.year} {listing.make} {listing.model}</span>
           </nav>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
             {/* Left — Photos + Details */}
             <div className="lg:col-span-2 space-y-6">
               {/* Photo gallery */}
-              <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden p-3">
+              <div className="bg-white rounded-xl border border-slate-200 overflow-hidden p-3">
                 <PhotoGallery
                   photos={(listing.media ?? []).map((m) => ({
                     id: m.id,
@@ -142,20 +143,20 @@ export default async function HireDetailPage({ params }: Props) {
               </div>
 
               {/* Vehicle details */}
-              <div className="bg-white rounded-2xl border border-gray-200 p-6">
+              <div className="bg-white rounded-xl border border-slate-200 p-6">
                 <div className="flex items-start justify-between gap-3 mb-1">
-                  <h1 className="text-2xl font-extrabold text-brand-navy">
+                  <h1 className="text-2xl font-semibold text-brand-navy">
                     {listing.year} {listing.make} {listing.model}
                   </h1>
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <CompareButton item={{ id: listing.id, type: 'hire', label: `${listing.year} ${listing.make} ${listing.model}` }} />
                     <WhatsAppShareButton
-                      text={`Louez ce ${listing.year} ${listing.make} ${listing.model} sur MotoPayee ! ${process.env.NEXT_PUBLIC_APP_URL}/hire/${listing.id}`}
+                      text={`Louez ce ${listing.year} ${listing.make} ${listing.model} sur MotoPayee ! ${SITE_URL}/hire/${listing.id}`}
                       compact
                     />
                   </div>
                 </div>
-                <p className="text-gray-400 text-sm mb-6 flex items-center gap-2">
+                <p className="text-slate-400 text-sm mb-6 flex items-center gap-2">
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -167,32 +168,32 @@ export default async function HireDetailPage({ params }: Props) {
 
                 {/* Specs grid */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-6">
-                  <div className="bg-gray-50 rounded-xl p-3 text-center">
-                    <p className="text-[10px] text-gray-400 uppercase font-semibold">Carburant</p>
-                    <p className="text-sm font-bold text-gray-800">{FUEL_FR[listing.fuel_type]}</p>
+                  <div className="bg-slate-50 rounded-lg p-3 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold">Carburant</p>
+                    <p className="text-sm font-bold text-slate-800">{FUEL_FR[listing.fuel_type]}</p>
                   </div>
-                  <div className="bg-gray-50 rounded-xl p-3 text-center">
-                    <p className="text-[10px] text-gray-400 uppercase font-semibold">Boîte</p>
-                    <p className="text-sm font-bold text-gray-800">{listing.transmission === 'automatic' ? 'Automatique' : 'Manuelle'}</p>
+                  <div className="bg-slate-50 rounded-lg p-3 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold">Boîte</p>
+                    <p className="text-sm font-bold text-slate-800">{listing.transmission === 'automatic' ? 'Automatique' : 'Manuelle'}</p>
                   </div>
-                  <div className="bg-gray-50 rounded-xl p-3 text-center">
-                    <p className="text-[10px] text-gray-400 uppercase font-semibold">Places</p>
-                    <p className="text-sm font-bold text-gray-800">{listing.seats}</p>
+                  <div className="bg-slate-50 rounded-lg p-3 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold">Places</p>
+                    <p className="text-sm font-bold text-slate-800">{listing.seats}</p>
                   </div>
-                  <div className="bg-gray-50 rounded-xl p-3 text-center">
-                    <p className="text-[10px] text-gray-400 uppercase font-semibold">Type</p>
-                    <p className="text-sm font-bold text-gray-800">{HIRE_TYPE_FR[listing.hire_type]}</p>
+                  <div className="bg-slate-50 rounded-lg p-3 text-center">
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold">Type</p>
+                    <p className="text-sm font-bold text-slate-800">{HIRE_TYPE_FR[listing.hire_type]}</p>
                   </div>
                   {listing.engine_cc && (
-                    <div className="bg-gray-50 rounded-xl p-3 text-center">
-                      <p className="text-[10px] text-gray-400 uppercase font-semibold">Moteur</p>
-                      <p className="text-sm font-bold text-gray-800">{listing.engine_cc} cc</p>
+                    <div className="bg-slate-50 rounded-lg p-3 text-center">
+                      <p className="text-[10px] text-slate-400 uppercase font-semibold">Moteur</p>
+                      <p className="text-sm font-bold text-slate-800">{listing.engine_cc} cc</p>
                     </div>
                   )}
                   {listing.color && (
-                    <div className="bg-gray-50 rounded-xl p-3 text-center">
-                      <p className="text-[10px] text-gray-400 uppercase font-semibold">Couleur</p>
-                      <p className="text-sm font-bold text-gray-800">{listing.color}</p>
+                    <div className="bg-slate-50 rounded-lg p-3 text-center">
+                      <p className="text-[10px] text-slate-400 uppercase font-semibold">Couleur</p>
+                      <p className="text-sm font-bold text-slate-800">{listing.color}</p>
                     </div>
                   )}
                 </div>
@@ -200,15 +201,15 @@ export default async function HireDetailPage({ params }: Props) {
                 {/* Description */}
                 {listing.description && (
                   <div className="mb-6">
-                    <h2 className="text-sm font-bold text-gray-800 mb-2">Description</h2>
-                    <p className="text-sm text-gray-600 whitespace-pre-line">{listing.description}</p>
+                    <h2 className="text-sm font-bold text-slate-800 mb-2">Description</h2>
+                    <p className="text-sm text-slate-600 whitespace-pre-line">{listing.description}</p>
                   </div>
                 )}
 
                 {/* Features */}
                 {features.length > 0 && (
                   <div className="mb-6">
-                    <h2 className="text-sm font-bold text-gray-800 mb-2">Équipements</h2>
+                    <h2 className="text-sm font-bold text-slate-800 mb-2">Équipements</h2>
                     <div className="flex flex-wrap gap-2">
                       {features.map((f, i) => (
                         <span key={i} className="bg-blue-50 text-blue-700 text-xs font-medium px-3 py-1 rounded-full">
@@ -222,21 +223,21 @@ export default async function HireDetailPage({ params }: Props) {
                 {/* Conditions */}
                 {listing.conditions && (
                   <div>
-                    <h2 className="text-sm font-bold text-gray-800 mb-2">Conditions de location</h2>
-                    <p className="text-sm text-gray-600 whitespace-pre-line">{listing.conditions}</p>
+                    <h2 className="text-sm font-bold text-slate-800 mb-2">Conditions de location</h2>
+                    <p className="text-sm text-slate-600 whitespace-pre-line">{listing.conditions}</p>
                   </div>
                 )}
               </div>
 
               {/* Owner info */}
-              <div className="bg-white rounded-2xl border border-gray-200 p-6">
-                <h2 className="text-sm font-bold text-gray-800 mb-3">Propriétaire</h2>
+              <div className="bg-white rounded-xl border border-slate-200 p-6">
+                <h2 className="text-sm font-bold text-slate-800 mb-3">Propriétaire</h2>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-brand-navy rounded-full flex items-center justify-center text-white font-bold">
                     {listing.owner?.full_name?.[0] ?? '?'}
                   </div>
                   <div>
-                    <p className="font-semibold text-gray-800">
+                    <p className="font-semibold text-slate-800">
                       {listing.owner?.full_name ?? 'Propriétaire'}
                     </p>
                     <SellerTrustBadge
@@ -254,13 +255,13 @@ export default async function HireDetailPage({ params }: Props) {
                       label="WhatsApp"
                       surface="hire"
                       hireListingId={listing.id}
-                      className="flex-1 inline-flex items-center justify-center gap-2 bg-[#25D366] text-white font-semibold px-4 py-2.5 rounded-xl hover:bg-[#1da851] transition text-sm"
+                      className="flex-1 inline-flex items-center justify-center gap-2 bg-[#25D366] text-white font-semibold px-4 py-2.5 rounded-lg hover:bg-[#1da851] transition text-sm"
                     />
                     <CallContactButton
                       phone={listing.owner.phone}
                       surface="hire"
                       hireListingId={listing.id}
-                      className="flex-1 text-center border border-gray-300 text-gray-700 font-medium py-2.5 rounded-xl hover:bg-gray-50 transition text-sm"
+                      className="flex-1 text-center border border-slate-300 text-slate-700 font-medium py-2.5 rounded-lg hover:bg-slate-50 transition text-sm"
                     />
                   </div>
                 )}
@@ -281,8 +282,8 @@ export default async function HireDetailPage({ params }: Props) {
               </div>
 
               {/* Reviews section */}
-              <div className="bg-white rounded-2xl border border-gray-200 p-6">
-                <h2 className="text-sm font-bold text-gray-800 mb-3">Avis ({reviews.length})</h2>
+              <div className="bg-white rounded-xl border border-slate-200 p-6">
+                <h2 className="text-sm font-bold text-slate-800 mb-3">Avis ({reviews.length})</h2>
                 {reviews.length > 0 ? (
                   <div className="space-y-3 mb-4">
                     {reviews.map((r) => (
@@ -290,7 +291,7 @@ export default async function HireDetailPage({ params }: Props) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-gray-400 mb-4">Aucun avis.</p>
+                  <p className="text-xs text-slate-400 mb-4">Aucun avis.</p>
                 )}
                 {user && user.id !== listing.owner_id && (
                   <ReviewForm entityType="hire_listing" entityId={listing.id} reviewedId={listing.owner_id} />
@@ -301,46 +302,46 @@ export default async function HireDetailPage({ params }: Props) {
             {/* Right — Pricing + Booking */}
             <div className="space-y-6">
               {/* Pricing card */}
-              <div className="bg-white rounded-2xl border border-gray-200 p-6 sticky top-20">
+              <div className="bg-white rounded-xl border border-slate-200 p-6 sticky top-20">
                 <div className="mb-4">
-                  <p className="text-3xl font-extrabold text-gray-900">{formatXAF(listing.daily_rate)}<span className="text-sm font-normal text-gray-400">/jour</span></p>
+                  <p className="text-3xl font-extrabold text-slate-900">{formatXAF(listing.daily_rate)}<span className="text-sm font-normal text-slate-400">/jour</span></p>
                 </div>
 
                 <div className="space-y-2 mb-4">
                   {listing.weekly_rate && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Tarif hebdomadaire</span>
+                      <span className="text-slate-500">Tarif hebdomadaire</span>
                       <span className="font-semibold">{formatXAF(listing.weekly_rate)}</span>
                     </div>
                   )}
                   {listing.monthly_rate && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Tarif mensuel</span>
+                      <span className="text-slate-500">Tarif mensuel</span>
                       <span className="font-semibold">{formatXAF(listing.monthly_rate)}</span>
                     </div>
                   )}
                   {listing.deposit_amount > 0 && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Caution (versée au propriétaire)</span>
+                      <span className="text-slate-500">Caution (versée au propriétaire)</span>
                       <span className="font-semibold">{formatXAF(listing.deposit_amount)}</span>
                     </div>
                   )}
                   {listing.driver_daily_rate && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-gray-500">Chauffeur/jour</span>
+                      <span className="text-slate-500">Chauffeur/jour</span>
                       <span className="font-semibold">+{formatXAF(listing.driver_daily_rate)}</span>
                     </div>
                   )}
                 </div>
 
-                <div className="border-t border-gray-100 pt-4 mb-4 space-y-1">
+                <div className="border-t border-slate-100 pt-4 mb-4 space-y-1">
                   {listing.mileage_limit_per_day_km && (
-                    <p className="text-xs text-gray-400">
+                    <p className="text-xs text-slate-400">
                       Limite: {listing.mileage_limit_per_day_km} km/jour
                       {listing.extra_km_charge ? ` (${formatXAF(listing.extra_km_charge)}/km suppl.)` : ''}
                     </p>
                   )}
-                  <p className="text-xs text-gray-400">
+                  <p className="text-xs text-slate-400">
                     Durée min: {listing.min_hire_days} jour{listing.min_hire_days > 1 ? 's' : ''}
                     {listing.max_hire_days ? ` — max: ${listing.max_hire_days} jours` : ''}
                   </p>

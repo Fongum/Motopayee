@@ -23,7 +23,7 @@ export default function StarInput({ value, onChange }: Props) {
         >
           <svg
             className={`w-8 h-8 transition-colors ${
-              s <= (hover || value) ? 'text-amber-400' : 'text-gray-200'
+              s <= (hover || value) ? 'text-amber-400' : 'text-slate-200'
             } hover:text-amber-300`}
             fill="currentColor"
             viewBox="0 0 20 20"

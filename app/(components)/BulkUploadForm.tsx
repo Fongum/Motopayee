@@ -43,7 +43,7 @@ export default function BulkUploadForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-2">
+        <label className="block text-sm font-medium text-slate-700 mb-2">
           Données CSV
         </label>
         <textarea
@@ -54,7 +54,7 @@ export default function BulkUploadForm() {
             'make,model,year,mileage_km,fuel_type,transmission,asking_price,zone,city,color\n' +
             'Toyota,Corolla,2018,45000,petrol,manual,4500000,A,Yaoundé,Blanc'
           }
-          className="w-full font-mono text-xs border border-gray-200 rounded-xl p-4 focus:outline-none focus:ring-2 focus:ring-blue-300 resize-y"
+          className="w-full font-mono text-xs border border-slate-200 rounded-lg p-4 focus:outline-none focus:ring-2 focus:ring-blue-300 resize-y"
           required
         />
       </div>
@@ -76,7 +76,7 @@ export default function BulkUploadForm() {
             )}
           </div>
           {result.errors.length > 0 && (
-            <div className="bg-red-50 border border-red-100 rounded-xl p-4 space-y-1">
+            <div className="bg-red-50 border border-red-100 rounded-lg p-4 space-y-1">
               <p className="text-xs font-semibold text-red-700 mb-2">Lignes en erreur :</p>
               {result.errors.map(err => (
                 <p key={err.row} className="text-xs text-red-600">
@@ -86,7 +86,7 @@ export default function BulkUploadForm() {
             </div>
           )}
           {result.created > 0 && (
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-slate-500">
               Les annonces créées ont le statut <em>brouillon</em>. Soumettez les documents de
               propriété pour chaque annonce depuis votre tableau de bord.
             </p>
@@ -97,7 +97,7 @@ export default function BulkUploadForm() {
       <button
         type="submit"
         disabled={loading || !csv.trim()}
-        className="w-full bg-brand-navy text-white text-sm font-semibold py-3 rounded-xl hover:bg-brand-navy-dark disabled:opacity-50"
+        className="w-full bg-brand-navy text-white text-sm font-semibold py-3 rounded-lg hover:bg-brand-navy-dark disabled:opacity-50"
       >
         {loading ? 'Téléversement...' : 'Importer les annonces'}
       </button>

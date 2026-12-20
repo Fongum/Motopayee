@@ -39,9 +39,9 @@ export default async function ImportRequestPage({
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-gray-50 py-12">
-        <div className="mx-auto flex max-w-5xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
-          <section className="rounded-[2rem] bg-brand-navy-dark px-8 py-10 text-white shadow-xl">
+      <main className="min-h-screen bg-slate-50 py-12">
+        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 sm:px-6 lg:px-8">
+          <section className="rounded-xl bg-brand-navy-dark px-8 py-10 text-white">
             <span className="inline-flex rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.25em] text-blue-100">
               Import assisté
             </span>
@@ -55,11 +55,11 @@ export default async function ImportRequestPage({
           </section>
 
           <section className="grid gap-6 lg:grid-cols-[1.6fr,1fr]">
-            <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+            <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               {isBuyer ? (
                 <>
                   {linkedOffer?.data && (
-                    <div className="mb-6 rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-800">
+                    <div className="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-800">
                       Demande de devis pour <span className="font-semibold">{linkedOffer.data.headline}</span>. Vous pouvez ajuster les critères avant d&apos;envoyer.
                     </div>
                   )}
@@ -67,20 +67,20 @@ export default async function ImportRequestPage({
                 </>
               ) : !user ? (
                 <div className="space-y-4">
-                  <h2 className="text-xl font-semibold text-gray-900">Compte acheteur requis</h2>
-                  <p className="text-sm leading-7 text-gray-600">
+                  <h2 className="text-xl font-semibold text-slate-900">Compte acheteur requis</h2>
+                  <p className="text-sm leading-7 text-slate-600">
                     Ce parcours est réservé aux comptes acheteurs car les demandes font partie de votre historique d&apos;achat MotoPayee.
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <Link
                       href="/login"
-                      className="rounded-xl bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy-dark"
+                      className="rounded-lg bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy-dark"
                     >
                       Connexion
                     </Link>
                     <Link
                       href="/register?role=buyer"
-                      className="rounded-xl border border-gray-300 px-5 py-3 text-sm font-semibold text-gray-700 hover:bg-gray-50"
+                      className="rounded-lg border border-slate-300 px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50"
                     >
                       Créer un compte acheteur
                     </Link>
@@ -88,14 +88,14 @@ export default async function ImportRequestPage({
                 </div>
               ) : (
                 <div className="space-y-4">
-                  <h2 className="text-xl font-semibold text-gray-900">Passez sur un compte acheteur</h2>
-                  <p className="text-sm leading-7 text-gray-600">
+                  <h2 className="text-xl font-semibold text-slate-900">Passez sur un compte acheteur</h2>
+                  <p className="text-sm leading-7 text-slate-600">
                     Votre compte actuel a le rôle <span className="font-semibold capitalize">{user.role.replace(/_/g, ' ')}</span>.
                     Les demandes d&apos;import ne peuvent être envoyées que depuis un compte acheteur.
                   </p>
                   <Link
                     href="/"
-                    className="inline-flex rounded-xl bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy-dark"
+                    className="inline-flex rounded-lg bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy-dark"
                   >
                     Retour à l&apos;accueil
                   </Link>
@@ -104,9 +104,9 @@ export default async function ImportRequestPage({
             </div>
 
             <aside className="space-y-5">
-              <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm">
-                <h2 className="text-lg font-semibold text-gray-900">La suite</h2>
-                <ol className="mt-4 space-y-3 text-sm leading-6 text-gray-600">
+              <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+                <h2 className="text-lg font-semibold text-slate-900">La suite</h2>
+                <ol className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
                   <li>1. MotoPayee examine votre demande.</li>
                   <li>2. Nous recherchons des options correspondantes avec notre partenaire américain.</li>
                   <li>3. Vous recevez un devis incluant le transport et une estimation des douanes.</li>
@@ -114,7 +114,7 @@ export default async function ImportRequestPage({
                 </ol>
               </div>
 
-              <div className="rounded-[2rem] border border-amber-200 bg-amber-50 p-6 shadow-sm">
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 shadow-sm">
                 <h2 className="text-lg font-semibold text-amber-900">Important</h2>
                 <p className="mt-3 text-sm leading-6 text-amber-800">
                   Le dédouanement au Cameroun peut rester géré par l&apos;acheteur, mais les dates d&apos;expédition, frais portuaires et

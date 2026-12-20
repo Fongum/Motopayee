@@ -5,7 +5,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Statistiques de l\'annonce — MotoPayee',
+  title: 'Statistiques de l\'annonce',
 };
 
 interface DayData { date: string; count: number }
