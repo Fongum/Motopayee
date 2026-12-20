@@ -74,50 +74,50 @@ export default function LeadCaptureForm({
 
       <div className={`grid gap-4 ${compact ? '' : 'md:grid-cols-2'}`}>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Nom</span>
-          <input name="name" required className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+          <span className="text-xs font-medium text-slate-600">Nom</span>
+          <input name="name" required className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </label>
         {!compact && (
           <label className="block">
-            <span className="text-xs font-medium text-gray-600">Entreprise</span>
-            <input name="business_name" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+            <span className="text-xs font-medium text-slate-600">Entreprise</span>
+            <input name="business_name" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </label>
         )}
       </div>
 
       <div className={`grid gap-4 ${compact ? '' : 'md:grid-cols-3'}`}>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Telephone</span>
-          <input name="phone" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+          <span className="text-xs font-medium text-slate-600">Téléphone</span>
+          <input name="phone" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Email</span>
-          <input name="email" type="email" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+          <span className="text-xs font-medium text-slate-600">Email</span>
+          <input name="email" type="email" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-gray-600">Ville</span>
-          <input name="city" placeholder="Ex: Yaounde" className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+          <span className="text-xs font-medium text-slate-600">Ville</span>
+          <input name="city" placeholder="Ex: Yaounde" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </label>
       </div>
 
       <label className="block">
-        <span className="text-xs font-medium text-gray-600">Objectif</span>
+        <span className="text-xs font-medium text-slate-600">Objectif</span>
         <input
           name="interest"
           defaultValue={defaultInterest}
-          className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+          className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
         />
       </label>
 
       <label className="block">
-        <span className="text-xs font-medium text-gray-600">Notes</span>
-        <textarea name="notes" rows={3} className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm" />
+        <span className="text-xs font-medium text-slate-600">Notes</span>
+        <textarea name="notes" rows={3} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
       </label>
 
       <button
         type="submit"
         disabled={state === 'submitting'}
-        className="w-full rounded-xl bg-brand-green px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark disabled:opacity-60"
+        className="w-full rounded-lg bg-brand-green px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark disabled:opacity-60"
       >
         {state === 'submitting' ? 'Envoi...' : 'Envoyer'}
       </button>

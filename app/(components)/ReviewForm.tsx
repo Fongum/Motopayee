@@ -43,41 +43,41 @@ export default function ReviewForm({ entityType, entityId, reviewedId }: Props) 
 
   if (success) {
     return (
-      <div className="bg-green-50 border border-green-200 rounded-xl p-4 text-center">
+      <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
         <p className="text-green-700 font-semibold text-sm">Merci pour votre avis !</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={handleSubmit} className="bg-gray-50 rounded-xl border border-gray-200 p-4 space-y-4">
-      <h3 className="font-bold text-sm text-gray-800">Laisser un avis</h3>
+    <form onSubmit={handleSubmit} className="bg-slate-50 rounded-lg border border-slate-200 p-4 space-y-4">
+      <h3 className="font-bold text-sm text-slate-800">Laisser un avis</h3>
 
       <div>
-        <label className="block text-xs text-gray-500 mb-1">Note</label>
+        <label className="block text-xs text-slate-500 mb-1">Note</label>
         <StarInput value={rating} onChange={setRating} />
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 mb-1">Titre (optionnel)</label>
+        <label className="block text-xs text-slate-500 mb-1">Titre (optionnel)</label>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={100}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
           placeholder="En un mot..."
         />
       </div>
 
       <div>
-        <label className="block text-xs text-gray-500 mb-1">Commentaire</label>
+        <label className="block text-xs text-slate-500 mb-1">Commentaire</label>
         <textarea
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           rows={3}
           maxLength={1000}
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green resize-none"
+          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green resize-none"
           placeholder="Partagez votre expérience..."
         />
       </div>
@@ -87,7 +87,7 @@ export default function ReviewForm({ entityType, entityId, reviewedId }: Props) 
       <button
         type="submit"
         disabled={loading}
-        className="w-full bg-brand-navy text-white font-semibold py-2.5 rounded-xl hover:bg-brand-navy-dark transition disabled:opacity-50 text-sm"
+        className="w-full bg-brand-navy text-white font-semibold py-2.5 rounded-lg hover:bg-brand-navy-dark transition disabled:opacity-50 text-sm"
       >
         {loading ? 'Envoi...' : 'Publier mon avis'}
       </button>

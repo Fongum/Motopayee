@@ -8,7 +8,7 @@ import type { ListingQuery } from '@/lib/listing-query';
 import type { Listing } from '@/lib/types';
 
 export const metadata: Metadata = {
-  title: 'Mes favoris — MotoPayee',
+  title: 'Mes favoris',
 };
 
 export default async function FavouritesPage() {

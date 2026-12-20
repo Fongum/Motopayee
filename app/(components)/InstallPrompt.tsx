@@ -9,6 +9,7 @@ interface BeforeInstallPromptEvent extends Event {
 
 const DISMISS_KEY = 'mp_install_dismissed';
 const DISMISS_DAYS = 7;
+const VISITS_KEY = 'mp_visits';
 
 export default function InstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
@@ -18,6 +19,12 @@ export default function InstallPrompt() {
     // Check if previously dismissed
     const dismissed = localStorage.getItem(DISMISS_KEY);
     if (dismissed && Date.now() - Number(dismissed) < DISMISS_DAYS * 86400000) return;
+
+    // Only offer the install on phones, and only to returning visitors —
+    // a first-time visitor being asked to install the app reads as pushy.
+    const visits = Number(localStorage.getItem(VISITS_KEY) ?? '0') + 1;
+    localStorage.setItem(VISITS_KEY, String(visits));
+    if (visits < 2 || !window.matchMedia('(max-width: 767px)').matches) return;
 
     const handler = (e: Event) => {
       e.preventDefault();
@@ -45,8 +52,8 @@ export default function InstallPrompt() {
 
   return (
     <div className="fixed bottom-20 left-4 right-4 z-40 md:left-auto md:right-5 md:max-w-sm">
-      <div className="bg-brand-navy text-white rounded-2xl p-4 shadow-xl flex items-center gap-3">
-        <div className="flex-shrink-0 w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center">
+      <div className="bg-brand-navy text-white rounded-xl p-4 shadow-panel flex items-center gap-3">
+        <div className="flex-shrink-0 w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center">
           <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
@@ -57,7 +64,7 @@ export default function InstallPrompt() {
         </div>
         <button
           onClick={install}
-          className="flex-shrink-0 bg-white text-brand-navy font-bold text-xs px-3 py-2 rounded-lg hover:bg-gray-100 transition"
+          className="flex-shrink-0 bg-white text-brand-navy font-bold text-xs px-3 py-2 rounded-lg hover:bg-slate-100 transition"
         >
           Installer
         </button>

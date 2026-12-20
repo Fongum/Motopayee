@@ -73,7 +73,7 @@ export default function ListingCarousel({
           onClick={() => scroll('left')}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-16 bg-white/90 shadow-md rounded-r-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
         >
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
@@ -87,7 +87,7 @@ export default function ListingCarousel({
           {listings.map((listing) => {
             const v = listing.vehicle;
             // Price is no longer coloured by band. See ListingCard for why.
-            const bandColor = 'text-gray-900';
+            const bandColor = 'text-slate-900';
             return (
               <Link
                 key={listing.id}
@@ -95,7 +95,7 @@ export default function ListingCarousel({
                 className="flex-shrink-0 w-40 group/card hover:-translate-y-1 transition-transform"
               >
                 {/* Image */}
-                <div className="w-40 h-28 bg-gray-100 rounded-xl overflow-hidden relative mb-2 border border-gray-200 group-hover/card:border-brand-green transition-colors">
+                <div className="w-40 h-28 bg-slate-100 rounded-lg overflow-hidden relative mb-2 border border-slate-200 group-hover/card:border-brand-green transition-colors">
                   {listing.media && listing.media.length > 0 ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -104,7 +104,7 @@ export default function ListingCarousel({
                       className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-300">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-300">
                       <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l2-.001M3 7l2-3h10l2 3M13 6h5l2 4-1 1v5" />
@@ -123,7 +123,7 @@ export default function ListingCarousel({
                 <p className="text-[11px] font-bold text-brand-navy uppercase leading-tight group-hover/card:text-brand-green transition-colors">
                   {v?.make ?? '—'} {v?.model ?? ''}
                 </p>
-                <p className="text-[11px] text-gray-500 mt-0.5">
+                <p className="text-[11px] text-slate-500 mt-0.5">
                   {v?.year ?? ''}{v?.mileage_km ? ` · ${(v.mileage_km / 1000).toFixed(0)}k km` : ''}
                 </p>
                 <p className={`text-sm font-extrabold mt-1 ${bandColor}`}>
@@ -139,7 +139,7 @@ export default function ListingCarousel({
           onClick={() => scroll('right')}
           className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-16 bg-white/90 shadow-md rounded-l-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
         >
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </button>

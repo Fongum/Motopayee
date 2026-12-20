@@ -63,7 +63,7 @@ export default function HireCarousel({
           onClick={() => scroll('left')}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-16 bg-white/90 shadow-md rounded-r-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
         >
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
           </svg>
         </button>
@@ -82,7 +82,7 @@ export default function HireCarousel({
                 className="flex-shrink-0 w-48 group/card hover:-translate-y-1 transition-transform"
               >
                 {/* Image */}
-                <div className="w-48 h-32 bg-gray-100 rounded-xl overflow-hidden relative mb-2 border border-gray-200 group-hover/card:border-brand-amber transition-colors">
+                <div className="w-48 h-32 bg-slate-100 rounded-lg overflow-hidden relative mb-2 border border-slate-200 group-hover/card:border-slate-300 transition-colors">
                   {hasPhoto ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
@@ -91,7 +91,7 @@ export default function HireCarousel({
                       className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
                     />
                   ) : (
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-300">
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-slate-300">
                       <svg className="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l2-.001M3 7l2-3h10l2 3M13 6h5l2 4-1 1v5" />
@@ -99,7 +99,7 @@ export default function HireCarousel({
                     </div>
                   )}
                   {/* Badges */}
-                  <span className="absolute top-1.5 left-1.5 bg-brand-amber text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
+                  <span className="absolute top-1.5 left-1.5 bg-brand-navy text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
                     {HIRE_TYPE_SHORT[listing.hire_type]}
                   </span>
                   {listing.availability === 'available' && (
@@ -109,14 +109,14 @@ export default function HireCarousel({
                   )}
                 </div>
                 {/* Info */}
-                <p className="text-[11px] font-bold text-brand-navy uppercase leading-tight group-hover/card:text-brand-amber transition-colors">
+                <p className="text-[11px] font-bold text-brand-navy uppercase leading-tight group-hover/card:text-brand-green transition-colors">
                   {listing.make} {listing.model}
                 </p>
-                <p className="text-[11px] text-gray-400 mt-0.5">
+                <p className="text-[11px] text-slate-400 mt-0.5">
                   {listing.year} · {listing.city}
                 </p>
-                <p className="text-sm font-extrabold mt-1 text-brand-amber">
-                  {formatXAF(listing.daily_rate)} XAF<span className="text-[10px] font-normal text-gray-400">/jour</span>
+                <p className="text-sm font-semibold mt-1 text-brand-navy">
+                  {formatXAF(listing.daily_rate)} XAF<span className="text-[10px] font-normal text-slate-400">/jour</span>
                 </p>
               </Link>
             );
@@ -127,7 +127,7 @@ export default function HireCarousel({
           onClick={() => scroll('right')}
           className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-16 bg-white/90 shadow-md rounded-l-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
         >
-          <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
         </button>

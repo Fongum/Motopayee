@@ -137,7 +137,7 @@ const STEPS = [
 ];
 
 const PARTNERS = [
-  { href: '/dealers', title: 'Concessionnaires', desc: 'Publiez votre stock et obtenez le label Concessionnaire de confiance.' },
+  { href: '/dealers', title: 'Concessionnaires', desc: 'Publiez votre stock et recevez des demandes suivies par notre équipe.' },
   { href: '/rental-partners', title: 'Loueurs', desc: 'Mettez votre flotte en location et gérez les réservations en ligne.' },
   { href: '/finance-partners', title: 'Institutions de microfinance', desc: 'Recevez des demandes de crédit auto déjà documentées.' },
 ];

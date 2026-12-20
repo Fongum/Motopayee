@@ -17,38 +17,38 @@ export default function HireSearchFilters({ total }: { total: number }) {
   }, [router, searchParams]);
 
   return (
-    <div className="bg-white rounded-2xl border border-gray-200 p-4">
-      <div className="flex flex-wrap gap-3 items-end">
+    <div className="bg-white rounded-xl border border-slate-200 p-4">
+      <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4 lg:grid-cols-8">
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Ville</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Ville</label>
           <input
             type="text"
             placeholder="Ex: Douala"
             defaultValue={searchParams.get('city') ?? ''}
             onBlur={(e) => update('city', e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && update('city', (e.target as HTMLInputElement).value)}
-            className="w-32 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="field"
           />
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Marque</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Marque</label>
           <input
             type="text"
             placeholder="Ex: Toyota"
             defaultValue={searchParams.get('make') ?? ''}
             onBlur={(e) => update('make', e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && update('make', (e.target as HTMLInputElement).value)}
-            className="w-32 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="field"
           />
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Zone</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Zone</label>
           <select
             defaultValue={searchParams.get('zone') ?? ''}
             onChange={(e) => update('zone', e.target.value)}
-            className="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="field"
           >
             <option value="">Toutes</option>
             <option value="A">Zone A</option>
@@ -58,11 +58,11 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Type</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Type</label>
           <select
             defaultValue={searchParams.get('hire_type') ?? ''}
             onChange={(e) => update('hire_type', e.target.value)}
-            className="w-36 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="field"
           >
             <option value="">Tous</option>
             <option value="self_drive">Sans chauffeur</option>
@@ -71,23 +71,23 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Prix max/jour</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Prix max/jour</label>
           <input
             type="number"
             placeholder="XAF"
             defaultValue={searchParams.get('max_price') ?? ''}
             onBlur={(e) => update('max_price', e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && update('max_price', (e.target as HTMLInputElement).value)}
-            className="w-28 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="field"
           />
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Carburant</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Carburant</label>
           <select
             defaultValue={searchParams.get('fuel_type') ?? ''}
             onChange={(e) => update('fuel_type', e.target.value)}
-            className="w-28 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="field"
           >
             <option value="">Tous</option>
             <option value="petrol">Essence</option>
@@ -98,11 +98,11 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Places min.</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Places min.</label>
           <select
             defaultValue={searchParams.get('min_seats') ?? ''}
             onChange={(e) => update('min_seats', e.target.value)}
-            className="w-24 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="field"
           >
             <option value="">Toutes</option>
             <option value="4">4+</option>
@@ -113,11 +113,11 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </div>
 
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Tri</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Tri</label>
           <select
             defaultValue={searchParams.get('sort') ?? ''}
             onChange={(e) => update('sort', e.target.value)}
-            className="w-32 border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="field"
           >
             <option value="">Plus récent</option>
             <option value="price_asc">Prix croissant</option>
@@ -125,20 +125,23 @@ export default function HireSearchFilters({ total }: { total: number }) {
           </select>
         </div>
 
+      </div>
+
+      <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 border-t border-slate-100 pt-3">
         {/* The grid shows vehicles already hired out, badged "En location", so a
             renter needs a way to hide what they cannot book today. */}
-        <label className="flex items-center gap-2 pb-2 cursor-pointer select-none">
+        <label className="flex items-center gap-2 cursor-pointer select-none">
           <input
             type="checkbox"
             defaultChecked={searchParams.get('available') === 'true'}
             onChange={(e) => update('available', e.target.checked ? 'true' : '')}
-            className="w-4 h-4 rounded border-gray-300 text-brand-green focus:ring-brand-green"
+            className="w-4 h-4 rounded border-slate-300 text-brand-green focus:ring-brand-green"
           />
-          <span className="text-sm text-gray-700 font-medium">Disponible uniquement</span>
+          <span className="text-sm text-slate-700 font-medium">Disponible uniquement</span>
         </label>
 
         <SaveSearchButton searchType="hire" />
-        <div className="ml-auto text-sm text-gray-500 font-medium">
+        <div className="ml-auto text-sm text-slate-500 font-medium tabular">
           {total} véhicule{total !== 1 ? 's' : ''}
         </div>
       </div>

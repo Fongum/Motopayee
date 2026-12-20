@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import { rowOrNull } from '@/lib/query-result';
 import Link from 'next/link';
+import { SITE_URL } from '@/lib/site';
 import type { Metadata } from 'next';
 import Navbar from '../../(components)/Navbar';
 import Footer from '../../(components)/Footer';
@@ -93,7 +94,7 @@ export async function generateMetadata(
   { params }: { params: { id: string } }
 ): Promise<Metadata> {
   const listing = await getListing(params.id);
-  if (!listing) return { title: 'Annonce introuvable — MotoPayee' };
+  if (!listing) return { title: 'Annonce introuvable' };
 
   const v = listing.vehicle;
   const priceStr = listing.asking_price >= 1_000_000
@@ -118,7 +119,8 @@ export async function generateMetadata(
     : undefined;
 
   return {
-    title,
+    // Already ends in "| MotoPayee" for social cards; skip the layout template.
+    title: { absolute: title },
     description,
     openGraph: {
       title,
@@ -207,18 +209,26 @@ export default async function ListingDetailPage({
             name: listing.seller?.full_name ?? 'MotoPayee',
           },
         },
-        image: listing.media?.[0] ? `${process.env.NEXT_PUBLIC_APP_URL ?? ''}/api/files/thumb/${listing.media[0].id}` : undefined,
+        image: listing.media?.[0] ? `${SITE_URL}/api/files/thumb/${listing.media[0].id}` : undefined,
       }} />
       <Navbar />
       <ViewTracker listingId={listing.id} />
-      <main className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <Link href="/listings" className="text-sm font-medium text-brand-navy hover:text-brand-green transition-colors mb-6 inline-block">
-          ← Retour aux annonces
-        </Link>
+      <main className="container-page py-8 lg:py-10">
+        <nav aria-label="Fil d’Ariane" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <Link href="/" className="hover:text-brand-navy">Accueil</Link>
+          <span aria-hidden className="text-slate-300">/</span>
+          <Link href="/listings" className="hover:text-brand-navy">Acheter</Link>
+          {v && (
+            <>
+              <span aria-hidden className="text-slate-300">/</span>
+              <Link href={`/listings?make=${encodeURIComponent(v.make)}`} className="hover:text-brand-navy">{v.make}</Link>
+            </>
+          )}
+        </nav>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           {/* Media */}
-          <div>
+          <div className="lg:col-span-7">
             <PhotoGallery
               photos={(listing.media ?? []).map((m) => ({
                 id: m.id,
@@ -229,9 +239,9 @@ export default async function ListingDetailPage({
           </div>
 
           {/* Info */}
-          <div className="space-y-4">
+          <div className="space-y-4 lg:col-span-5">
             <div className="flex items-start justify-between gap-3">
-              <h1 className="text-2xl font-bold text-gray-900">
+              <h1 className="text-2xl font-semibold text-brand-navy sm:text-3xl">
                 {v ? `${v.year} ${v.make} ${v.model}` : 'Véhicule'}
               </h1>
               <div className="flex items-center gap-2 flex-shrink-0">
@@ -255,9 +265,9 @@ export default async function ListingDetailPage({
             <ListingTrustBadges listing={listing} />
 
             {/* Price */}
-            <div className="bg-gray-50 rounded-xl p-4 border border-gray-200">
+            <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-2xl font-bold text-gray-900">{formatXAF(listing.asking_price)}</p>
+                <p className="text-3xl font-semibold tracking-tight text-slate-900 tabular">{formatXAF(listing.asking_price)}</p>
 
               </div>
               {/* The estimated range is not published. See ListingCard: the model
@@ -268,7 +278,7 @@ export default async function ListingDetailPage({
 
             {/* Financing badge */}
             {listing.financeable && (
-              <div className="bg-green-50 border border-green-200 rounded-xl p-4">
+              <div className="bg-green-50 border border-green-200 rounded-lg p-4">
                 <p className="text-green-800 font-semibold text-sm">Ce véhicule est éligible au financement</p>
                 <p className="text-green-600 text-xs mt-1">
                   Sous réserve de vérification et d&apos;approbation par un partenaire de financement.
@@ -276,7 +286,7 @@ export default async function ListingDetailPage({
               </div>
             )}
             {!listing.financeable && (
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
+              <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                 <p className="text-amber-800 font-semibold text-sm">Financement non disponible pour cette annonce</p>
                 <p className="text-amber-700 text-xs mt-1">
                   Seules les annonces éligibles au financement peuvent recevoir une demande via MotoPayee.
@@ -295,9 +305,9 @@ export default async function ListingDetailPage({
                   { label: 'Cylindrée', value: v.engine_cc ? `${v.engine_cc} cc` : '—' },
                   { label: 'Places', value: v.seats ? `${v.seats}` : '—' },
                 ].map(({ label, value }) => (
-                  <div key={label} className="bg-gray-50 rounded-lg p-3 border border-gray-100">
-                    <p className="text-xs text-gray-500 mb-0.5">{label}</p>
-                    <p className="font-medium text-gray-900 capitalize">{value}</p>
+                  <div key={label} className="bg-slate-50 rounded-lg p-3 border border-slate-100">
+                    <p className="text-xs text-slate-500 mb-0.5">{label}</p>
+                    <p className="font-medium text-slate-900 capitalize">{value}</p>
                   </div>
                 ))}
               </div>
@@ -305,8 +315,8 @@ export default async function ListingDetailPage({
 
             {listing.description && (
               <div>
-                <p className="text-sm font-semibold text-gray-700 mb-1">Description</p>
-                <p className="text-sm text-gray-600 leading-relaxed">{listing.description}</p>
+                <p className="text-sm font-semibold text-slate-700 mb-1">Description</p>
+                <p className="text-sm text-slate-600 leading-relaxed">{listing.description}</p>
               </div>
             )}
 
@@ -315,12 +325,12 @@ export default async function ListingDetailPage({
               {listing.financeable ? (
                 <Link
                   href={`/me/applications/new?listing=${listing.id}`}
-                  className="block w-full text-center bg-brand-green text-white font-semibold py-3 rounded-xl hover:bg-brand-green-dark transition shadow-sm"
+                  className="block w-full text-center bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark transition shadow-sm"
                 >
                   Demander un financement
                 </Link>
               ) : (
-                <div className="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-center text-sm font-medium text-gray-600">
+                <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-center text-sm font-medium text-slate-600">
                   Financement disponible uniquement sur les véhicules éligibles.
                 </div>
               )}
@@ -331,15 +341,15 @@ export default async function ListingDetailPage({
                   label="Contacter via WhatsApp"
                   surface="listing"
                   listingId={listing.id}
-                  className="block w-full text-center bg-[#25D366] text-white font-semibold py-3 rounded-xl hover:bg-[#1da851] transition flex items-center justify-center gap-2"
+                  className="block w-full text-center bg-[#25D366] text-white font-semibold py-3 rounded-lg hover:bg-[#1da851] transition flex items-center justify-center gap-2"
                 />
               )}
               <div className="flex gap-2 flex-wrap">
                 <WhatsAppShareButton
-                  text={`Regardez ce ${v ? `${v.year} ${v.make} ${v.model}` : 'véhicule'} sur MotoPayee ! ${process.env.NEXT_PUBLIC_APP_URL}/listings/${listing.id}`}
+                  text={`Regardez ce ${v ? `${v.year} ${v.make} ${v.model}` : 'véhicule'} sur MotoPayee ! ${SITE_URL}/listings/${listing.id}`}
                 />
                 <SocialShareButtons
-                  url={`${process.env.NEXT_PUBLIC_APP_URL ?? ''}/listings/${listing.id}`}
+                  url={`${SITE_URL}/listings/${listing.id}`}
                   title={v ? `${v.year} ${v.make} ${v.model} sur MotoPayee` : 'Véhicule sur MotoPayee'}
                   compact
                 />
@@ -385,33 +395,33 @@ export default async function ListingDetailPage({
         </div>
 
         {latestInspection && (
-          <section className="mt-10 rounded-2xl border border-gray-200 bg-white p-6">
+          <section className="mt-10 rounded-xl border border-slate-200 bg-white p-6">
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h2 className="text-lg font-bold text-gray-900">Résumé inspection MotoPayee</h2>
-                <p className="mt-1 text-sm text-gray-500">
+                <h2 className="text-lg font-bold text-slate-900">Résumé inspection MotoPayee</h2>
+                <p className="mt-1 text-sm text-slate-500">
                   Rapport effectué le {new Date(latestInspection.inspected_at).toLocaleDateString('fr-FR')}.
                 </p>
               </div>
-              <span className="inline-flex w-fit rounded-full bg-purple-50 px-3 py-1 text-sm font-semibold text-purple-700">
+              <span className="inline-flex w-fit rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-brand-navy">
                 Grade {latestInspection.condition_grade}
               </span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
-              <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                <p className="text-xs text-gray-500">Condition</p>
-                <p className="mt-1 text-lg font-bold text-gray-900">Grade {latestInspection.condition_grade}</p>
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">Condition</p>
+                <p className="mt-1 text-lg font-bold text-slate-900">Grade {latestInspection.condition_grade}</p>
               </div>
-              <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                <p className="text-xs text-gray-500">Financement</p>
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">Financement</p>
                 <p className={`mt-1 text-lg font-bold ${latestInspection.financeable ? 'text-green-700' : 'text-amber-700'}`}>
                   {latestInspection.financeable ? 'Éligible' : 'Non éligible'}
                 </p>
               </div>
-              <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                <p className="text-xs text-gray-500">Réparations estimées</p>
-                <p className="mt-1 text-lg font-bold text-gray-900">
+              <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs text-slate-500">Réparations estimées</p>
+                <p className="mt-1 text-lg font-bold text-slate-900">
                   {latestInspection.repair_estimate_low || latestInspection.repair_estimate_high
                     ? `${formatXAF(latestInspection.repair_estimate_low ?? 0)} - ${formatXAF(latestInspection.repair_estimate_high ?? latestInspection.repair_estimate_low ?? 0)}`
                     : 'Non indiqué'}
@@ -420,9 +430,9 @@ export default async function ListingDetailPage({
             </div>
 
             {latestInspection.notes && (
-              <div className="mt-4 rounded-xl border border-gray-100 bg-gray-50 p-4">
-                <p className="text-xs font-medium text-gray-500">Notes inspecteur</p>
-                <p className="mt-1 text-sm leading-relaxed text-gray-700">{latestInspection.notes}</p>
+              <div className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-4">
+                <p className="text-xs font-medium text-slate-500">Notes inspecteur</p>
+                <p className="mt-1 text-sm leading-relaxed text-slate-700">{latestInspection.notes}</p>
               </div>
             )}
           </section>
@@ -430,7 +440,7 @@ export default async function ListingDetailPage({
 
         {/* Reviews section */}
         <div className="mt-10">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">
+          <h2 className="text-lg font-bold text-slate-900 mb-4">
             Avis sur le vendeur ({reviews.length})
           </h2>
           {reviews.length > 0 ? (
@@ -440,7 +450,7 @@ export default async function ListingDetailPage({
               ))}
             </div>
           ) : (
-            <p className="text-sm text-gray-400 mb-6">Aucun avis pour ce vendeur.</p>
+            <p className="text-sm text-slate-400 mb-6">Aucun avis pour ce vendeur.</p>
           )}
           {user && user.id !== listing.seller_id && (
             <ReviewForm

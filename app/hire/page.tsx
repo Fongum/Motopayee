@@ -4,6 +4,9 @@ import Navbar from '../(components)/Navbar';
 import Footer from '../(components)/Footer';
 import HireCard from '../(components)/HireCard';
 import FilterChips from '../(components)/FilterChips';
+import PageHeader from '../(components)/PageHeader';
+import EmptyState from '../(components)/EmptyState';
+import Link from 'next/link';
 import HireSearchFilters from './SearchFilters';
 import { supabaseAdmin } from '@/lib/auth/server';
 import { reportError } from '@/lib/error-reporting';
@@ -20,7 +23,7 @@ import LeadCaptureForm from '../(components)/LeadCaptureForm';
 import { campaignNameFromSearch, leadSourceFromSearch } from '@/lib/campaigns';
 
 export const metadata: Metadata = {
-  title: 'Location de véhicules — MotoPayee',
+  title: 'Véhicules à louer',
   description: 'Louez un véhicule au Cameroun. Avec ou sans chauffeur, tarifs journaliers, hebdomadaires et mensuels. Véhicules vérifiés.',
   openGraph: {
     title: 'Location de véhicules au Cameroun — MotoPayee',
@@ -90,41 +93,18 @@ export default async function HirePage({ searchParams }: { searchParams: RawHire
   return (
     <>
       <Navbar />
-      <main className="bg-gray-50 min-h-screen">
+      <main className="bg-slate-50 min-h-screen">
         {/* Header */}
-        <div className="bg-brand-navy py-10 px-4">
-          <div className="max-w-7xl mx-auto">
-            <h1 className="text-2xl md:text-3xl font-extrabold text-white mb-1">Location de véhicules</h1>
-            <p className="text-blue-300 text-sm">Louez un véhicule avec ou sans chauffeur, tarifs transparents</p>
-          </div>
-        </div>
+        <PageHeader
+          title="Véhicules à louer"
+          crumbs={[{ href: '/hire', label: 'Louer' }]}
+          description="À la journée, à la semaine ou au mois — avec ou sans chauffeur. Le statut de vérification du propriétaire est affiché sur chaque annonce."
+          actions={<Link href="#mettre-en-location" className="btn-secondary">Mettre un véhicule en location</Link>}
+        />
 
-        <div className="max-w-7xl mx-auto px-4 py-6">
-          <section className="mb-6 grid gap-4 lg:grid-cols-[1fr_420px]">
-            <div className="rounded-2xl border border-gray-200 bg-white p-5">
-              <h2 className="text-lg font-bold text-brand-navy">Vous avez un vehicule a mettre en location?</h2>
-              <p className="mt-1 text-sm text-gray-500">
-                MotoPayee onboarde des proprietaires et partenaires de location au Cameroun pour le pic Octobre-Decembre.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2 text-xs text-gray-600">
-                <span className="rounded-full bg-green-50 px-3 py-1 font-medium text-green-700">Verification staff</span>
-                <span className="rounded-full bg-blue-50 px-3 py-1 font-medium text-blue-700">Reservations suivies</span>
-                <span className="rounded-full bg-amber-50 px-3 py-1 font-medium text-amber-700">Frais transparents</span>
-              </div>
-            </div>
-            <div className="rounded-2xl border border-gray-200 bg-white p-5">
-              <LeadCaptureForm
-                leadType="rental_owner"
-                source={source}
-                compact
-                campaignName={campaignName}
-                defaultInterest="Je veux mettre mon vehicule en location sur MotoPayee."
-              />
-            </div>
-          </section>
-
+        <div className="container-page py-8">
           {/* Filters */}
-          <Suspense fallback={<div className="h-24 bg-white rounded-2xl animate-pulse mb-6" />}>
+          <Suspense fallback={<div className="h-24 bg-white rounded-xl border border-slate-200 mb-6" />}>
             <div className="mb-6">
               <HireSearchFilters total={total} />
             </div>
@@ -135,21 +115,19 @@ export default async function HirePage({ searchParams }: { searchParams: RawHire
 
           {/* Grid */}
           {listings.length === 0 ? (
-            <div className="text-center py-24">
-              <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 shadow-sm">
-                <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                </svg>
-              </div>
-              <p className="text-gray-500 font-semibold mb-1">
-                {failed ? 'Recherche momentanément indisponible' : 'Aucun véhicule disponible'}
-              </p>
-              <p className="text-gray-400 text-sm">
-                {failed
-                  ? 'Un incident technique nous empêche de charger les véhicules. Réessayez dans un instant.'
-                  : 'Essayez de modifier vos critères de recherche.'}
-              </p>
-            </div>
+            failed ? (
+              <EmptyState
+                tone="error"
+                title="Recherche momentanément indisponible"
+                description="Un incident technique nous empêche de charger les véhicules. Réessayez dans un instant."
+              />
+            ) : (
+              <EmptyState
+                title="Aucun véhicule disponible pour ces critères"
+                description="De nouveaux véhicules sont ajoutés après vérification par notre équipe. Modifiez vos critères ou revenez bientôt."
+                action={{ href: '/hire', label: 'Voir toutes les locations' }}
+              />
+            )
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
               {listings.map((listing) => (
@@ -164,7 +142,7 @@ export default async function HirePage({ searchParams }: { searchParams: RawHire
               {page > 1 && (
                 <a
                   href={pageHref(page - 1)}
-                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium bg-white hover:bg-gray-50 hover:border-brand-green transition flex items-center gap-2"
+                  className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white hover:bg-slate-50 hover:border-slate-400 transition flex items-center gap-2"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -180,10 +158,10 @@ export default async function HirePage({ searchParams }: { searchParams: RawHire
                     <a
                       key={p}
                       href={pageHref(p)}
-                      className={`w-9 h-9 flex items-center justify-center rounded-xl text-sm font-semibold transition ${
+                      className={`w-9 h-9 flex items-center justify-center rounded-lg text-sm font-semibold transition ${
                         p === page
                           ? 'bg-brand-navy text-white'
-                          : 'bg-white border border-gray-300 text-gray-700 hover:border-brand-green'
+                          : 'bg-white border border-slate-300 text-slate-700 hover:border-slate-400'
                       }`}
                     >
                       {p}
@@ -194,7 +172,7 @@ export default async function HirePage({ searchParams }: { searchParams: RawHire
               {page < totalPages && (
                 <a
                   href={pageHref(page + 1)}
-                  className="px-4 py-2 border border-gray-300 rounded-xl text-sm font-medium bg-white hover:bg-gray-50 hover:border-brand-green transition flex items-center gap-2"
+                  className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white hover:bg-slate-50 hover:border-slate-400 transition flex items-center gap-2"
                 >
                   Suivant
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -205,6 +183,40 @@ export default async function HirePage({ searchParams }: { searchParams: RawHire
             </div>
           )}
         </div>
+
+        <section id="mettre-en-location" className="scroll-mt-20 border-t border-slate-200 bg-white">
+          <div className="container-page grid gap-10 py-16 lg:grid-cols-12">
+            <div className="lg:col-span-6">
+              <p className="eyebrow">Propriétaires et loueurs</p>
+              <h2 className="mt-3 text-2xl font-semibold text-brand-navy sm:text-3xl">Vous avez un véhicule à mettre en location ?</h2>
+              <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-600">
+                Laissez vos coordonnées : notre équipe vous rappelle pour vérifier le véhicule, fixer les conditions et publier l’annonce.
+              </p>
+              <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
+                {['Vérification par notre équipe avant publication', 'Réservations suivies sur la plateforme', 'Frais annoncés à l’avance'].map((t) => (
+                  <li key={t} className="flex items-center gap-2.5">
+                    <svg className="h-4 w-4 shrink-0 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
+                    </svg>
+                    {t}
+                  </li>
+                ))}
+              </ul>
+              <Link href="/rental-partners" className="mt-6 inline-flex text-sm font-medium text-brand-green hover:text-brand-green-dark">
+                Découvrir le programme loueurs →
+              </Link>
+            </div>
+            <div className="card p-6 lg:col-span-6">
+              <LeadCaptureForm
+                leadType="rental_owner"
+                source={source}
+                compact
+                campaignName={campaignName}
+                defaultInterest="Je veux mettre mon véhicule en location sur MotoPayee."
+              />
+            </div>
+          </div>
+        </section>
       </main>
       <Footer />
     </>

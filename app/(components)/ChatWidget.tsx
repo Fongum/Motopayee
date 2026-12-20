@@ -79,7 +79,7 @@ export default function ChatWidget({ otherUserId, otherUserName, listingId, hire
     <div>
       <button
         onClick={() => setOpen(!open)}
-        className="w-full text-center border border-brand-navy text-brand-navy font-semibold py-2.5 rounded-xl hover:bg-brand-navy hover:text-white transition text-sm flex items-center justify-center gap-2"
+        className="w-full text-center border border-brand-navy text-brand-navy font-semibold py-2.5 rounded-lg hover:bg-brand-navy hover:text-white transition text-sm flex items-center justify-center gap-2"
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
@@ -88,7 +88,7 @@ export default function ChatWidget({ otherUserId, otherUserName, listingId, hire
       </button>
 
       {open && (
-        <div className="mt-3 border border-gray-200 rounded-xl overflow-hidden bg-white shadow-lg">
+        <div className="mt-3 border border-slate-200 rounded-lg overflow-hidden bg-white shadow-lg">
           <div className="bg-brand-navy text-white px-4 py-2.5 flex items-center justify-between">
             <p className="text-sm font-semibold">{otherUserName}</p>
             <button onClick={() => setOpen(false)} className="text-white/60 hover:text-white">
@@ -100,13 +100,13 @@ export default function ChatWidget({ otherUserId, otherUserName, listingId, hire
 
           <div className="h-64 overflow-y-auto p-3 space-y-2">
             {messages.length === 0 ? (
-              <p className="text-xs text-gray-400 text-center mt-8">Commencez la conversation</p>
+              <p className="text-xs text-slate-400 text-center mt-8">Commencez la conversation</p>
             ) : (
               messages.map((m) => {
                 const isMine = m.sender_id === user.id;
                 return (
                   <div key={m.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
-                    <div className={`max-w-[80%] rounded-xl px-3 py-2 text-xs ${isMine ? 'bg-brand-navy text-white' : 'bg-gray-100 text-gray-800'}`}>
+                    <div className={`max-w-[80%] rounded-lg px-3 py-2 text-xs ${isMine ? 'bg-brand-navy text-white' : 'bg-slate-100 text-slate-800'}`}>
                       {m.body}
                     </div>
                   </div>
@@ -116,14 +116,14 @@ export default function ChatWidget({ otherUserId, otherUserName, listingId, hire
             <div ref={bottomRef} />
           </div>
 
-          <div className="border-t border-gray-100 p-2 flex gap-1.5">
+          <div className="border-t border-slate-100 p-2 flex gap-1.5">
             <input
               type="text"
               value={newMsg}
               onChange={(e) => setNewMsg(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && send()}
               placeholder="Message..."
-              className="flex-1 border border-gray-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-brand-green"
+              className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-brand-green"
             />
             <button
               onClick={send}

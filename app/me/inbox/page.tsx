@@ -6,7 +6,7 @@ import type { Metadata } from 'next';
 import InboxClient from './InboxClient';
 import { PORTAL_LIST_LIMIT } from '@/lib/portal-lists';
 
-export const metadata: Metadata = { title: 'Messages — MotoPayee' };
+export const metadata: Metadata = { title: 'Messages' };
 
 export default async function InboxPage() {
   const user = await getCurrentUser();

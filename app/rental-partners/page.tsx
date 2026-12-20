@@ -6,7 +6,7 @@ import LeadCaptureForm from '../(components)/LeadCaptureForm';
 import { campaignNameFromSearch, leadSourceFromSearch, type AcquisitionSearchParams } from '@/lib/campaigns';
 
 export const metadata: Metadata = {
-  title: 'Enregistrer un véhicule en location — MotoPayee',
+  title: 'Enregistrer un véhicule en location',
   description: 'Enregistrez votre voiture, SUV, van, bus, camion, véhicule avec chauffeur ou véhicule événementiel pour une location vérifiée via MotoPayee Cameroun.',
   openGraph: {
     title: 'Enregistrer un véhicule en location avec MotoPayee',
@@ -51,30 +51,30 @@ export default function RentalPartnersPage({
       <Navbar />
       <main className="bg-white">
         <section className="bg-brand-navy-dark px-4 py-16 text-white sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_420px] lg:items-center">
+          <div className="mx-auto grid max-w-[76rem] gap-10 lg:grid-cols-[1fr_420px] lg:items-center">
             <div>
-              <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-blue-100">
+              <span className="inline-flex text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
                 Programme partenaire location
               </span>
-              <h1 className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl">
+              <h1 className="mt-5 text-4xl font-semibold leading-[1.08] sm:text-5xl">
                 Rentabilisez votre véhicule avec la location vérifiée MotoPayee.
               </h1>
-              <p className="mt-5 max-w-2xl text-base leading-8 text-blue-100">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
                 MotoPayee intègre des propriétaires, sociétés de location, véhicules avec chauffeur, vans, bus, camions et véhicules événementiels partout au Cameroun.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#rental-form" className="rounded-xl bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-brand-green-dark">
+                <a href="#rental-form" className="rounded-lg bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-brand-green-dark">
                   Enregistrer un véhicule
                 </a>
-                <Link href="/hire" className="rounded-xl border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
+                <Link href="/hire" className="rounded-lg border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
                   Voir les locations
                 </Link>
               </div>
             </div>
 
-            <div id="rental-form" className="rounded-2xl border border-white/10 bg-white p-6 text-gray-900 shadow-2xl">
+            <div id="rental-form" className="rounded-xl border border-white/10 bg-white p-6 text-slate-900 shadow-panel">
               <h2 className="text-xl font-bold text-brand-navy">Demander l&apos;intégration</h2>
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-slate-500">
                 Laissez vos coordonnées et MotoPayee vous contactera pour les photos du véhicule, les tarifs, la caution, la disponibilité et la vérification.
               </p>
               <div className="mt-5">
@@ -90,25 +90,25 @@ export default function RentalPartnersPage({
         </section>
 
         <section className="px-4 py-14 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-[76rem]">
             <div className="grid gap-8 lg:grid-cols-2">
               <div>
                 <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">Véhicules acceptés</span>
-                <h2 className="mt-3 text-3xl font-extrabold text-brand-navy">Catégories de location que MotoPayee peut intégrer</h2>
+                <h2 className="mt-3 text-3xl font-semibold text-brand-navy">Catégories de location que MotoPayee peut intégrer</h2>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {RENTAL_TYPES.map((item) => (
-                    <div key={item} className="rounded-xl border border-gray-200 bg-white p-4 text-sm font-semibold text-gray-800">
+                    <div key={item} className="rounded-lg border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-800">
                       {item}
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-gray-200 bg-gray-50 p-6">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
                 <h2 className="text-xl font-bold text-brand-navy">Avant la mise en ligne d&apos;une location</h2>
                 <div className="mt-5 space-y-3">
                   {REQUIREMENTS.map((item) => (
-                    <div key={item} className="flex gap-3 rounded-xl bg-white p-3 text-sm text-gray-700">
+                    <div key={item} className="flex gap-3 rounded-lg bg-white p-3 text-sm text-slate-700">
                       <span className="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-brand-green" />
                       <span>{item}</span>
                     </div>
@@ -119,20 +119,20 @@ export default function RentalPartnersPage({
           </div>
         </section>
 
-        <section className="bg-gray-50 px-4 py-14 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl">
+        <section className="bg-slate-50 px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[76rem]">
             <div className="mb-8">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">Comment ça marche</span>
-              <h2 className="mt-3 text-3xl font-extrabold text-brand-navy">Intégration simple, conditions de location claires</h2>
+              <h2 className="mt-3 text-3xl font-semibold text-brand-navy">Intégration simple, conditions de location claires</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {PROCESS.map((item) => (
-                <div key={item.step} className="rounded-2xl border border-gray-200 bg-white p-5">
+                <div key={item.step} className="rounded-xl border border-slate-200 bg-white p-5">
                   <span className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-navy text-sm font-bold text-white">
                     {item.step}
                   </span>
-                  <h3 className="mt-4 font-bold text-gray-900">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-gray-500">{item.text}</p>
+                  <h3 className="mt-4 font-bold text-slate-900">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">{item.text}</p>
                 </div>
               ))}
             </div>
@@ -140,12 +140,12 @@ export default function RentalPartnersPage({
         </section>
 
         <section className="px-4 py-14 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-4xl rounded-2xl border border-blue-100 bg-blue-50 p-8 text-center">
-            <h2 className="text-2xl font-extrabold text-brand-navy">Conditions commerciales de lancement</h2>
-            <p className="mt-3 text-sm leading-7 text-blue-900">
+          <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
+            <h2 className="text-2xl font-semibold text-brand-navy">Conditions commerciales de lancement</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-700">
               La commission de réservation démarre à 10% de la valeur de la réservation. Le propriétaire du véhicule conserve la caution sauf accord distinct confirmé par MotoPayee.
             </p>
-            <a href="#rental-form" className="mt-6 inline-flex rounded-xl bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-brand-green-dark">
+            <a href="#rental-form" className="mt-6 inline-flex rounded-lg bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-brand-green-dark">
               Enregistrer maintenant
             </a>
           </div>

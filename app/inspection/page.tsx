@@ -6,7 +6,7 @@ import LeadCaptureForm from '../(components)/LeadCaptureForm';
 import { campaignNameFromSearch, leadSourceFromSearch, type AcquisitionSearchParams } from '@/lib/campaigns';
 
 export const metadata: Metadata = {
-  title: 'Inspection véhicule — MotoPayee',
+  title: 'Inspection véhicule',
   description: "Demandez une inspection de véhicule MotoPayee au Cameroun. Options pour acheteur, vendeur, partenaire financier et propriétaire en location.",
   openGraph: {
     title: 'Inspection véhicule MotoPayee',
@@ -62,33 +62,33 @@ export default function InspectionPage({
       <Navbar />
       <main className="bg-white">
         <section className="bg-brand-navy-dark px-4 py-16 text-white sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-6xl gap-10 lg:grid-cols-[1fr_420px] lg:items-center">
+          <div className="mx-auto grid max-w-[76rem] gap-10 lg:grid-cols-[1fr_420px] lg:items-center">
             <div>
-              <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-blue-100">
+              <span className="inline-flex text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
                 Inspection MotoPayee
               </span>
-              <h1 className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl">
+              <h1 className="mt-5 text-4xl font-semibold leading-[1.08] sm:text-5xl">
                 Demandez une inspection avant la prochaine étape.
               </h1>
-              <p className="mt-5 max-w-2xl text-base leading-8 text-blue-100">
+              <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
                 Les inspections MotoPayee aident acheteurs, vendeurs, propriétaires en location et partenaires financiers à mieux décider grâce à un résumé structuré de l&apos;état du véhicule.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href="#inspection-form" className="rounded-xl bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-brand-green-dark">
+                <a href="#inspection-form" className="rounded-lg bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-brand-green-dark">
                   Demander une inspection
                 </a>
-                <Link href="/listings" className="rounded-xl border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
+                <Link href="/listings" className="rounded-lg border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
                   Voir les annonces
                 </Link>
               </div>
             </div>
 
-            <div id="inspection-form" className="rounded-2xl border border-white/10 bg-white p-6 text-gray-900 shadow-2xl">
+            <div id="inspection-form" className="rounded-xl border border-white/10 bg-white p-6 text-slate-900 shadow-panel">
               <h2 className="text-xl font-bold text-brand-navy">Suivi de la demande</h2>
-              <p className="mt-2 text-sm text-gray-500">
+              <p className="mt-2 text-sm text-slate-500">
                 Laissez vos coordonnées et MotoPayee confirmera le véhicule, le lieu, le tarif et le rendez-vous.
               </p>
-              <div className="mt-5 rounded-xl border border-green-100 bg-green-50 p-4">
+              <div className="mt-5 rounded-lg border border-green-100 bg-green-50 p-4">
                 <p className="text-sm font-bold text-green-800">Tarif de départ : 15 000 XAF</p>
                 <p className="mt-1 text-xs leading-6 text-green-700">
                   Le prix final peut varier selon la ville, la distance, la profondeur du contrôle et le besoin d&apos;un diagnostic en atelier.
@@ -107,29 +107,29 @@ export default function InspectionPage({
         </section>
 
         <section className="px-4 py-14 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl">
+          <div className="mx-auto max-w-[76rem]">
             <div className="mb-8">
               <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">Options d&apos;inspection</span>
-              <h2 className="mt-3 text-3xl font-extrabold text-brand-navy">Une offre d&apos;inspection, plusieurs usages</h2>
+              <h2 className="mt-3 text-3xl font-semibold text-brand-navy">Une offre d&apos;inspection, plusieurs usages</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-2">
               {INSPECTION_TYPES.map((item) => (
-                <div key={item.title} className="rounded-2xl border border-gray-200 bg-white p-5">
-                  <h3 className="font-bold text-gray-900">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-gray-500">{item.text}</p>
+                <div key={item.title} className="rounded-xl border border-slate-200 bg-white p-5">
+                  <h3 className="font-bold text-slate-900">{item.title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-slate-500">{item.text}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section className="bg-gray-50 px-4 py-14 sm:px-6 lg:px-8">
-          <div className="mx-auto grid max-w-6xl gap-8 lg:grid-cols-2">
-            <div className="rounded-2xl border border-gray-200 bg-white p-6">
+        <section className="bg-slate-50 px-4 py-14 sm:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-[76rem] gap-8 lg:grid-cols-2">
+            <div className="rounded-xl border border-slate-200 bg-white p-6">
               <h2 className="text-xl font-bold text-brand-navy">Ce que MotoPayee contrôle</h2>
               <div className="mt-5 space-y-3">
                 {CHECKS.map((item) => (
-                  <div key={item} className="flex gap-3 rounded-xl bg-gray-50 p-3 text-sm text-gray-700">
+                  <div key={item} className="flex gap-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
                     <span className="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-brand-green" />
                     <span>{item}</span>
                   </div>
@@ -137,12 +137,12 @@ export default function InspectionPage({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6">
+            <div className="rounded-xl border border-amber-200 bg-amber-50 p-6">
               <h2 className="text-xl font-bold text-amber-950">Limites claires</h2>
               <div className="mt-5 space-y-3">
                 {LIMITS.map((item) => (
-                  <div key={item} className="flex gap-3 rounded-xl bg-white p-3 text-sm text-amber-900">
-                    <span className="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-brand-amber" />
+                  <div key={item} className="flex gap-3 rounded-lg bg-white p-3 text-sm text-amber-900">
+                    <span className="mt-1 h-2 w-2 flex-shrink-0 rounded-full bg-brand-green" />
                     <span>{item}</span>
                   </div>
                 ))}
@@ -152,12 +152,12 @@ export default function InspectionPage({
         </section>
 
         <section className="px-4 py-14 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-4xl rounded-2xl border border-blue-100 bg-blue-50 p-8 text-center">
-            <h2 className="text-2xl font-extrabold text-brand-navy">Vous consultez déjà une annonce MotoPayee ?</h2>
-            <p className="mt-3 text-sm leading-7 text-blue-900">
+          <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
+            <h2 className="text-2xl font-semibold text-brand-navy">Vous consultez déjà une annonce MotoPayee ?</h2>
+            <p className="mt-3 text-sm leading-7 text-slate-700">
               Ouvrez l&apos;annonce et utilisez le formulaire d&apos;inspection qui s&apos;y trouve afin que MotoPayee rattache la demande directement au véhicule.
             </p>
-            <Link href="/listings" className="mt-6 inline-flex rounded-xl bg-brand-navy px-6 py-3 text-sm font-bold text-white hover:bg-brand-navy-dark">
+            <Link href="/listings" className="mt-6 inline-flex rounded-lg bg-brand-navy px-6 py-3 text-sm font-bold text-white hover:bg-brand-navy-dark">
               Trouver l&apos;annonce
             </Link>
           </div>

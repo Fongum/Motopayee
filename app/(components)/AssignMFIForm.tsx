@@ -45,7 +45,7 @@ export default function AssignMFIForm({ applicationId, currentMFIId, institution
 
   if (institutions.length === 0) {
     return (
-      <p className="text-xs text-gray-400">
+      <p className="text-xs text-slate-400">
         Aucune IMF disponible. Ajoutez des institutions dans la base de données.
       </p>
     );
@@ -54,11 +54,11 @@ export default function AssignMFIForm({ applicationId, currentMFIId, institution
   return (
     <form onSubmit={handleSubmit} className="flex flex-wrap items-end gap-3">
       <div className="flex-1 min-w-48">
-        <label className="block text-xs text-gray-500 mb-1">Institution IMF</label>
+        <label className="block text-xs text-slate-500 mb-1">Institution IMF</label>
         <select
           value={selectedId}
           onChange={e => setSelectedId(e.target.value)}
-          className="w-full text-sm border border-gray-200 rounded-lg px-3 py-2"
+          className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2"
           required
         >
           <option value="">Sélectionner une IMF</option>

@@ -53,32 +53,32 @@ export default function OnboardingForm() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-card p-8">
+      <div className="bg-white border border-slate-200 rounded-xl shadow-card p-8">
         <h1 className="text-2xl font-bold text-brand-navy mb-2">Complétez votre profil</h1>
-        <p className="text-gray-500 text-sm mb-8">
+        <p className="text-slate-500 text-sm mb-8">
           Quelques informations supplémentaires pour personnaliser votre expérience.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Téléphone</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Téléphone</label>
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
+              className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
               placeholder="+237 6XX XXX XXX"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Zone géographique</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Zone géographique</label>
             <select
               value={zone}
               onChange={(e) => {
                 setZone(e.target.value as 'A' | 'B' | 'C');
                 setCity('');
               }}
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
+              className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
             >
               <option value="A">Zone A — Douala / Yaoundé</option>
               <option value="B">Zone B — Villes secondaires</option>
@@ -86,11 +86,11 @@ export default function OnboardingForm() {
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Ville</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Ville</label>
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
+              className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
             >
               <option value="">Sélectionner une ville</option>
               {cities.map((c) => (
@@ -108,7 +108,7 @@ export default function OnboardingForm() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full bg-brand-green text-white font-semibold py-3 rounded-xl hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
+            className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
           >
             {submitting ? 'Enregistrement...' : 'Continuer'}
           </button>
@@ -116,7 +116,7 @@ export default function OnboardingForm() {
           <button
             type="button"
             onClick={() => router.push('/')}
-            className="w-full text-sm text-gray-400 hover:text-gray-600 py-2"
+            className="w-full text-sm text-slate-400 hover:text-slate-600 py-2"
           >
             Passer cette étape
           </button>

@@ -34,7 +34,7 @@ export default function VerifyToggle({ userId, initialVerified }: Props) {
       className={`text-xs px-2.5 py-1 rounded-full font-semibold transition border ${
         verified
           ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
-          : 'bg-gray-50 border-gray-200 text-gray-500 hover:bg-gray-100'
+          : 'bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100'
       } ${loading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
     >
       {verified ? '✓ Vérifié' : 'Vérifier'}

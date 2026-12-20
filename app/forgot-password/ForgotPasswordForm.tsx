@@ -26,9 +26,9 @@ export default function ForgotPasswordForm() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-card p-8">
+      <div className="bg-white border border-slate-200 rounded-xl shadow-card p-8">
         <h1 className="text-2xl font-bold text-brand-navy mb-2">Mot de passe oublié</h1>
-        <p className="text-gray-500 text-sm mb-8">
+        <p className="text-slate-500 text-sm mb-8">
           Indiquez votre email et nous vous enverrons un lien pour réinitialiser votre mot de passe.
         </p>
 
@@ -39,13 +39,13 @@ export default function ForgotPasswordForm() {
         ) : (
           <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
+              <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
-                className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
+                className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
                 placeholder="votre@email.com"
               />
             </div>
@@ -53,14 +53,14 @@ export default function ForgotPasswordForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-brand-green text-white font-semibold py-3 rounded-xl hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
+              className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
             >
               {loading ? 'Envoi...' : 'Envoyer le lien'}
             </button>
           </form>
         )}
 
-        <p className="text-sm text-gray-500 text-center mt-6">
+        <p className="text-sm text-slate-500 text-center mt-6">
           <Link href="/login" className="text-brand-navy hover:text-brand-green font-semibold transition-colors">
             Retour à la connexion
           </Link>

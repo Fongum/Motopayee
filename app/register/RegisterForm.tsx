@@ -68,47 +68,47 @@ export default function RegisterForm() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="bg-white border border-gray-200 rounded-2xl shadow-card p-8">
+      <div className="bg-white border border-slate-200 rounded-xl shadow-card p-8">
         <h1 className="text-2xl font-bold text-brand-navy mb-2">Créer un compte</h1>
-        <p className="text-gray-500 text-sm mb-8">Rejoignez MotoPayee gratuitement</p>
+        <p className="text-slate-500 text-sm mb-8">Rejoignez MotoPayee gratuitement</p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Nom complet</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Nom complet</label>
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
               required
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
+              className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
               placeholder="Jean Dupont"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Email</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
+              className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
               placeholder="votre@email.com"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Mot de passe</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Mot de passe</label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={8}
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
+              className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
               placeholder="Minimum 8 caractères"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Je suis</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Je suis</label>
             <div className="space-y-2">
               {roleOptions.map((r) => (
                 <label key={r.value} className="flex items-start gap-3 cursor-pointer">
@@ -120,19 +120,19 @@ export default function RegisterForm() {
                     onChange={() => setRole(r.value)}
                     className="mt-0.5 accent-brand-green"
                   />
-                  <span className="text-sm text-gray-700">{r.label}</span>
+                  <span className="text-sm text-slate-700">{r.label}</span>
                 </label>
               ))}
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1.5">Code de parrainage <span className="text-gray-400 font-normal">(optionnel)</span></label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">Code de parrainage <span className="text-slate-400 font-normal">(optionnel)</span></label>
             <input
               type="text"
               value={referralCode}
               onChange={(e) => setReferralCode(e.target.value.toUpperCase())}
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition uppercase tracking-wider"
+              className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition uppercase tracking-wider"
               placeholder="MP-XXXXXX"
             />
           </div>
@@ -146,13 +146,13 @@ export default function RegisterForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-brand-green text-white font-semibold py-3 rounded-xl hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
+            className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
           >
             {loading ? 'Création...' : 'Créer mon compte'}
           </button>
         </form>
 
-        <p className="text-sm text-gray-500 text-center mt-6">
+        <p className="text-sm text-slate-500 text-center mt-6">
           Déjà un compte ?{' '}
           <Link href="/login" className="text-brand-navy hover:text-brand-green font-semibold transition-colors">
             Se connecter

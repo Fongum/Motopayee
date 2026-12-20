@@ -3,7 +3,7 @@ import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { Metadata } from 'next';
 import SavedSearchActions from './SavedSearchActions';
 
-export const metadata: Metadata = { title: 'Recherches sauvées — MotoPayee' };
+export const metadata: Metadata = { title: 'Recherches sauvées' };
 
 const NOTIFY_FR: Record<string, string> = {
   none: 'Aucune',
