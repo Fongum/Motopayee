@@ -106,7 +106,7 @@ export default async function SellerListingsPage() {
                     </p>
                     <p className="text-sm text-gray-500 mt-0.5">
                       {formatXAF(listing.asking_price, locale)}
-                      {t('zone')}{listing.zone}
+                      {' '}{t('zone', { zone: listing.zone })}
                     </p>
                     <p className="text-xs text-gray-400 mt-1">
                       {t('createdOn', { value: formatDate(listing.created_at, locale) })}

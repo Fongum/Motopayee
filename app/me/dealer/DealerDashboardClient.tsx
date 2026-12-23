@@ -165,7 +165,7 @@ export default function DealerDashboardClient({
                     {formatDate(l.created_at, locale, { day: 'numeric', month: 'short', year: 'numeric' })}
                     {performance.byListing[l.id] && (
                       <>
-                        {t('otherOther', { views: performance.byListing[l.id].views, contacts: performance.byListing[l.id].contacts })}
+                        {' '}{t('otherOther', { views: performance.byListing[l.id].views, contacts: performance.byListing[l.id].contacts })}
                       </>
                     )}
                   </p>

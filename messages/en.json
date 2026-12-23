@@ -1535,7 +1535,7 @@
     "youHaveNoFinancingApplications": "You have no financing applications yet.",
     "browseVehiclesEligibleForFinancing": "Browse vehicles eligible for financing →",
     "vehicle": "Vehicle",
-    "zone": "· Zone",
+    "zone": "· Zone {zone}",
     "mfiOfferChosen": "MFI offer chosen",
     "other2": "{total, plural, one {# MFI offer received} other {# MFI offers received}}",
     "financedOn": "Financed on {value}",
