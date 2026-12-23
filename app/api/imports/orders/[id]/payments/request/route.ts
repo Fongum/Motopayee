@@ -105,7 +105,7 @@ export async function POST(request: Request, { params }: RouteParams) {
       paymentId,
       amount,
       phone,
-      'Reservation deposit MotoPayee import'
+      `${PAYMENT_RULES[paymentType].label} MotoPayee import`
     );
 
     if (!result.ok) {
