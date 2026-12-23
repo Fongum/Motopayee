@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -19,6 +20,7 @@ export default function LeadCaptureForm({
   compact?: boolean;
 }) {
   const t = useTranslations('Shared');
+  const apiError = useApiError();
   const [state, setState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [error, setError] = useState('');
 
@@ -51,7 +53,7 @@ export default function LeadCaptureForm({
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(data?.error ?? t('sendingFailed'));
+        setError(apiError(data?.error, t('sendingFailed')));
         setState('error');
         return;
       }

@@ -1,32 +1,29 @@
+import { statusLabel } from '@/lib/status-label';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatDate, formatXAF } from '@/lib/format';
 import Link from '@/i18n/Link';
 import { redirect } from 'next/navigation';
 import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { ImportOrder, ImportQuote, ImportRequest } from '@/lib/types';
 
-const STATUS_LABELS: Record<string, string> = {
-  draft: 'Draft',
-  submitted: 'Submitted',
-  reviewing: 'Reviewing',
-  quoted: 'Quoted',
-  accepted: 'Accepted',
-  cancelled: 'Cancelled',
-  expired: 'Expired',
-};
-
-function formatXAF(value: number | string) {
-  return new Intl.NumberFormat('fr-CM', {
-    style: 'currency',
-    currency: 'XAF',
-    maximumFractionDigits: 0,
-  }).format(Number(value));
-}
-
 export default async function MyImportRequestsPage(
   props: {
     searchParams: Promise<{ submitted?: string }>;
   }
 ) {
+  const t = await getTranslations('AccountPage');
+  const status = await getTranslations('Status');
+  const locale = await getLocale();
+  const STATUS_LABELS: Record<string, string> = {
+    draft: t('draft'),
+    submitted: t('submitted2'),
+    reviewing: t('underReview2'),
+    quoted: t('quoted'),
+    accepted: t('accepted'),
+    cancelled: t('cancelled'),
+    expired: t('expired'),
+  };
   const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user || user.role !== 'buyer') {
@@ -71,36 +68,36 @@ export default async function MyImportRequestsPage(
     <div className="space-y-6">
       <div className="flex flex-col gap-4 rounded-[2rem] bg-white p-6 shadow-sm ring-1 ring-gray-200 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">My import requests</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t('myImportRequests')}</h1>
           <p className="mt-1 text-sm text-gray-500">
-            Follow requests submitted to the MotoPayee assisted-import team.
+            {t('followTheRequestsYouSent')}
           </p>
         </div>
         <Link
           href="/imports/request"
           className="inline-flex items-center justify-center rounded-xl bg-[#1a3a6b] px-5 py-3 text-sm font-semibold text-white hover:bg-[#132b50]"
         >
-          New request
+          {t('newRequest')}
         </Link>
       </div>
 
       {searchParams.submitted === '1' && (
         <div className="rounded-2xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-800">
-          Your import request has been sent. MotoPayee will review it and issue a quote if the sourcing window is viable.
+          {t('yourImportRequestHasBeen')}
         </div>
       )}
 
       {requests.length === 0 ? (
         <div className="rounded-[2rem] border border-dashed border-gray-300 bg-white px-6 py-12 text-center">
-          <p className="text-lg font-semibold text-gray-900">No import requests yet</p>
+          <p className="text-lg font-semibold text-gray-900">{t('noImportRequestsYet')}</p>
           <p className="mt-2 text-sm text-gray-500">
-            Start with a vehicle request and we will source it through the assisted-import workflow.
+            {t('tellUsWhichVehicleYou')}
           </p>
           <Link
             href="/imports/request"
             className="mt-6 inline-flex rounded-xl bg-[#1a3a6b] px-5 py-3 text-sm font-semibold text-white hover:bg-[#132b50]"
           >
-            Submit a request
+            {t('makeARequest')}
           </Link>
         </div>
       ) : (
@@ -121,40 +118,44 @@ export default async function MyImportRequestsPage(
                       </span>
                     </div>
                     <p className="mt-2 text-sm text-gray-500">
-                      US import request created on {new Date(request.created_at).toLocaleDateString('fr-FR')}
+                      {t('usImportRequestCreatedOn', { value: formatDate(request.created_at, locale) })}
                     </p>
                   </div>
 
                   <div className="text-sm text-gray-600 sm:text-right">
-                    <p className="font-semibold text-gray-900">{formatXAF(request.budget_max_xaf)}</p>
-                    <p>Budget ceiling</p>
+                    <p className="font-semibold text-gray-900">{formatXAF(request.budget_max_xaf, locale)}</p>
+                    <p>{t('maximumBudget')}</p>
                   </div>
                 </div>
 
                 <div className="mt-5 grid gap-4 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 md:grid-cols-3">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Year range</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('years')}</p>
                     <p className="mt-1 font-medium text-gray-900">
-                      {request.year_min ?? 'Any'} - {request.year_max ?? 'Any'}
+                      {request.year_min ?? t('any')} - {request.year_max ?? t('any')}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Preferences</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('preferences')}</p>
                     <p className="mt-1 font-medium text-gray-900">
-                      {[request.body_type, request.fuel_type, request.transmission].filter(Boolean).join(' / ') || 'Open'}
+                      {[
+                    request.body_type && statusLabel(status, 'body', request.body_type),
+                    request.fuel_type && statusLabel(status, 'fuel', request.fuel_type),
+                    request.transmission && statusLabel(status, 'gearbox', request.transmission),
+                  ].filter(Boolean).join(' / ') || t('none')}
                     </p>
                   </div>
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Latest quote</p>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('latestQuote')}</p>
                     {latestQuote ? (
                       <>
-                        <p className="mt-1 font-medium text-gray-900">{formatXAF(latestQuote.total_estimated_xaf)}</p>
+                        <p className="mt-1 font-medium text-gray-900">{formatXAF(latestQuote.total_estimated_xaf, locale)}</p>
                         <p className="text-xs text-gray-500">
-                          Version {latestQuote.quote_version} · expires {new Date(latestQuote.expires_at).toLocaleDateString('fr-FR')}
+                          {t('versionExpires', { quoteversion: latestQuote.quote_version, value: formatDate(latestQuote.expires_at, locale) })}
                         </p>
                       </>
                     ) : (
-                      <p className="mt-1 font-medium text-gray-900">Pending review</p>
+                      <p className="mt-1 font-medium text-gray-900">{t('awaitingReview')}</p>
                     )}
                   </div>
                 </div>
@@ -168,14 +169,14 @@ export default async function MyImportRequestsPage(
                     href={`/me/import-requests/${request.id}`}
                     className="inline-flex rounded-xl border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50"
                   >
-                    View details
+                    {t('viewDetails')}
                   </Link>
                   {order && (
                     <Link
                       href={`/me/import-orders/${order.id}`}
                       className="inline-flex rounded-xl bg-[#1a3a6b] px-4 py-2 text-sm font-semibold text-white hover:bg-[#132b50]"
                     >
-                      View order
+                      {t('viewOrder')}
                     </Link>
                   )}
                 </div>

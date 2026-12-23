@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { redirect } from 'next/navigation';
 import { localePath } from '@/i18n/server';
@@ -8,11 +9,15 @@ import { LISTING_CARD_SELECT, shapeListingMedia } from '@/lib/listing-query';
 import type { ListingQuery } from '@/lib/listing-query';
 import type { Listing } from '@/lib/types';
 
-export const metadata: Metadata = {
-  title: 'Mes favoris',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('AccountPage');
+  return {
+    title: t('myFavourites'),
+  };
+}
 
 export default async function FavouritesPage() {
+  const t = await getTranslations('AccountPage');
   const user = await getCurrentUser();
   if (!user || user.role !== 'buyer') redirect(await localePath('/login'));
 
@@ -39,16 +44,16 @@ export default async function FavouritesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Mes favoris</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t('myFavourites')}</h1>
           <p className="text-sm text-gray-500 mt-1">
-            {listings.length} véhicule{listings.length !== 1 ? 's' : ''} sauvegardé{listings.length !== 1 ? 's' : ''}
+            {t('other3', { listings: listings.length })}
           </p>
         </div>
         <Link
           href="/listings"
           className="text-sm font-medium text-[#1a3a6b] border border-[#1a3a6b]/30 px-3 py-1.5 rounded-lg hover:bg-[#1a3a6b]/5 transition"
         >
-          Parcourir les annonces
+          {t('browseListings')}
         </Link>
       </div>
 
@@ -60,15 +65,15 @@ export default async function FavouritesPage() {
                 d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
             </svg>
           </div>
-          <p className="text-gray-600 font-semibold mb-1">{"Aucun favori pour l'instant"}</p>
+          <p className="text-gray-600 font-semibold mb-1">{t('noFavouritesYet')}</p>
           <p className="text-gray-400 text-sm mb-6">
-            {"Sauvegardez des annonces en cliquant sur \u2665 Sauvegarder sur chaque fiche véhicule."}
+            {t('saveAListingByClicking')}
           </p>
           <Link
             href="/listings"
             className="inline-flex items-center bg-[#3d9e3d] text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-[#2d8a2d] transition text-sm"
           >
-            Parcourir les véhicules
+            {t('browseVehicles')}
           </Link>
         </div>
       ) : (

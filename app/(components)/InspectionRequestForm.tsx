@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
@@ -17,6 +18,7 @@ export default function InspectionRequestForm({
   defaultName = '',
 }: InspectionRequestFormProps) {
   const t = useTranslations('Shared');
+  const apiError = useApiError();
   const [name, setName] = useState(defaultName);
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
@@ -45,7 +47,7 @@ export default function InspectionRequestForm({
 
     if (!response.ok) {
       const payload = await response.json().catch(() => null);
-      setError(payload?.error ?? t('weCouldNotSubmitYour'));
+      setError(apiError(payload?.error, t('weCouldNotSubmitYour')));
       setState('error');
       return;
     }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
@@ -10,6 +11,7 @@ interface Props {
 
 export default function SaveSearchButton({ searchType }: Props) {
   const t = useTranslations('Shared');
+  const apiError = useApiError();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [label, setLabel] = useState('');
@@ -43,7 +45,7 @@ export default function SaveSearchButton({ searchType }: Props) {
       setTimeout(() => { setSuccess(false); setOpen(false); setLabel(''); }, 2000);
     } else {
       const data = await res.json().catch(() => ({}));
-      setError(data.error ?? t('thatDidntWorkAreYou'));
+      setError(apiError(data.error, t('thatDidntWorkAreYou')));
     }
     setLoading(false);
   }

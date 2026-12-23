@@ -1,10 +1,14 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import type { HireBooking } from '@/lib/types';
 
 export default function BookingActions({ booking, isOwner }: { booking: HireBooking; isOwner: boolean }) {
+  const t = useTranslations('AccountForm');
+  const apiError = useApiError();
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -20,12 +24,12 @@ export default function BookingActions({ booking, isOwner }: { booking: HireBook
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'Erreur');
+        setError(apiError(data.error, t('error')));
         return;
       }
       router.refresh();
     } catch {
-      setError('Erreur réseau');
+      setError(t('networkError'));
     } finally {
       setLoading(false);
     }
@@ -35,19 +39,19 @@ export default function BookingActions({ booking, isOwner }: { booking: HireBook
 
   if (isOwner) {
     if (booking.status === 'pending') {
-      buttons.push({ label: 'Confirmer', action: 'confirm', cls: 'bg-[#3d9e3d] text-white hover:bg-[#2d8a2d]' });
-      buttons.push({ label: 'Refuser', action: 'cancel', cls: 'bg-red-600 text-white hover:bg-red-700' });
+      buttons.push({ label: t('confirm'), action: 'confirm', cls: 'bg-[#3d9e3d] text-white hover:bg-[#2d8a2d]' });
+      buttons.push({ label: t('decline'), action: 'cancel', cls: 'bg-red-600 text-white hover:bg-red-700' });
     }
     if (booking.status === 'confirmed') {
-      buttons.push({ label: 'Démarrer', action: 'start', cls: 'bg-[#1a3a6b] text-white hover:bg-blue-800' });
-      buttons.push({ label: 'Annuler', action: 'cancel', cls: 'bg-red-600 text-white hover:bg-red-700' });
+      buttons.push({ label: t('start'), action: 'start', cls: 'bg-[#1a3a6b] text-white hover:bg-blue-800' });
+      buttons.push({ label: t('cancel'), action: 'cancel', cls: 'bg-red-600 text-white hover:bg-red-700' });
     }
     if (booking.status === 'active') {
-      buttons.push({ label: 'Terminer', action: 'complete', cls: 'bg-[#3d9e3d] text-white hover:bg-[#2d8a2d]' });
+      buttons.push({ label: t('finish'), action: 'complete', cls: 'bg-[#3d9e3d] text-white hover:bg-[#2d8a2d]' });
     }
   } else {
     if (['pending', 'confirmed'].includes(booking.status)) {
-      buttons.push({ label: 'Annuler', action: 'cancel', cls: 'border border-red-300 text-red-600 hover:bg-red-50' });
+      buttons.push({ label: t('cancel'), action: 'cancel', cls: 'border border-red-300 text-red-600 hover:bg-red-50' });
     }
   }
 

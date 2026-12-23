@@ -1,3 +1,4 @@
+import { featureLabel } from '@/lib/hire-features';
 import { languageAlternates } from '@/i18n/server';
 import { localizePath } from '@/i18n/routing';
 import { getLocale, getTranslations } from 'next-intl/server';
@@ -87,6 +88,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function HireDetailPage(props: Props) {
   const t = await getTranslations('HirePage');
+  const status = await getTranslations('Status');
   const locale = await getLocale();
   const FUEL_FR: Record<string, string> = {
     petrol: t('petrol'), diesel: t('diesel'), electric: t('electric'), hybrid: t('hybrid'), other: t('other'),
@@ -220,7 +222,7 @@ export default async function HireDetailPage(props: Props) {
                     <div className="flex flex-wrap gap-2">
                       {features.map((f, i) => (
                         <span key={i} className="bg-blue-50 text-blue-700 text-xs font-medium px-3 py-1 rounded-full">
-                          {String(f)}
+                          {featureLabel(status, String(f))}
                         </span>
                       ))}
                     </div>

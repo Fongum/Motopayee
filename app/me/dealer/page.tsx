@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
@@ -12,11 +13,15 @@ import {
   summarizeInventoryPerformance,
 } from '@/lib/inventory-performance';
 
-export const metadata: Metadata = { title: 'Tableau de bord concessionnaire' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('AccountPage');
+  return { title: t('dealerDashboard') };
+}
 
 const PERFORMANCE_DAYS = 30;
 
 export default async function DealerPage() {
+  const t = await getTranslations('AccountPage');
   const user = await getCurrentUser();
   if (!user) redirect(await localePath('/login'));
   if (user.role !== 'seller_dealer') redirect(await localePath('/me/listings'));
@@ -105,7 +110,7 @@ export default async function DealerPage() {
     const listing = c.listing as unknown as { id: string; vehicle: { make: string; model: string; year: number } | null } | null;
     return {
       id: c.id as string,
-      buyer_name: otherProfile?.full_name ?? 'Acheteur',
+      buyer_name: otherProfile?.full_name ?? t('buyer'),
       vehicle: listing?.vehicle ? `${listing.vehicle.year} ${listing.vehicle.make} ${listing.vehicle.model}` : null,
       last_message_at: c.last_message_at as string,
     };

@@ -1,13 +1,10 @@
 'use client';
 
+import { HIRE_FEATURES, featureLabel } from '@/lib/hire-features';
+import { useApiError } from '@/i18n/useApiError';
+import { useTranslations } from 'next-intl';
 import { useState, use } from 'react';
 import { useRouter } from '@/i18n/navigation';
-
-const FEATURES_OPTIONS = [
-  'Climatisation', 'GPS', 'Bluetooth', 'Caméra de recul', 'Toit ouvrant',
-  'Sièges cuir', 'Régulateur de vitesse', 'Capteurs de stationnement',
-  'Lecteur USB', 'Porte-bagages', '4x4', 'Dashcam',
-];
 
 type SearchParams = Record<string, string | string[] | undefined>;
 
@@ -17,6 +14,9 @@ function firstParam(searchParams: SearchParams | undefined, key: string) {
 }
 
 export default function NewHireListingPage(props: { searchParams: Promise<SearchParams> }) {
+  const t = useTranslations('AccountForm');
+  const status = useTranslations('Status');
+  const apiError = useApiError();
   const searchParams = use(props.searchParams);
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -75,12 +75,12 @@ export default function NewHireListingPage(props: { searchParams: Promise<Search
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'Erreur lors de la création');
+        setError(apiError(data.error, t('weCouldNotCreateIt2')));
         return;
       }
       router.push('/me/hire-listings');
     } catch {
-      setError('Erreur réseau');
+      setError(t('networkError'));
     } finally {
       setLoading(false);
     }
@@ -91,160 +91,160 @@ export default function NewHireListingPage(props: { searchParams: Promise<Search
 
   return (
     <div>
-      <h1 className="text-xl font-bold text-gray-900 mb-6">Ajouter un véhicule en location</h1>
+      <h1 className="text-xl font-bold text-gray-900 mb-6">{t('addAVehicleForRent')}</h1>
 
       {launchLeadId && (
         <div className="mb-6 rounded-xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm text-teal-900">
-          Creation depuis un lead lancement. La ville, la description et les conditions ont ete pre-remplies quand disponibles.
+          {t('weFilledInTheCity')}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Vehicle Info */}
         <section className="bg-white rounded-2xl border border-gray-200 p-6">
-          <h2 className="text-sm font-bold text-gray-800 mb-4">Informations du véhicule</h2>
+          <h2 className="text-sm font-bold text-gray-800 mb-4">{t('vehicleInformation')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className={labelCls}>Marque *</label>
-              <input name="make" required placeholder="Ex: Toyota" className={inputCls} />
+              <label className={labelCls}>{t('make')}</label>
+              <input name="make" required placeholder={t('egToyota')} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Modèle *</label>
-              <input name="model" required placeholder="Ex: Corolla" className={inputCls} />
+              <label className={labelCls}>{t('model')}</label>
+              <input name="model" required placeholder={t('egCorolla')} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Année *</label>
+              <label className={labelCls}>{t('year')}</label>
               <input name="year" type="number" required min={1990} max={2027} placeholder="2020" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Carburant</label>
+              <label className={labelCls}>{t('fuel')}</label>
               <select name="fuel_type" className={inputCls}>
-                <option value="petrol">Essence</option>
-                <option value="diesel">Diesel</option>
-                <option value="electric">Électrique</option>
-                <option value="hybrid">Hybride</option>
+                <option value="petrol">{t('petrol')}</option>
+                <option value="diesel">{t('diesel')}</option>
+                <option value="electric">{t('electric')}</option>
+                <option value="hybrid">{t('hybrid')}</option>
               </select>
             </div>
             <div>
-              <label className={labelCls}>Boîte de vitesses</label>
+              <label className={labelCls}>{t('gearbox')}</label>
               <select name="transmission" className={inputCls}>
-                <option value="automatic">Automatique</option>
-                <option value="manual">Manuelle</option>
+                <option value="automatic">{t('automatic')}</option>
+                <option value="manual">{t('manual')}</option>
               </select>
             </div>
             <div>
-              <label className={labelCls}>Places</label>
+              <label className={labelCls}>{t('seats')}</label>
               <input name="seats" type="number" min={2} max={50} defaultValue={5} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Couleur</label>
-              <input name="color" placeholder="Ex: Noir" className={inputCls} />
+              <label className={labelCls}>{t('colour')}</label>
+              <input name="color" placeholder={t('egBlack')} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Cylindrée (cc)</label>
+              <label className={labelCls}>{t('engineSizeCc')}</label>
               <input name="engine_cc" type="number" placeholder="1800" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Immatriculation</label>
-              <input name="plate_number" placeholder="Ex: LT-1234-AA" className={inputCls} />
+              <label className={labelCls}>{t('numberPlate')}</label>
+              <input name="plate_number" placeholder={t('egLt1234aa')} className={inputCls} />
             </div>
           </div>
         </section>
 
         {/* Hire Config */}
         <section className="bg-white rounded-2xl border border-gray-200 p-6">
-          <h2 className="text-sm font-bold text-gray-800 mb-4">Configuration de la location</h2>
+          <h2 className="text-sm font-bold text-gray-800 mb-4">{t('rentalSetup')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className={labelCls}>Type de location *</label>
+              <label className={labelCls}>{t('rentalType')}</label>
               <select name="hire_type" className={inputCls}>
-                <option value="self_drive">Sans chauffeur</option>
-                <option value="with_driver">Avec chauffeur</option>
-                <option value="both">Les deux options</option>
+                <option value="self_drive">{t('selfdrive')}</option>
+                <option value="with_driver">{t('withDriver')}</option>
+                <option value="both">{t('bothOptions')}</option>
               </select>
             </div>
             <div>
-              <label className={labelCls}>Tarif journalier (XAF) *</label>
+              <label className={labelCls}>{t('dailyRateXaf')}</label>
               <input name="daily_rate" type="number" required min={1000} placeholder="25000" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Tarif hebdomadaire (XAF)</label>
+              <label className={labelCls}>{t('weeklyRateXaf')}</label>
               <input name="weekly_rate" type="number" placeholder="150000" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Tarif mensuel (XAF)</label>
+              <label className={labelCls}>{t('monthlyRateXaf')}</label>
               <input name="monthly_rate" type="number" placeholder="500000" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Caution (XAF)</label>
+              <label className={labelCls}>{t('depositXaf')}</label>
               <input name="deposit_amount" type="number" defaultValue={0} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Tarif chauffeur/jour (XAF)</label>
+              <label className={labelCls}>{t('driverPerDayXaf')}</label>
               <input name="driver_daily_rate" type="number" placeholder="10000" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Limite km/jour</label>
+              <label className={labelCls}>{t('kmLimitPerDay')}</label>
               <input name="mileage_limit" type="number" placeholder="200" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Coût km supplémentaire (XAF)</label>
+              <label className={labelCls}>{t('costPerExtraKmXaf')}</label>
               <input name="extra_km_charge" type="number" placeholder="100" className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Durée min (jours)</label>
+              <label className={labelCls}>{t('minimumLengthDays')}</label>
               <input name="min_hire_days" type="number" min={1} defaultValue={1} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Durée max (jours)</label>
+              <label className={labelCls}>{t('maximumLengthDays')}</label>
               <input name="max_hire_days" type="number" placeholder="30" className={inputCls} />
             </div>
             <div className="flex items-center gap-2 pt-5">
               <input name="insurance_included" type="checkbox" id="insurance" className="w-4 h-4 text-[#3d9e3d] rounded" />
-              <label htmlFor="insurance" className="text-sm text-gray-700">Assurance incluse</label>
+              <label htmlFor="insurance" className="text-sm text-gray-700">{t('insuranceIncluded')}</label>
             </div>
           </div>
         </section>
 
         {/* Location */}
         <section className="bg-white rounded-2xl border border-gray-200 p-6">
-          <h2 className="text-sm font-bold text-gray-800 mb-4">Localisation</h2>
+          <h2 className="text-sm font-bold text-gray-800 mb-4">{t('location')}</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className={labelCls}>Ville *</label>
-              <input name="city" required defaultValue={firstParam(searchParams, 'city')} placeholder="Ex: Douala" className={inputCls} />
+              <label className={labelCls}>{t('city')}</label>
+              <input name="city" required defaultValue={firstParam(searchParams, 'city')} placeholder={t('egDouala')} className={inputCls} />
             </div>
             <div>
-              <label className={labelCls}>Zone *</label>
+              <label className={labelCls}>{t('zone2')}</label>
               <select name="zone" className={inputCls}>
-                <option value="A">Zone A</option>
-                <option value="B">Zone B</option>
-                <option value="C">Zone C</option>
+                <option value="A">{t('zoneA')}</option>
+                <option value="B">{t('zoneB')}</option>
+                <option value="C">{t('zoneC')}</option>
               </select>
             </div>
             <div>
-              <label className={labelCls}>Adresse</label>
-              <input name="address" placeholder="Quartier, rue..." className={inputCls} />
+              <label className={labelCls}>{t('address')}</label>
+              <input name="address" placeholder={t('areaStreet')} className={inputCls} />
             </div>
           </div>
         </section>
 
         {/* Description & Conditions */}
         <section className="bg-white rounded-2xl border border-gray-200 p-6">
-          <h2 className="text-sm font-bold text-gray-800 mb-4">Description et conditions</h2>
+          <h2 className="text-sm font-bold text-gray-800 mb-4">{t('descriptionAndTerms')}</h2>
           <div className="space-y-4">
             <div>
-              <label className={labelCls}>Description</label>
-              <textarea name="description" rows={3} defaultValue={firstParam(searchParams, 'description')} placeholder="Décrivez votre véhicule..." className={inputCls + ' resize-none'} />
+              <label className={labelCls}>{t('description')}</label>
+              <textarea name="description" rows={3} defaultValue={firstParam(searchParams, 'description')} placeholder={t('describeYourVehicle')} className={inputCls + ' resize-none'} />
             </div>
             <div>
-              <label className={labelCls}>Conditions de location</label>
-              <textarea name="conditions" rows={3} defaultValue={firstParam(searchParams, 'conditions')} placeholder="Conditions requises, politique carburant..." className={inputCls + ' resize-none'} />
+              <label className={labelCls}>{t('rentalTerms')}</label>
+              <textarea name="conditions" rows={3} defaultValue={firstParam(searchParams, 'conditions')} placeholder={t('requirementsFuelPolicy')} className={inputCls + ' resize-none'} />
             </div>
             <div>
-              <label className={labelCls}>Équipements</label>
+              <label className={labelCls}>{t('features')}</label>
               <div className="flex flex-wrap gap-2 mt-1">
-                {FEATURES_OPTIONS.map((f) => (
+                {HIRE_FEATURES.map((f) => (
                   <button
                     key={f}
                     type="button"
@@ -255,7 +255,7 @@ export default function NewHireListingPage(props: { searchParams: Promise<Search
                         : 'bg-white text-gray-600 border-gray-300 hover:border-[#3d9e3d]'
                     }`}
                   >
-                    {f}
+                    {featureLabel(status, f)}
                   </button>
                 ))}
               </div>
@@ -272,7 +272,7 @@ export default function NewHireListingPage(props: { searchParams: Promise<Search
           disabled={loading}
           className="w-full bg-[#3d9e3d] text-white font-semibold py-3 rounded-xl hover:bg-[#2d8a2d] transition disabled:opacity-50"
         >
-          {loading ? 'Création en cours...' : 'Soumettre pour examen'}
+          {loading ? t('creating2') : t('submitForReview')}
         </button>
       </form>
     </div>

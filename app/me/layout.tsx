@@ -1,44 +1,47 @@
+import LanguageSwitch from '@/app/(components)/LanguageSwitch';
+import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { localePath } from '@/i18n/server';
 import { getCurrentUser } from '@/lib/auth/server';
 import Link from '@/i18n/Link';
 
 export default async function MeLayout({ children }: { children: React.ReactNode }) {
+  const t = await getTranslations('AccountPage');
   const user = await getCurrentUser();
   if (!user) {
     redirect(await localePath('/login'));
   }
 
   const sellerLinks = [
-    { href: '/me/listings', label: 'Mes annonces' },
-    { href: '/me/listings/new', label: 'Nouvelle annonce' },
+    { href: '/me/listings', label: t('myListings') },
+    { href: '/me/listings/new', label: t('newListing') },
     ...(user.role === 'seller_dealer'
-      ? [{ href: '/me/listings/bulk', label: 'Import en lot' }]
+      ? [{ href: '/me/listings/bulk', label: t('bulkUpload') }]
       : []),
   ];
 
   const navLinks = user.role === 'buyer'
     ? [
-        { href: '/me/inbox', label: 'Messages' },
-        { href: '/me/applications', label: 'Mes demandes' },
-        { href: '/me/import-requests', label: 'Mes imports' },
-        { href: '/me/import-orders', label: 'Commandes import' },
-        { href: '/me/hire-bookings', label: 'Mes locations' },
-        { href: '/me/favourites', label: 'Mes favoris' },
-        { href: '/me/saved-searches', label: 'Recherches sauvées' },
-        { href: '/me/reviews', label: 'Mes avis' },
-        { href: '/me/referrals', label: 'Parrainage' },
+        { href: '/me/inbox', label: t('messages') },
+        { href: '/me/applications', label: t('myApplications') },
+        { href: '/me/import-requests', label: t('myImports') },
+        { href: '/me/import-orders', label: t('importOrders') },
+        { href: '/me/hire-bookings', label: t('myRentals') },
+        { href: '/me/favourites', label: t('myFavourites') },
+        { href: '/me/saved-searches', label: t('savedSearches') },
+        { href: '/me/reviews', label: t('myReviews') },
+        { href: '/me/referrals', label: t('referrals') },
       ]
     : [
-        { href: '/me/inbox', label: 'Messages' },
+        { href: '/me/inbox', label: t('messages') },
         ...sellerLinks,
-        { href: '/me/hire-listings', label: 'Mes véhicules en location' },
-        { href: '/me/hire-listings/new', label: 'Nouvelle location' },
-        { href: '/me/hire-bookings', label: 'Réservations' },
-        { href: '/me/saved-searches', label: 'Recherches sauvées' },
-        { href: '/me/reviews', label: 'Mes avis' },
-        { href: '/me/referrals', label: 'Parrainage' },
-        ...(user.role === 'seller_dealer' ? [{ href: '/me/dealer', label: 'Tableau de bord' }] : []),
+        { href: '/me/hire-listings', label: t('myRentalVehicles') },
+        { href: '/me/hire-listings/new', label: t('newRental') },
+        { href: '/me/hire-bookings', label: t('bookings') },
+        { href: '/me/saved-searches', label: t('savedSearches') },
+        { href: '/me/reviews', label: t('myReviews') },
+        { href: '/me/referrals', label: t('referrals') },
+        ...(user.role === 'seller_dealer' ? [{ href: '/me/dealer', label: t('dashboard') }] : []),
       ];
 
   return (
@@ -48,9 +51,10 @@ export default async function MeLayout({ children }: { children: React.ReactNode
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between">
           <Link href="/" className="text-lg font-bold text-blue-600">MotoPayee</Link>
           <div className="flex items-center gap-4">
-            <span className="text-sm text-gray-600">{user.name ?? user.email}</span>
+            <LanguageSwitch signedIn />
+            <span className="hidden text-sm text-gray-600 sm:inline">{user.name ?? user.email}</span>
             <form action="/api/auth/logout" method="POST">
-              <button type="submit" className="text-sm text-gray-400 hover:text-gray-600">Déconnexion</button>
+              <button type="submit" className="text-sm text-gray-400 hover:text-gray-600">{t('logOut')}</button>
             </form>
           </div>
         </div>

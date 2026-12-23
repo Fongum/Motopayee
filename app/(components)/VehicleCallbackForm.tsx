@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { trackContact } from '@/lib/track-contact';
@@ -22,6 +23,7 @@ export default function VehicleCallbackForm({
   defaultName?: string;
 }) {
   const t = useTranslations('Shared');
+  const apiError = useApiError();
   const [state, setState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [error, setError] = useState('');
 
@@ -61,7 +63,7 @@ export default function VehicleCallbackForm({
 
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        setError(body?.error ?? t('couldNotSendPleaseTry'));
+        setError(apiError(body?.error, t('couldNotSendPleaseTry')));
         setState('error');
         return;
       }

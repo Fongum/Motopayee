@@ -1,22 +1,11 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatDate, formatXAF } from '@/lib/format';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import type { FinancingApplication, MFIApplicationOffer } from '@/lib/types';
-
-const STEPS = [
-  { key: 'draft', label: 'Brouillon' },
-  { key: 'submitted', label: 'Soumis' },
-  { key: 'docs_pending', label: 'Documents requis' },
-  { key: 'docs_received', label: 'Documents reçus' },
-  { key: 'under_review', label: 'En examen' },
-  { key: 'approved', label: 'Approuvé' },
-  { key: 'disbursed', label: 'Financé' },
-];
-
-function formatXAF(amount: number): string {
-  return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(amount);
-}
 
 interface Props {
   application: FinancingApplication & {
@@ -25,6 +14,18 @@ interface Props {
 }
 
 export default function ApplicationDetail({ application: initial }: Props) {
+  const t = useTranslations('AccountForm');
+  const apiError = useApiError();
+  const locale = useLocale();
+  const STEPS = [
+    { key: 'draft', label: t('draft') },
+    { key: 'submitted', label: t('submitted') },
+    { key: 'docs_pending', label: t('documentsNeeded') },
+    { key: 'docs_received', label: t('documentsReceived') },
+    { key: 'under_review', label: t('underReview') },
+    { key: 'approved', label: t('approved') },
+    { key: 'disbursed', label: t('financed') },
+  ];
   const router = useRouter();
   const [app, setApp] = useState(initial);
   const [uploading, setUploading] = useState(false);
@@ -47,7 +48,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
     const res = await fetch(`/api/applications/${app.id}/submit`, { method: 'POST' });
     if (!res.ok) {
       const d = await res.json();
-      setError(d.error ?? 'Erreur lors de la soumission.');
+      setError(apiError(d.error, t('weCouldNotSubmitYour')));
       setSubmitting(false);
       return;
     }
@@ -69,7 +70,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
 
     const data = await res.json().catch(() => null);
     if (!res.ok) {
-      setError(data?.error ?? 'Impossible d enregistrer votre reponse.');
+      setError(apiError(data?.error, t('weCouldNotSaveYour')));
       setRespondingOfferId(null);
       return;
     }
@@ -104,7 +105,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
     });
 
     if (!urlRes.ok) {
-      setError('Impossible de préparer le téléversement.');
+      setError(t('weCouldNotPrepareThe'));
       setUploading(false);
       return;
     }
@@ -119,7 +120,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
     });
 
     if (!uploadRes.ok) {
-      setError('Erreur lors du téléversement.');
+      setError(t('theUploadFailed'));
       setUploading(false);
       return;
     }
@@ -139,7 +140,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
     });
 
     if (!metaRes.ok) {
-      setError('Document téléversé mais métadonnées non enregistrées.');
+      setError(t('theDocumentWasUploadedBut'));
     }
 
     setUploading(false);
@@ -151,16 +152,16 @@ export default function ApplicationDetail({ application: initial }: Props) {
       {/* Header */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6">
         <h1 className="text-xl font-bold text-gray-900 mb-1">
-          {vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : 'Demande de financement'}
+          {vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : t('financingApplication')}
         </h1>
         {listing && (
-          <p className="text-gray-500 text-sm">{formatXAF(listing.asking_price)} · Zone {listing.zone}</p>
+          <p className="text-gray-500 text-sm">{t('zone', { askingprice: formatXAF(listing.asking_price, locale), zone: listing.zone })}</p>
         )}
         {app.status === 'disbursed' && app.disbursed_at && (
           <div className="mt-4 rounded-xl border border-green-100 bg-green-50 p-4">
-            <p className="text-sm font-semibold text-green-800">Financement decaisse</p>
+            <p className="text-sm font-semibold text-green-800">{t('financingPaidOut')}</p>
             <p className="mt-1 text-sm text-green-700">
-              Votre financement a ete decaisse le {new Date(app.disbursed_at).toLocaleDateString('fr-FR')}. MotoPayee reste disponible pour le suivi de livraison et de transaction.
+              {t('yourFinancingWasPaidOut', { value: formatDate(app.disbursed_at, locale) })}
             </p>
           </div>
         )}
@@ -170,29 +171,29 @@ export default function ApplicationDetail({ application: initial }: Props) {
         <div className="bg-white border border-gray-200 rounded-2xl p-6">
           <div className="flex items-start justify-between gap-4 mb-4">
             <div>
-              <h2 className="font-semibold text-gray-900">Reponses des partenaires IMF</h2>
+              <h2 className="font-semibold text-gray-900">{t('repliesFromPartnerMfis')}</h2>
               <p className="text-sm text-gray-500 mt-1">
-                MotoPayee compare les conditions et vous accompagne jusqu&apos;au decaissement.
+                {t('motopayeeComparesTheTermsAnd')}
               </p>
             </div>
             <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 whitespace-nowrap">
-              {visibleOffers.length} offre{visibleOffers.length > 1 ? 's' : ''}
+              {t('other', { visibleOffers: visibleOffers.length })}
             </span>
           </div>
           <div className="space-y-3">
             {visibleOffers.map((offer) => {
               const statusLabel =
                 offer.status === 'accepted'
-                  ? 'Offre retenue par MotoPayee'
+                  ? t('offerChosenByMotopayee')
                   : offer.status === 'shortlisted'
-                    ? 'Offre preselectionnee'
-                    : 'Offre recue';
+                    ? t('shortlistedOffer')
+                    : t('offerReceived');
               return (
                 <div key={offer.id} className="border border-gray-100 rounded-xl p-4">
                   <div className="flex items-start justify-between gap-3 mb-3">
                     <div>
                       <p className="font-medium text-gray-900">
-                        {offer.institution?.name ?? 'Partenaire IMF'}
+                        {offer.institution?.name ?? t('partnerMfi')}
                       </p>
                       {offer.institution?.code && (
                         <p className="text-xs text-gray-400">{offer.institution.code}</p>
@@ -210,21 +211,21 @@ export default function ApplicationDetail({ application: initial }: Props) {
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
                     <div>
-                      <p className="text-xs text-gray-400">Apport propose</p>
+                      <p className="text-xs text-gray-400">{t('proposedDownPayment')}</p>
                       <p className="font-semibold text-gray-800">
-                        {offer.proposed_down_payment_percent != null ? `${offer.proposed_down_payment_percent}%` : 'A confirmer'}
+                        {offer.proposed_down_payment_percent != null ? `${offer.proposed_down_payment_percent}%` : t('toBeConfirmed')}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-400">Duree proposee</p>
+                      <p className="text-xs text-gray-400">{t('proposedTerm')}</p>
                       <p className="font-semibold text-gray-800">
-                        {offer.proposed_tenor_months != null ? `${offer.proposed_tenor_months} mois` : 'A confirmer'}
+                        {offer.proposed_tenor_months != null ? t('termMonths', { count: offer.proposed_tenor_months }) : t('toBeConfirmed')}
                       </p>
                     </div>
                     <div>
-                      <p className="text-xs text-gray-400">Taux indicatif</p>
+                      <p className="text-xs text-gray-400">{t('indicativeRate')}</p>
                       <p className="font-semibold text-gray-800">
-                        {offer.proposed_interest_rate_percent != null ? `${offer.proposed_interest_rate_percent}%` : 'A confirmer'}
+                        {offer.proposed_interest_rate_percent != null ? `${offer.proposed_interest_rate_percent}%` : t('toBeConfirmed')}
                       </p>
                     </div>
                   </div>
@@ -238,7 +239,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
                           ? 'bg-green-50 text-green-700'
                           : 'bg-gray-100 text-gray-600'
                       }`}>
-                        {offer.buyer_response === 'interested' ? 'Vous etes interesse' : 'Pas interesse'}
+                        {offer.buyer_response === 'interested' ? t('youAreInterested') : t('notInterested')}
                       </span>
                     )}
                     <button
@@ -247,7 +248,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
                       disabled={respondingOfferId !== null || offer.buyer_response === 'interested'}
                       className="rounded-lg border border-green-200 bg-green-50 px-3 py-1.5 text-xs font-semibold text-green-700 transition hover:bg-green-100 disabled:opacity-50"
                     >
-                      {respondingOfferId === offer.id ? '...' : 'Je suis interesse'}
+                      {respondingOfferId === offer.id ? '...' : t('iAmInterested')}
                     </button>
                     <button
                       type="button"
@@ -255,7 +256,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
                       disabled={respondingOfferId !== null || offer.buyer_response === 'not_interested'}
                       className="rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-xs font-semibold text-gray-600 transition hover:bg-gray-50 disabled:opacity-50"
                     >
-                      Pas interesse
+                      {t('notInterested')}
                     </button>
                   </div>
                 </div>
@@ -267,7 +268,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
 
       {/* Status stepper */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="font-semibold text-gray-900 mb-4">Statut de la demande</h2>
+        <h2 className="font-semibold text-gray-900 mb-4">{t('applicationStatus')}</h2>
         <div className="flex items-center gap-2 overflow-x-auto pb-2">
           {STEPS.filter((s) => !['docs_pending', 'docs_received'].includes(s.key) || currentStepIdx >= STEPS.findIndex((x) => x.key === s.key)).map((step, idx) => {
             const stepIdx = STEPS.findIndex((s) => s.key === step.key);
@@ -293,30 +294,30 @@ export default function ApplicationDetail({ application: initial }: Props) {
 
         {app.status === 'rejected' && (
           <div className="mt-4 bg-red-50 border border-red-200 rounded-lg p-4 text-red-700 text-sm">
-            Demande refusée. {app.notes && <span>{app.notes}</span>}
+            {t('applicationDeclined')} {app.notes && <span>{app.notes}</span>}
           </div>
         )}
         {app.status === 'approved' && (
           <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4 text-green-700 text-sm">
-            Félicitations ! Votre financement est approuvé. Notre équipe vous contactera pour les prochaines étapes.
+            {t('congratulationsYourFinancingIsApproved')}
           </div>
         )}
         {app.status === 'disbursed' && (
           <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-4 text-green-700 text-sm">
-            Financement decaisse. {app.disbursed_at ? `Date: ${new Date(app.disbursed_at).toLocaleDateString('fr-FR')}.` : ''}
+            {t('financingPaidOut2', { part: app.disbursed_at ? t('date', { value: formatDate(app.disbursed_at, locale) }) : '' })}
           </div>
         )}
       </div>
 
       {/* Documents */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="font-semibold text-gray-900 mb-4">Documents requis</h2>
+        <h2 className="font-semibold text-gray-900 mb-4">{t('documentsNeeded')}</h2>
         <div className="space-y-3">
           {[
-            { type: 'id_national', label: 'CNI ou Passeport' },
-            { type: 'income_proof', label: "Justificatif de revenus" },
-            { type: 'bank_statement', label: 'Relevé bancaire (3 mois)' },
-            { type: 'utility_bill', label: "Justificatif de domicile" },
+            { type: 'id_national', label: t('nationalIdOrPassport') },
+            { type: 'income_proof', label: t('proofOfIncome') },
+            { type: 'bank_statement', label: t('bankStatement3Months') },
+            { type: 'utility_bill', label: t('proofOfAddress') },
           ].map((doc) => {
             const uploaded = app.documents?.find((d) => d.doc_type === doc.type);
             return (
@@ -328,7 +329,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
                 {!isFinal && (
                   <label className="cursor-pointer">
                     <span className="text-xs bg-gray-100 text-gray-700 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition">
-                      {uploaded ? 'Remplacer' : 'Téléverser'}
+                      {uploaded ? t('replace') : t('upload')}
                     </span>
                     <input
                       type="file"
@@ -355,7 +356,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
           disabled={submitting}
           className="w-full bg-[#3d9e3d] text-white font-semibold py-3 rounded-xl hover:bg-[#2d8a2d] disabled:opacity-50 transition shadow-sm"
         >
-          {submitting ? 'Soumission...' : 'Soumettre la demande'}
+          {submitting ? t('submitting') : t('submitApplication')}
         </button>
       )}
     </div>

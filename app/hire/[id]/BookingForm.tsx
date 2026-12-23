@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatXAF } from '@/lib/format';
 import { useState } from 'react';
@@ -21,6 +22,7 @@ export type BookingFormListing = Pick<
 
 export default function BookingForm({ listing }: { listing: BookingFormListing }) {
   const t = useTranslations('HireForm');
+  const apiError = useApiError();
   const locale = useLocale();
   const router = useRouter();
   const [startDate, setStartDate] = useState('');
@@ -62,7 +64,7 @@ export default function BookingForm({ listing }: { listing: BookingFormListing }
 
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? t('theBookingFailed'));
+        setError(apiError(data.error, t('theBookingFailed')));
         return;
       }
 

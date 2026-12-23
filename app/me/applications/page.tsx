@@ -1,20 +1,10 @@
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatDate, formatXAF } from '@/lib/format';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { redirect } from 'next/navigation';
 import { localePath } from '@/i18n/server';
 import Link from '@/i18n/Link';
 import type { FinancingApplication } from '@/lib/types';
-
-const STATUS_LABELS: Record<string, string> = {
-  draft: 'Brouillon',
-  submitted: 'Soumis',
-  docs_pending: 'Documents requis',
-  docs_received: 'Documents reçus',
-  under_review: 'En cours d\'examen',
-  approved: 'Approuvé',
-  rejected: 'Refusé',
-  disbursed: 'Financé',
-  withdrawn: 'Annulé',
-};
 
 const STATUS_COLORS: Record<string, string> = {
   draft: 'bg-gray-100 text-gray-600',
@@ -29,6 +19,19 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 export default async function ApplicationsPage() {
+  const t = await getTranslations('AccountPage');
+  const locale = await getLocale();
+  const STATUS_LABELS: Record<string, string> = {
+    draft: t('draft'),
+    submitted: t('submitted'),
+    docs_pending: t('documentsNeeded'),
+    docs_received: t('documentsReceived'),
+    under_review: t('underReview'),
+    approved: t('approved'),
+    rejected: t('declined'),
+    disbursed: t('financed'),
+    withdrawn: t('cancelled'),
+  };
   const user = await getCurrentUser();
   if (!user || user.role !== 'buyer') redirect(await localePath('/login'));
 
@@ -59,22 +62,22 @@ export default async function ApplicationsPage() {
     <div>
       <div className="flex items-center justify-between mb-6">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Mes demandes de financement</h1>
-          <p className="text-gray-500 text-sm mt-1">{applications.length} demande{applications.length !== 1 ? 's' : ''}</p>
+          <h1 className="text-2xl font-bold text-gray-900">{t('myFinancingApplications')}</h1>
+          <p className="text-gray-500 text-sm mt-1">{t('other', { applications: applications.length })}</p>
         </div>
         <Link
           href="/listings"
           className="bg-[#3d9e3d] text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-[#2d8a2d] transition shadow-sm"
         >
-          Trouver un véhicule
+          {t('findAVehicle')}
         </Link>
       </div>
 
       {applications.length === 0 ? (
         <div className="bg-white border border-gray-200 rounded-2xl p-12 text-center">
-          <p className="text-gray-500 mb-4">Vous n&apos;avez pas encore de demande de financement.</p>
+          <p className="text-gray-500 mb-4">{t('youHaveNoFinancingApplications')}</p>
           <Link href="/listings" className="text-[#1a3a6b] hover:text-[#3d9e3d] font-medium text-sm">
-            Parcourir les véhicules financables →
+            {t('browseVehiclesEligibleForFinancing')}
           </Link>
         </div>
       ) : (
@@ -92,26 +95,26 @@ export default async function ApplicationsPage() {
                 <div className="flex items-start justify-between gap-4">
                   <div>
                     <p className="font-semibold text-gray-900">
-                      {vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : 'Véhicule'}
+                      {vehicle ? `${vehicle.year} ${vehicle.make} ${vehicle.model}` : t('vehicle')}
                     </p>
                     {listing && (
                       <p className="text-sm text-gray-500 mt-0.5">
-                        {new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(listing.asking_price)}
-                        {' · Zone '}{listing.zone}
+                        {formatXAF(listing.asking_price, locale)}
+                        {t('zone')}{listing.zone}
                       </p>
                     )}
                     {offers && (
                       <p className="text-xs text-[#1a3a6b] mt-1">
-                        {offers.accepted ? 'Offre IMF retenue' : `${offers.total} offre${offers.total > 1 ? 's' : ''} IMF recue${offers.total > 1 ? 's' : ''}`}
+                        {offers.accepted ? t('mfiOfferChosen') : t('other2', { total: offers.total })}
                       </p>
                     )}
                     {app.status === 'disbursed' && app.disbursed_at && (
                       <p className="text-xs text-green-700 mt-1">
-                        Finance le {new Date(app.disbursed_at).toLocaleDateString('fr-FR')}
+                        {t('financedOn', { value: formatDate(app.disbursed_at, locale) })}
                       </p>
                     )}
                     <p className="text-xs text-gray-400 mt-1">
-                      Créée le {new Date(app.created_at).toLocaleDateString('fr-FR')}
+                      {t('createdOn', { value: formatDate(app.created_at, locale) })}
                     </p>
                   </div>
                   <span className={`text-xs font-medium px-2.5 py-1 rounded-full whitespace-nowrap ${STATUS_COLORS[app.status] ?? 'bg-gray-100 text-gray-600'}`}>

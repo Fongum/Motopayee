@@ -1,5 +1,7 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
+import { useTranslations } from 'next-intl';
 import { useState, use } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import Link from '@/i18n/Link';
@@ -12,6 +14,8 @@ function firstParam(searchParams: SearchParams | undefined, key: string) {
 }
 
 export default function NewListingPage(props: { searchParams: Promise<SearchParams> }) {
+  const t = useTranslations('AccountForm');
+  const apiError = useApiError();
   const searchParams = use(props.searchParams);
   const router = useRouter();
   const [submitting, setSubmitting] = useState(false);
@@ -50,7 +54,7 @@ export default function NewListingPage(props: { searchParams: Promise<SearchPara
 
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error ?? 'Erreur lors de la création.');
+      setError(apiError(data.error, t('weCouldNotCreateIt')));
       setSubmitting(false);
       return;
     }
@@ -64,61 +68,61 @@ export default function NewListingPage(props: { searchParams: Promise<SearchPara
   return (
     <div>
       <div className="flex items-center gap-4 mb-6">
-        <Link href="/me/listings" className="text-sm font-medium text-[#1a3a6b] hover:text-[#3d9e3d] transition-colors">← Mes annonces</Link>
-        <h1 className="text-2xl font-bold text-[#1a3a6b]">Nouvelle annonce</h1>
+        <Link href="/me/listings" className="text-sm font-medium text-[#1a3a6b] hover:text-[#3d9e3d] transition-colors">{t('myListings')}</Link>
+        <h1 className="text-2xl font-bold text-[#1a3a6b]">{t('newListing2')}</h1>
       </div>
 
       {launchLeadId && (
         <div className="mb-6 rounded-xl border border-teal-100 bg-teal-50 px-4 py-3 text-sm text-teal-900">
-          Creation depuis un lead lancement. La ville et les notes ont ete pre-remplies quand disponibles.
+          {t('weFilledInTheCity2')}
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-6">
         {/* Vehicle info */}
         <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5">
-          <h2 className="font-semibold text-gray-900">Informations du véhicule</h2>
+          <h2 className="font-semibold text-gray-900">{t('vehicleInformation')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Marque *</label>
+              <label className={labelClass}>{t('make')}</label>
               <input type="text" required value={form.make} onChange={(e) => update('make', e.target.value)} placeholder="Toyota" className={inputClass} />
             </div>
             <div>
-              <label className={labelClass}>Modèle *</label>
+              <label className={labelClass}>{t('model')}</label>
               <input type="text" required value={form.model} onChange={(e) => update('model', e.target.value)} placeholder="Corolla" className={inputClass} />
             </div>
             <div>
-              <label className={labelClass}>Année *</label>
+              <label className={labelClass}>{t('year')}</label>
               <input type="number" required min="1960" max={new Date().getFullYear() + 1} value={form.year} onChange={(e) => update('year', e.target.value)} className={inputClass} />
             </div>
             <div>
-              <label className={labelClass}>Kilométrage (km) *</label>
+              <label className={labelClass}>{t('mileageKm')}</label>
               <input type="number" required min="0" value={form.mileage_km} onChange={(e) => update('mileage_km', e.target.value)} className={inputClass} />
             </div>
             <div>
-              <label className={labelClass}>Carburant *</label>
+              <label className={labelClass}>{t('fuel2')}</label>
               <select value={form.fuel_type} onChange={(e) => update('fuel_type', e.target.value)} className={inputClass}>
-                <option value="petrol">Essence</option>
-                <option value="diesel">Diesel</option>
-                <option value="electric">Électrique</option>
-                <option value="hybrid">Hybride</option>
-                <option value="other">Autre</option>
+                <option value="petrol">{t('petrol')}</option>
+                <option value="diesel">{t('diesel')}</option>
+                <option value="electric">{t('electric')}</option>
+                <option value="hybrid">{t('hybrid')}</option>
+                <option value="other">{t('other2')}</option>
               </select>
             </div>
             <div>
-              <label className={labelClass}>Transmission *</label>
+              <label className={labelClass}>{t('gearbox2')}</label>
               <select value={form.transmission} onChange={(e) => update('transmission', e.target.value)} className={inputClass}>
-                <option value="manual">Manuelle</option>
-                <option value="automatic">Automatique</option>
-                <option value="other">Autre</option>
+                <option value="manual">{t('manual')}</option>
+                <option value="automatic">{t('automatic')}</option>
+                <option value="other">{t('other2')}</option>
               </select>
             </div>
             <div>
-              <label className={labelClass}>Couleur</label>
-              <input type="text" value={form.color} onChange={(e) => update('color', e.target.value)} placeholder="Blanc" className={inputClass} />
+              <label className={labelClass}>{t('colour')}</label>
+              <input type="text" value={form.color} onChange={(e) => update('color', e.target.value)} placeholder={t('white')} className={inputClass} />
             </div>
             <div>
-              <label className={labelClass}>Cylindrée (cc)</label>
+              <label className={labelClass}>{t('engineSizeCc')}</label>
               <input type="number" value={form.engine_cc} onChange={(e) => update('engine_cc', e.target.value)} placeholder="1600" className={inputClass} />
             </div>
           </div>
@@ -126,32 +130,32 @@ export default function NewListingPage(props: { searchParams: Promise<SearchPara
 
         {/* Listing info */}
         <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5">
-          <h2 className="font-semibold text-gray-900">Détails de l&apos;annonce</h2>
+          <h2 className="font-semibold text-gray-900">{t('listingDetails')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className={labelClass}>Prix demandé (XAF) *</label>
+              <label className={labelClass}>{t('askingPriceXaf')}</label>
               <input type="number" required min="0" value={form.asking_price} onChange={(e) => update('asking_price', e.target.value)} placeholder="5000000" className={inputClass} />
             </div>
             <div>
-              <label className={labelClass}>Zone *</label>
+              <label className={labelClass}>{t('zone2')}</label>
               <select value={form.zone} onChange={(e) => update('zone', e.target.value)} className={inputClass}>
-                <option value="A">Zone A — Grandes villes</option>
-                <option value="B">Zone B — Villes secondaires</option>
-                <option value="C">Zone C — Rural</option>
+                <option value="A">{t('zoneAMajorCities')}</option>
+                <option value="B">{t('zoneBSecondaryTowns')}</option>
+                <option value="C">{t('zoneCRural')}</option>
               </select>
             </div>
             <div>
-              <label className={labelClass}>Ville</label>
+              <label className={labelClass}>{t('city2')}</label>
               <input type="text" value={form.city} onChange={(e) => update('city', e.target.value)} placeholder="Douala" className={inputClass} />
             </div>
           </div>
           <div>
-            <label className={labelClass}>Description</label>
+            <label className={labelClass}>{t('description')}</label>
             <textarea
               value={form.description}
               onChange={(e) => update('description', e.target.value)}
               rows={4}
-              placeholder="Décrivez l'état du véhicule, les équipements, l'historique..."
+              placeholder={t('describeTheVehiclesConditionFeatures')}
               className={`${inputClass} resize-none`}
             />
           </div>
@@ -166,7 +170,7 @@ export default function NewListingPage(props: { searchParams: Promise<SearchPara
           disabled={submitting}
           className="w-full bg-[#3d9e3d] text-white font-semibold py-3 rounded-xl hover:bg-[#2d8a2d] disabled:opacity-50 transition shadow-sm"
         >
-          {submitting ? 'Création...' : 'Créer l\'annonce'}
+          {submitting ? t('creating') : t('createListing')}
         </button>
       </form>
     </div>

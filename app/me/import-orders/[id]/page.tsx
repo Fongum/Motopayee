@@ -1,3 +1,6 @@
+import { statusLabel } from '@/lib/status-label';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatXAF, formatDate } from '@/lib/format';
 import Link from '@/i18n/Link';
 import { rowOrNull } from '@/lib/query-result';
 import { notFound, redirect } from 'next/navigation';
@@ -5,15 +8,6 @@ import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { ImportDocument, ImportOrder, ImportPayment, ImportQuote, ImportRequest, ImportShipment, Profile } from '@/lib/types';
 import ImportPaymentRequestForm from './ImportPaymentRequestForm';
-
-function formatXAF(value: number | string | null) {
-  if (value == null) return '-';
-  return new Intl.NumberFormat('fr-CM', {
-    style: 'currency',
-    currency: 'XAF',
-    maximumFractionDigits: 0,
-  }).format(Number(value));
-}
 
 const ORDER_STEPS = [
   'deposit_pending',
@@ -49,6 +43,9 @@ export default async function ImportOrderDetailPage(
     params: Promise<{ id: string }>;
   }
 ) {
+  const t = await getTranslations('AccountPage');
+  const status = await getTranslations('Status');
+  const locale = await getLocale();
   const params = await props.params;
   const user = await getCurrentUser();
   if (!user || user.role !== 'buyer') {
@@ -92,24 +89,23 @@ export default async function ImportOrderDetailPage(
     <div className="space-y-6">
       <div>
         <Link href="/me/import-orders" className="text-sm font-medium text-[#1a3a6b] hover:text-[#3d9e3d]">
-          Back to import orders
+          {t('backToImportOrders')}
         </Link>
         <div className="mt-3 flex flex-wrap items-center gap-3">
-          <h1 className="text-2xl font-bold text-gray-900">Import order</h1>
+          <h1 className="text-2xl font-bold text-gray-900">{t('importOrder')}</h1>
           <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-            {order.status.replace(/_/g, ' ')}
+            {statusLabel(status, 'order', order.status)}
           </span>
         </div>
         <p className="mt-2 text-sm text-gray-500">
-          {importRequest ? `${importRequest.make} ${importRequest.model ?? ''}` : order.partner_name} · created on{' '}
-          {new Date(order.created_at).toLocaleDateString('fr-FR')}
+          {t('createdOn2', { part: importRequest ? `${importRequest.make} ${importRequest.model ?? ''}` : order.partner_name, value: formatDate(order.created_at, locale) })}
         </p>
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1.05fr,0.95fr]">
-        <section className="space-y-6">
+        <section className="min-w-0 space-y-6">
           <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">Order progress</h2>
+            <h2 className="text-lg font-semibold text-gray-900">{t('orderProgress')}</h2>
             <div className="mt-5 flex items-center gap-2 overflow-x-auto pb-2">
               {ORDER_STEPS.map((step, idx) => {
                 const done = idx < currentStepIdx;
@@ -125,7 +121,7 @@ export default async function ImportOrderDetailPage(
                       {done ? '✓' : idx + 1}
                     </div>
                     <span className={`text-xs whitespace-nowrap ${current ? 'font-semibold text-blue-700' : 'text-gray-500'}`}>
-                      {step.replace(/_/g, ' ')}
+                      {statusLabel(status, 'order', step)}
                     </span>
                   </div>
                 );
@@ -134,65 +130,65 @@ export default async function ImportOrderDetailPage(
           </div>
 
           <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">Order summary</h2>
+            <h2 className="text-lg font-semibold text-gray-900">{t('orderSummary')}</h2>
             <div className="mt-5 grid gap-4 text-sm md:grid-cols-2">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Partner</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('partner')}</p>
                 <p className="mt-1 font-medium text-gray-900">{order.partner_name}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Clearing mode</p>
-                <p className="mt-1 font-medium text-gray-900">{order.clearing_mode.replace(/_/g, ' ')}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('customsClearance')}</p>
+                <p className="mt-1 font-medium text-gray-900">{statusLabel(status, 'clearing', order.clearing_mode)}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Destination port</p>
-                <p className="mt-1 font-medium text-gray-900">{order.destination_port || 'Not set'}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('destinationPort')}</p>
+                <p className="mt-1 font-medium text-gray-900">{order.destination_port || t('notSet')}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Destination city</p>
-                <p className="mt-1 font-medium text-gray-900">{order.destination_city || 'Not set'}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('destinationCity')}</p>
+                <p className="mt-1 font-medium text-gray-900">{order.destination_city || t('notSet')}</p>
               </div>
             </div>
 
             <div className="mt-5 grid gap-4 rounded-2xl bg-gray-50 p-4 text-sm text-gray-600 md:grid-cols-3">
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Deposit due</p>
-                <p className="mt-1 font-medium text-gray-900">{formatXAF(order.reservation_deposit_amount)}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('depositDue')}</p>
+                <p className="mt-1 font-medium text-gray-900">{formatXAF(order.reservation_deposit_amount ?? 0, locale)}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Balance estimate</p>
-                <p className="mt-1 font-medium text-gray-900">{formatXAF(order.purchase_amount_due)}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('estimatedBalance')}</p>
+                <p className="mt-1 font-medium text-gray-900">{formatXAF(order.purchase_amount_due ?? 0, locale)}</p>
               </div>
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">FX snapshot</p>
-                <p className="mt-1 font-medium text-gray-900">{order.fx_rate_locked ?? 'Not locked'}</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{t('exchangeRate')}</p>
+                <p className="mt-1 font-medium text-gray-900">{order.fx_rate_locked ?? t('notLocked')}</p>
               </div>
             </div>
           </div>
 
           {quote && (
             <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-900">Accepted quote</h2>
+              <h2 className="text-lg font-semibold text-gray-900">{t('acceptedQuote')}</h2>
               <div className="mt-5 space-y-3 text-sm text-gray-600">
                 {[
-                  ['Vehicle price', quote.vehicle_price],
-                  ['Auction fee', quote.auction_fee],
-                  ['Inland transport', quote.inland_transport_fee],
-                  ['Shipping', quote.shipping_fee],
-                  ['Insurance', quote.insurance_fee],
-                  ['Documentation', quote.documentation_fee],
-                  ['MotoPayee fee', quote.motopayee_fee],
-                  ['Estimated customs', quote.estimated_customs_fee],
-                  ['Estimated port fee', quote.estimated_port_fee],
+                  [t('vehiclePrice'), quote.vehicle_price],
+                  [t('auctionFee'), quote.auction_fee],
+                  [t('inlandTransportUsa'), quote.inland_transport_fee],
+                  [t('shipping'), quote.shipping_fee],
+                  [t('insurance'), quote.insurance_fee],
+                  [t('paperwork'), quote.documentation_fee],
+                  [t('motopayeeFee'), quote.motopayee_fee],
+                  [t('estimatedCustoms'), quote.estimated_customs_fee],
+                  [t('estimatedPortFees'), quote.estimated_port_fee],
                 ].map(([label, value]) => (
                   <div key={label} className="flex items-center justify-between">
                     <span>{label}</span>
-                    <span className="font-medium text-gray-900">{formatXAF(value as number)}</span>
+                    <span className="font-medium text-gray-900">{formatXAF(value as number, locale)}</span>
                   </div>
                 ))}
                 <div className="flex items-center justify-between border-t border-gray-200 pt-3 text-base font-semibold text-gray-900">
-                  <span>Total estimated</span>
-                  <span>{formatXAF(quote.total_estimated_xaf)}</span>
+                  <span>{t('estimatedTotal')}</span>
+                  <span>{formatXAF(quote.total_estimated_xaf, locale)}</span>
                 </div>
               </div>
 
@@ -204,11 +200,11 @@ export default async function ImportOrderDetailPage(
 
           <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">Shipment timeline</h2>
-              <span className="text-xs font-medium text-gray-400">{shipments.length} shipments</span>
+              <h2 className="text-lg font-semibold text-gray-900">{t('shipmentTracking')}</h2>
+              <span className="text-xs font-medium text-gray-400">{t('other5', { shipments: shipments.length })}</span>
             </div>
             {shipments.length === 0 ? (
-              <p className="mt-5 text-sm text-gray-500">MotoPayee has not added a shipment record yet.</p>
+              <p className="mt-5 text-sm text-gray-500">{t('motopayeeHasNotAddedA')}</p>
             ) : (
               <div className="mt-5 space-y-4">
                 {shipments.map((shipment) => (
@@ -217,18 +213,18 @@ export default async function ImportOrderDetailPage(
                       <div>
                         <p className="font-medium text-gray-900">{shipment.carrier_name}</p>
                         <p className="text-xs text-gray-500">
-                          {shipment.port_of_loading || 'Loading port TBD'} → {shipment.port_of_discharge || 'Discharge port TBD'}
+                          {shipment.port_of_loading || t('loadingPortToBeConfirmed')} → {shipment.port_of_discharge || t('dischargePortToBeConfirmed')}
                         </p>
                       </div>
                       <span className="rounded-full bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700">
-                        {shipment.status}
+                        {statusLabel(status, 'shipment', shipment.status)}
                       </span>
                     </div>
                     <div className="mt-4 grid gap-3 text-xs text-gray-500 md:grid-cols-4">
-                      <p>Booking: {shipment.booking_ref || '-'}</p>
-                      <p>BL: {shipment.bill_of_lading_no || '-'}</p>
-                      <p>ETD: {shipment.etd ? new Date(shipment.etd).toLocaleDateString('fr-FR') : '-'}</p>
-                      <p>ETA: {shipment.eta ? new Date(shipment.eta).toLocaleDateString('fr-FR') : '-'}</p>
+                      <p>{t('booking')} {shipment.booking_ref || '-'}</p>
+                      <p>{t('billOfLading')} {shipment.bill_of_lading_no || '-'}</p>
+                      <p>{t('expectedDeparture', { part: shipment.etd ? formatDate(shipment.etd, locale) : '-' })}</p>
+                      <p>{t('expectedArrival', { part: shipment.eta ? formatDate(shipment.eta, locale) : '-' })}</p>
                     </div>
                     {shipment.notes && <p className="mt-4 text-sm leading-6 text-gray-600">{shipment.notes}</p>}
                   </div>
@@ -239,11 +235,11 @@ export default async function ImportOrderDetailPage(
 
           <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-gray-900">Documents</h2>
-              <span className="text-xs font-medium text-gray-400">{documents.length} files</span>
+              <h2 className="text-lg font-semibold text-gray-900">{t('documents')}</h2>
+              <span className="text-xs font-medium text-gray-400">{t('other6', { documents: documents.length })}</span>
             </div>
             {documents.length === 0 ? (
-              <p className="mt-5 text-sm text-gray-500">No import documents available yet.</p>
+              <p className="mt-5 text-sm text-gray-500">{t('noImportDocumentsYet')}</p>
             ) : (
               <div className="mt-5 space-y-3">
                 {documents.map((document) => (
@@ -251,14 +247,14 @@ export default async function ImportOrderDetailPage(
                     <div>
                       <p className="font-medium text-gray-900">{document.filename}</p>
                       <p className="text-xs text-gray-500">
-                        {document.doc_type.replace(/_/g, ' ')} · {document.verified ? 'verified' : 'pending verification'}
+                        {statusLabel(status, 'doc', document.doc_type)} · {document.verified ? t('verified') : t('pendingVerification')}
                       </p>
                     </div>
                     <Link
                       href={`/api/import-documents/${document.id}/signed-url`}
                       className="text-sm font-semibold text-[#1a3a6b] hover:text-[#3d9e3d]"
                     >
-                      Open document
+                      {t('openDocument')}
                     </Link>
                   </div>
                 ))}
@@ -274,9 +270,9 @@ export default async function ImportOrderDetailPage(
           {['deposit_paid', 'purchase_authorized'].includes(order.status) &&
             Math.round(Number(order.purchase_amount_due ?? 0)) > 0 && (
             <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-900">Purchase balance</h2>
+              <h2 className="text-lg font-semibold text-gray-900">{t('purchaseBalance')}</h2>
               <p className="mt-2 text-sm leading-6 text-gray-500">
-                Pay the balance so the partner can complete the purchase. This is the accepted quote total less the deposit already paid.
+                {t('payTheBalanceSoThe')}
               </p>
               <div className="mt-5">
                 <ImportPaymentRequestForm
@@ -286,16 +282,15 @@ export default async function ImportOrderDetailPage(
                   buyerPhone={profile?.phone}
                   existingPayments={payments}
                   paymentType="purchase_balance"
-                  paymentNoun="balance"
                 />
               </div>
             </div>
           )}
 
           <div className="rounded-[2rem] border border-gray-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-900">Deposit payment</h2>
+            <h2 className="text-lg font-semibold text-gray-900">{t('depositPayment')}</h2>
             <p className="mt-2 text-sm leading-6 text-gray-500">
-              Pay the reservation deposit to lock the order. This uses the MotoPayee mobile money flow separately from financing payments.
+              {t('payTheReservationDepositTo')}
             </p>
             <div className="mt-5">
               <ImportPaymentRequestForm

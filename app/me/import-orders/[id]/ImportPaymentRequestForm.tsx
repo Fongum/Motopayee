@@ -1,6 +1,10 @@
 'use client';
 
 import { PAYMENT_RULES } from '@/lib/import-payment-types';
+import { statusLabel } from '@/lib/status-label';
+import { useApiError } from '@/i18n/useApiError';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatXAF } from '@/lib/format';
 import { useState } from 'react';
 import type { ImportPayment } from '@/lib/types';
 
@@ -15,8 +19,6 @@ type Props = {
    * call site keeps working unchanged; the purchase balance passes its own.
    */
   paymentType?: 'reservation_deposit' | 'purchase_balance';
-  /** What to call it in messages, e.g. "deposit" or "balance". */
-  paymentNoun?: string;
 };
 
 const STATUS_COLORS: Record<string, string> = {
@@ -27,14 +29,6 @@ const STATUS_COLORS: Record<string, string> = {
   cancelled: 'bg-gray-100 text-gray-600',
 };
 
-function formatXAF(value: number) {
-  return new Intl.NumberFormat('fr-CM', {
-    style: 'currency',
-    currency: 'XAF',
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
 export default function ImportPaymentRequestForm({
   orderId,
   orderStatus,
@@ -42,8 +36,11 @@ export default function ImportPaymentRequestForm({
   buyerPhone,
   existingPayments = [],
   paymentType = 'reservation_deposit',
-  paymentNoun = 'deposit',
 }: Props) {
+  const t = useTranslations('AccountForm');
+  const status = useTranslations('Status');
+  const apiError = useApiError();
+  const locale = useLocale();
   const [provider, setProvider] = useState<'mtn_momo' | 'orange_money'>('mtn_momo');
   const [phone, setPhone] = useState(buyerPhone ?? '');
   const [payments, setPayments] = useState<ImportPayment[]>(existingPayments);
@@ -51,6 +48,7 @@ export default function ImportPaymentRequestForm({
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
+  // Same rule as the API. The balance is payable at different stages from the deposit.
   const canRequest = PAYMENT_RULES[paymentType].allowedStatuses.includes(orderStatus);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
@@ -66,19 +64,19 @@ export default function ImportPaymentRequestForm({
       });
       const data = await response.json();
       if (!response.ok) {
-        setMessage({ type: 'error', text: data.error ?? `Unable to request ${paymentNoun} payment.` });
+        setMessage({ type: 'error', text: apiError(data.error, t('weCouldNotRequestThe')) });
       } else {
-        const instructions = data.payment?.meta?.instructions as string | undefined;
+        const reference = data.payment?.meta?.reference as string | undefined;
         setMessage({
           type: 'success',
-          text: instructions ?? `Payment request sent. Reference: ${data.payment?.id ?? ''}`,
+          text: reference ? t('orangeInstructions', { amount: formatXAF(data.payment.amount, locale), reference }) : t('paymentRequestSentReference', { id: data.payment?.id ?? '' }),
         });
         if (data.payment) {
           setPayments((current) => [data.payment, ...current]);
         }
       }
     } catch {
-      setMessage({ type: 'error', text: 'Network error.' });
+      setMessage({ type: 'error', text: t('networkError2') });
     } finally {
       setLoading(false);
     }
@@ -107,12 +105,12 @@ export default function ImportPaymentRequestForm({
               className="flex flex-col gap-3 rounded-2xl border border-gray-200 px-4 py-4 text-sm sm:flex-row sm:items-center sm:justify-between"
             >
               <div>
-                <p className="font-medium text-gray-900">{formatXAF(payment.amount)} · {payment.provider}</p>
-                <p className="mt-1 text-xs text-gray-500">{payment.payment_type.replace(/_/g, ' ')} · {payment.phone}</p>
+                <p className="font-medium text-gray-900">{formatXAF(payment.amount, locale)} · {statusLabel(status, 'provider', payment.provider)}</p>
+                <p className="mt-1 text-xs text-gray-500">{statusLabel(status, 'paymentType', payment.payment_type)} · {payment.phone}</p>
               </div>
               <div className="flex items-center gap-2">
                 <span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${STATUS_COLORS[payment.status] ?? 'bg-gray-100 text-gray-600'}`}>
-                  {payment.status}
+                  {statusLabel(status, 'payment', payment.status)}
                 </span>
                 {payment.status === 'pending' && (
                   <button
@@ -120,7 +118,7 @@ export default function ImportPaymentRequestForm({
                     disabled={checkingId === payment.id}
                     className="text-xs font-medium text-[#1a3a6b] hover:text-[#3d9e3d] disabled:opacity-60"
                   >
-                    {checkingId === payment.id ? 'Checking...' : 'Check'}
+                    {checkingId === payment.id ? t('checking') : t('check')}
                   </button>
                 )}
               </div>
@@ -132,14 +130,14 @@ export default function ImportPaymentRequestForm({
       {canRequest ? (
         <form onSubmit={handleSubmit} className="space-y-4 rounded-[2rem] border border-gray-200 bg-white p-5 shadow-sm">
           <div className="rounded-2xl bg-gray-50 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">Reservation deposit due</p>
-            <p className="mt-1 text-2xl font-bold text-[#1a3a6b]">{formatXAF(depositAmount)}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{paymentType === 'purchase_balance' ? t('purchaseBalanceDue') : t('reservationDepositDue')}</p>
+            <p className="mt-1 text-2xl font-bold text-[#1a3a6b]">{formatXAF(depositAmount, locale)}</p>
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
             <div>
               <label htmlFor="provider" className="mb-2 block text-sm font-medium text-gray-700">
-                Provider
+                {t('provider')}
               </label>
               <select
                 id="provider"
@@ -154,7 +152,7 @@ export default function ImportPaymentRequestForm({
 
             <div>
               <label htmlFor="phone" className="mb-2 block text-sm font-medium text-gray-700">
-                Phone
+                {t('phone')}
               </label>
               <input
                 id="phone"
@@ -178,11 +176,11 @@ export default function ImportPaymentRequestForm({
             disabled={loading}
             className="inline-flex rounded-xl bg-[#1a3a6b] px-5 py-3 text-sm font-semibold text-white hover:bg-[#132b50] disabled:opacity-60"
           >
-            {loading ? 'Sending...' : 'Request deposit payment'}
+            {loading ? t('sending') : paymentType === 'purchase_balance' ? t('payTheBalance') : t('payTheDeposit')}
           </button>
         </form>
       ) : (
-        <p className="text-sm text-gray-500">Deposit payment is no longer available for this order status.</p>
+        <p className="text-sm text-gray-500">{t('thisPaymentIsNotAvailable')}</p>
       )}
     </div>
   );

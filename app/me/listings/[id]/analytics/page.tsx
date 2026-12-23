@@ -1,3 +1,5 @@
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatDate, formatNumber } from '@/lib/format';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { redirect, notFound } from 'next/navigation';
 import { localePath } from '@/i18n/server';
@@ -5,9 +7,12 @@ import { getListingAnalytics, type ListingAnalytics } from '@/lib/listing-analyt
 import Link from '@/i18n/Link';
 import type { Metadata } from 'next';
 
-export const metadata: Metadata = {
-  title: 'Statistiques de l\'annonce',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('AccountPage');
+  return {
+    title: t('listingStatistics'),
+  };
+}
 
 interface DayData { date: string; count: number }
 
@@ -24,7 +29,7 @@ async function getAnalytics(listingId: string, sellerId: string): Promise<Listin
 }
 
 /** Simple SVG bar chart — no dependencies */
-function BarChart({ data, unit, color = '#1a3a6b' }: { data: DayData[]; unit: string; color?: string }) {
+function BarChart({ data, label, color = '#1a3a6b' }: { data: DayData[]; label: (d: DayData) => string; color?: string }) {
   const max = Math.max(...data.map((d) => d.count), 1);
   const W = 600;
   const H = 120;
@@ -44,7 +49,7 @@ function BarChart({ data, unit, color = '#1a3a6b' }: { data: DayData[]; unit: st
               fill={d.count > 0 ? color : '#e5e7eb'}
             />
             {d.count > 0 && (
-              <title>{`${d.date}: ${d.count} ${unit}${d.count !== 1 ? 's' : ''}`}</title>
+              <title>{label(d)}</title>
             )}
           </g>
         );
@@ -54,6 +59,8 @@ function BarChart({ data, unit, color = '#1a3a6b' }: { data: DayData[]; unit: st
 }
 
 export default async function ListingAnalyticsPage(props: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations('AccountPage');
+  const locale = await getLocale();
   const params = await props.params;
   const user = await getCurrentUser();
   if (!user || !['seller_individual', 'seller_dealer'].includes(user.role)) redirect(await localePath('/login'));
@@ -64,12 +71,12 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
   const { total_views, views_7d, favourites_count, contacts_30d, contacts_7d, contact_clicks_30d, by_day, contacts_by_day } = analytics;
 
   // Label first day and last day of chart
-  const firstDay = by_day[0]?.date ? new Date(by_day[0].date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
-  const lastDay = by_day[29]?.date ? new Date(by_day[29].date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) : '';
+  const firstDay = by_day[0]?.date ? formatDate(by_day[0].date, locale, { day: 'numeric', month: 'short' }) : '';
+  const lastDay = by_day[29]?.date ? formatDate(by_day[29].date, locale, { day: 'numeric', month: 'short' }) : '';
 
   const STATS = [
     {
-      label: 'Vues totales',
+      label: t('totalViews'),
       value: total_views,
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -80,7 +87,7 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
       color: 'bg-blue-50 text-[#1a3a6b] border-blue-100',
     },
     {
-      label: '7 derniers jours',
+      label: t('last7Days'),
       value: views_7d,
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -90,7 +97,7 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
       color: 'bg-green-50 text-[#3d9e3d] border-green-100',
     },
     {
-      label: 'Favoris',
+      label: t('favourites'),
       value: favourites_count,
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -101,7 +108,7 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
       color: 'bg-red-50 text-red-600 border-red-100',
     },
     {
-      label: `Contacts 30 j (${contacts_7d} sur 7 j)`,
+      label: t('contacts30DaysIn7', { contacts7d: contacts_7d }),
       value: contacts_30d,
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -118,9 +125,9 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
       {/* Header */}
       <div className="flex items-center gap-4">
         <Link href={`/me/listings/${params.id}`} className="text-sm text-[#1a3a6b] hover:text-[#3d9e3d]">
-          ← Mon annonce
+          {t('myListing')}
         </Link>
-        <h1 className="text-2xl font-bold text-gray-900">Statistiques</h1>
+        <h1 className="text-2xl font-bold text-gray-900">{t('statistics')}</h1>
       </div>
 
       {/* Stat cards */}
@@ -131,7 +138,7 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
               {icon}
             </div>
             <div>
-              <p className="text-2xl font-extrabold text-gray-900">{value.toLocaleString('fr-FR')}</p>
+              <p className="text-2xl font-extrabold text-gray-900">{formatNumber(value, locale)}</p>
               <p className="text-xs text-gray-500 mt-0.5">{label}</p>
             </div>
           </div>
@@ -140,9 +147,9 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
 
       {/* Bar chart */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="text-base font-bold text-gray-900 mb-1">Vues — 30 derniers jours</h2>
-        <p className="text-xs text-gray-400 mb-5">{"Chaque barre représente les vues d'une journée"}</p>
-        <BarChart data={by_day} unit="vue" />
+        <h2 className="text-base font-bold text-gray-900 mb-1">{t('viewsLast30Days')}</h2>
+        <p className="text-xs text-gray-400 mb-5">{t('eachBarShowsOneDays')}</p>
+        <BarChart data={by_day} label={(d) => t('dayViews', { date: formatDate(d.date, locale), count: d.count })} />
         <div className="flex justify-between text-xs text-gray-400 mt-2">
           <span>{firstDay}</span>
           <span>{lastDay}</span>
@@ -151,11 +158,11 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
 
       {/* Contacts chart */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6">
-        <h2 className="text-base font-bold text-gray-900 mb-1">Contacts — 30 derniers jours</h2>
+        <h2 className="text-base font-bold text-gray-900 mb-1">{t('contactsLast30Days')}</h2>
         <p className="text-xs text-gray-400 mb-5">
-          {`Acheteurs uniques qui ont cliqué pour vous joindre par WhatsApp ou téléphone — ${contact_clicks_30d} clic${contact_clicks_30d !== 1 ? 's' : ''} au total`}
+          {t('uniqueBuyersWhoClickedTo', { contactclicks30d: contact_clicks_30d })}
         </p>
-        <BarChart data={contacts_by_day} unit="contact" color="#25D366" />
+        <BarChart data={contacts_by_day} label={(d) => t('dayContacts', { date: formatDate(d.date, locale), count: d.count })} color="#25D366" />
         <div className="flex justify-between text-xs text-gray-400 mt-2">
           <span>{firstDay}</span>
           <span>{lastDay}</span>
@@ -164,11 +171,11 @@ export default async function ListingAnalyticsPage(props: { params: Promise<{ id
 
       {/* Tips */}
       <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5">
-        <p className="text-sm font-semibold text-amber-800 mb-2">Conseils pour plus de visibilité</p>
+        <p className="text-sm font-semibold text-amber-800 mb-2">{t('tipsToGetSeenMore')}</p>
         <ul className="text-sm text-amber-700 space-y-1 list-disc list-inside">
-          <li>Ajoutez des photos de qualité — les annonces avec photos reçoivent 5× plus de vues</li>
-          <li>Répondez rapidement aux acheteurs intéressés</li>
-          <li>Assurez-vous que le prix est dans la bande verte (MVE estimé)</li>
+          <li>{t('addClearDaylightPhotosFrom')}</li>
+          <li>{t('replyQuicklyToInterestedBuyers')}</li>
+          <li>{t('compareYourPriceWithListings')}</li>
         </ul>
       </div>
     </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatNumber } from '@/lib/format';
 import { useState, useEffect } from 'react';
@@ -21,6 +22,7 @@ interface Props {
 
 export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireListingId }: Props) {
   const t = useTranslations('Shared');
+  const apiError = useApiError();
   const locale = useLocale();
   const { user } = useUser();
   const [partners, setPartners] = useState<Partner[]>([]);
@@ -62,7 +64,7 @@ export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireL
     if (res.ok) {
       setQuote(data);
     } else {
-      setError(data.error ?? t('error'));
+      setError(apiError(data.error, t('error')));
     }
     setLoading(false);
   }

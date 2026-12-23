@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Link from '@/i18n/Link';
@@ -10,6 +11,7 @@ import { login } from '@/lib/auth/client';
 
 export default function LoginForm() {
   const t = useTranslations('LoginForm');
+  const apiError = useApiError();
   const router = useRouter();
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -26,7 +28,7 @@ export default function LoginForm() {
 
     const result = await login(email, password, locale);
     if (!result.success) {
-      setError(result.error ?? t('loginFailed'));
+      setError(apiError(result.error, t('loginFailed')));
       setLoading(false);
       return;
     }

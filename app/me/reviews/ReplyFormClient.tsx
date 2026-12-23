@@ -1,8 +1,10 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 export default function ReplyFormClient({ reviewId }: { reviewId: string }) {
+  const t = useTranslations('AccountForm');
   const [open, setOpen] = useState(false);
   const [comment, setComment] = useState('');
   const [loading, setLoading] = useState(false);
@@ -21,7 +23,7 @@ export default function ReplyFormClient({ reviewId }: { reviewId: string }) {
   }
 
   if (done) {
-    return <p className="text-xs text-green-600 mt-2 ml-4">Réponse publiée.</p>;
+    return <p className="text-xs text-green-600 mt-2 ml-4">{t('replyPosted')}</p>;
   }
 
   if (!open) {
@@ -30,7 +32,7 @@ export default function ReplyFormClient({ reviewId }: { reviewId: string }) {
         onClick={() => setOpen(true)}
         className="text-xs text-[#1a3a6b] hover:underline mt-2 ml-4"
       >
-        Répondre à cet avis
+        {t('replyToThisReview')}
       </button>
     );
   }
@@ -41,7 +43,7 @@ export default function ReplyFormClient({ reviewId }: { reviewId: string }) {
         type="text"
         value={comment}
         onChange={(e) => setComment(e.target.value)}
-        placeholder="Votre réponse..."
+        placeholder={t('yourReply')}
         className="flex-1 border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:border-[#3d9e3d]"
       />
       <button
@@ -49,7 +51,7 @@ export default function ReplyFormClient({ reviewId }: { reviewId: string }) {
         disabled={loading}
         className="bg-[#1a3a6b] text-white text-xs font-semibold px-3 py-1.5 rounded-lg hover:bg-[#15305a] transition disabled:opacity-50"
       >
-        {loading ? '...' : 'Envoyer'}
+        {loading ? '...' : t('send')}
       </button>
     </div>
   );
