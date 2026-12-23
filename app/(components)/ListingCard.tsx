@@ -97,7 +97,7 @@ export default function ListingCard({ listing }: Props) {
 
         {v && (
           <p className="mt-1 text-xs text-slate-500 tabular">
-            {t('km', { year: v.year, mileagekm: formatNumber(v.mileage_km, locale), part: v.fuel_type ? ` · ${FUEL_FR[v.fuel_type] ?? v.fuel_type}` : '', part2: v.condition_grade ? t('grade', { conditiongrade: v.condition_grade }) : '' })}
+            {t('km', { year: v.year, mileagekm: formatNumber(v.mileage_km, locale), part: v.fuel_type ? ` · ${FUEL_FR[v.fuel_type] ?? v.fuel_type}` : '', part2: v.condition_grade ? ` ${t('grade', { conditiongrade: v.condition_grade })}` : '' })}
           </p>
         )}
 
