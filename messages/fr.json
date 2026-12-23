@@ -1515,7 +1515,8 @@
     "orangeInstructions": "Payez {amount} par Orange Money au numéro MotoPayee en indiquant la référence {reference}. Votre commande sera mise à jour dès confirmation.",
     "termMonths": "{count} mois",
     "balanceReceived": "Nous avons bien reçu le paiement du solde.",
-    "depositReceived": "Nous avons bien reçu votre acompte."
+    "depositReceived": "Nous avons bien reçu votre acompte.",
+    "accountMenu": "Mon compte"
   },
   "AccountPage": {
     "backToApplications": "← Retour aux demandes",
