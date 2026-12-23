@@ -6,7 +6,7 @@ import { z } from 'zod';
 import { checkUploadedFile } from '@/lib/private-files.server';
 import { PRIVATE_DOCUMENT_BUCKET } from '@/lib/storage-buckets';
 
-interface RouteParams { params: { id: string } }
+interface RouteParams { params: Promise<{ id: string }> }
 
 const schema = z.object({
   doc_type: z.enum(['ownership_title', 'id_national', 'id_passport', 'other']).default('ownership_title'),
@@ -15,7 +15,8 @@ const schema = z.object({
   filename: z.string().min(1),
 });
 
-export async function POST(request: Request, { params }: RouteParams) {
+export async function POST(request: Request, props: RouteParams) {
+  const params = await props.params;
   const auth = await requireSeller(request);
   if (!auth.authenticated) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });

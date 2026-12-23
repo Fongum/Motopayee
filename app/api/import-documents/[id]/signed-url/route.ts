@@ -5,10 +5,11 @@ import { canOpenImportDocuments } from '@/lib/document-access';
 import { openPrivateFile } from '@/lib/private-files.server';
 
 interface RouteParams {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }
 
-export async function GET(request: Request, { params }: RouteParams) {
+export async function GET(request: Request, props: RouteParams) {
+  const params = await props.params;
   const auth = await authenticateRequest(request);
   if (!auth.authenticated) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });

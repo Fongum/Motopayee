@@ -110,7 +110,7 @@ describe('GET /api/import-documents/[id]/signed-url', () => {
       import_orders: { data: { buyer_id: 'buyer-1' } },
     });
     const { GET } = await import('@/app/api/import-documents/[id]/signed-url/route');
-    return (await GET(new Request('http://localhost/x'), { params: { id: 'd-1' } })).status;
+    return (await GET(new Request('http://localhost/x'), { params: Promise.resolve({ id: 'd-1' }) })).status;
   };
 
   it('opens for the buyer of the order and admins only', async () => {
@@ -142,7 +142,7 @@ describe('recording an uploaded file', () => {
       documents: { data: { id: 'd' } }, import_documents: { data: { id: 'd' } }, media_assets: { data: { id: 'd' } },
     }, storedFile);
     const { POST } = await routes[kind]();
-    return POST(post({ ...bodies[kind], filename: 'a.pdf', ...body }), { params: { id: 'x' } });
+    return POST(post({ ...bodies[kind], filename: 'a.pdf', ...body }), { params: Promise.resolve({ id: 'x' }) });
   };
 
   it.each(['application', 'listing', 'import', 'media'] as const)('%s: refuses a path in another person’s folder', async (kind) => {
@@ -205,7 +205,7 @@ describe('POST /api/admin/documents/[id]/verify', () => {
     currentUser = testUser({ id: 'i-2', role: 'inspector' });
     supabase = createSupabaseMock({ documents: { data: doc() }, financing_applications: { data: { verifier_id: 'v-1' } } });
     const { POST } = await import('@/app/api/admin/documents/[id]/verify/route');
-    expect((await POST(post({}), { params: { id: 'doc-1' } })).status).toBe(403);
+    expect((await POST(post({}), { params: Promise.resolve({ id: 'doc-1' }) })).status).toBe(403);
     expect(supabase.writesTo('documents')).toEqual([]);
   });
 });

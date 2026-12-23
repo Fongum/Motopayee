@@ -4,7 +4,7 @@ import { supabaseAdmin } from '@/lib/auth/server';
 import { reportError } from '@/lib/error-reporting';
 import { canOpenApplicationDocuments, canOpenListingDocuments } from '@/lib/document-access';
 
-interface RouteParams { params: { id: string } }
+interface RouteParams { params: Promise<{ id: string }> }
 
 /**
  * POST /api/admin/documents/[id]/verify — record that staff reviewed a document.
@@ -20,7 +20,8 @@ interface RouteParams { params: { id: string } }
  * says the label means: documents were looked at, not that legal transfer is
  * complete or that no hidden claim exists.
  */
-export async function POST(request: Request, { params }: RouteParams) {
+export async function POST(request: Request, props: RouteParams) {
+  const params = await props.params;
   const auth = await requireStaff(request);
   if (!auth.authenticated) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });

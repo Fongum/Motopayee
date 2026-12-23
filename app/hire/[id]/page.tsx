@@ -23,8 +23,9 @@ import ViewTracker from '../../(components)/ViewTracker';
 import PhotoGallery from '../../(components)/PhotoGallery';
 import JsonLd from '../../(components)/JsonLd';
 import { HireTrustBadges } from '../../(components)/TrustLabelBadges';
+import Link from 'next/link';
 
-type Props = { params: { id: string } };
+type Props = { params: Promise<{ id: string }> };
 
 async function getListing(id: string) {
   // The owner's phone is selected deliberately here — this page is the contact
@@ -67,7 +68,8 @@ async function getReviews(ownerId: string): Promise<ReviewData[]> {
   }));
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params;
   const listing = await getListing(params.id);
   if (!listing) return { title: 'Non trouvé' };
   return {
@@ -90,7 +92,8 @@ const HIRE_TYPE_FR: Record<string, string> = {
   both: 'Avec ou sans chauffeur',
 };
 
-export default async function HireDetailPage({ params }: Props) {
+export default async function HireDetailPage(props: Props) {
+  const params = await props.params;
   const [listing, user] = await Promise.all([
     getListing(params.id),
     getCurrentUser().catch(() => null),
@@ -123,7 +126,7 @@ export default async function HireDetailPage({ params }: Props) {
         <div className="container-page py-8">
           {/* Breadcrumb */}
           <nav aria-label="Fil d’Ariane" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-            <a href="/" className="hover:text-brand-navy">Accueil</a><span aria-hidden className="text-slate-300">/</span><a href="/hire" className="hover:text-brand-navy">Louer</a>
+            <Link href="/" className="hover:text-brand-navy">Accueil</Link><span aria-hidden className="text-slate-300">/</span><Link href="/hire" className="hover:text-brand-navy">Louer</Link>
             <span aria-hidden className="text-slate-300">/</span>
             <span className="text-slate-600">{listing.year} {listing.make} {listing.model}</span>
           </nav>

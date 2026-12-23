@@ -1,7 +1,12 @@
+import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { securityHeaders } from './lib/security-headers.mjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+  // Pin the tracing root to this app: a stray lockfile higher up (e.g. in the
+  // home directory) otherwise makes Next infer the wrong workspace root.
+  outputFileTracingRoot: dirname(fileURLToPath(import.meta.url)),
   images: {
     remotePatterns: [
       {
