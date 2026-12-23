@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { localePath } from '@/i18n/server';
 import { getCurrentUser } from '@/lib/auth/server';
 import Link from '@/i18n/Link';
+import AccountMenu from './AccountMenu';
 
 export default async function MeLayout({ children }: { children: React.ReactNode }) {
   const t = await getTranslations('AccountPage');
@@ -58,6 +59,7 @@ export default async function MeLayout({ children }: { children: React.ReactNode
             </form>
           </div>
         </div>
+        <AccountMenu links={navLinks} />
       </header>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex gap-8">
