@@ -1,3 +1,4 @@
+import { hirePhotoSrc } from '@/lib/hire-photos';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { formatXAF } from '@/lib/format';
 import { redirect } from 'next/navigation';
@@ -74,7 +75,7 @@ export default async function MyHireListingsPage() {
                   {l.media && l.media.length > 0 ? (
                     /* eslint-disable-next-line @next/next/no-img-element */
                     <img
-                      src={`/api/files/signed-url?path=${encodeURIComponent(l.media[0].storage_path)}&bucket=${l.media[0].bucket}`}
+                      src={hirePhotoSrc(l.media[0].id)}
                       alt={`${l.make} ${l.model}`}
                       className="w-full h-full object-cover"
                     />
@@ -95,13 +96,19 @@ export default async function MyHireListingsPage() {
                       <span className="text-[10px] text-gray-400">{AVAIL_FR[l.availability]}</span>
                     </div>
                   </div>
-                  <div className="mt-2 flex gap-2">
-                    <Link
-                      href={`/hire/${l.id}`}
-                      className="text-xs text-[#1a3a6b] hover:underline"
-                    >
-                      {t('view')}
-                    </Link>
+                  {!l.media?.length && l.status !== 'suspended' && <p className="mt-1 text-sm text-amber-800">{t('photoNeeded')}</p>}
+                  <div className="mt-1 flex gap-5">
+                    {l.status !== 'suspended' && (
+                      <Link href={`/me/hire-listings/${l.id}/photos`} className="py-2 text-sm font-medium text-brand-navy underline underline-offset-4">
+                        {l.media?.length ? t('managePhotos') : t('addPhotos')}
+                      </Link>
+                    )}
+                    {/* The public page only exists once the vehicle is published. */}
+                    {l.status === 'published' && (
+                      <Link href={`/hire/${l.id}`} className="py-2 text-sm font-medium text-brand-navy underline underline-offset-4">
+                        {t('view')}
+                      </Link>
+                    )}
                   </div>
                 </div>
               </div>

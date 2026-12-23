@@ -31,6 +31,7 @@ const GUARD_PATTERNS = [
   'requireStaff',
   'requireMFIPartner',
   'getCurrentUser',
+  'openForPhotoChanges', // lib/hire-photos.server: requireAuth, then owner or admin
   'CRON_SECRET',
   'WEBHOOK_SECRET',
 ];

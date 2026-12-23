@@ -78,7 +78,7 @@ export default function NewHireListingPage(props: { searchParams: Promise<Search
         setError(apiError(data.error, t('weCouldNotCreateIt2')));
         return;
       }
-      router.push('/me/hire-listings');
+      router.push(`/me/hire-listings/${data.id}/photos`);
     } catch {
       setError(t('networkError'));
     } finally {
@@ -272,7 +272,7 @@ export default function NewHireListingPage(props: { searchParams: Promise<Search
           disabled={loading}
           className="w-full bg-[#3d9e3d] text-white font-semibold py-3 rounded-xl hover:bg-[#2d8a2d] transition disabled:opacity-50"
         >
-          {loading ? t('creating2') : t('submitForReview')}
+          {loading ? t('creating2') : t('continueToPhotos')}
         </button>
       </form>
     </div>

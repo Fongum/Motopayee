@@ -1413,7 +1413,6 @@
     "requirementsFuelPolicy": "Requirements, fuel policy...",
     "features": "Features",
     "creating2": "Creating...",
-    "submitForReview": "Submit for review",
     "weCouldNotRequestThe": "We could not request the payment.",
     "paymentRequestSentReference": "Payment request sent. Reference: {id}",
     "networkError2": "Network error.",
@@ -1496,7 +1495,8 @@
     "termMonths": "{count, plural, one {# month} other {# months}}",
     "balanceReceived": "Your balance payment has been received.",
     "depositReceived": "Your deposit has been received.",
-    "accountMenu": "My account"
+    "accountMenu": "My account",
+    "continueToPhotos": "Submit and add photos"
   },
   "AccountPage": {
     "backToApplications": "← Back to applications",
@@ -1734,7 +1734,10 @@
     "verified": "verified",
     "dayViews": "{date}: {count, plural, one {# view} other {# views}}",
     "dayContacts": "{date}: {count, plural, one {# contact} other {# contacts}}",
-    "latestListingsOnly": "Your {shown} most recent listings out of {total}."
+    "latestListingsOnly": "Your {shown} most recent listings out of {total}.",
+    "photoNeeded": "Add at least one photo so that your vehicle can be published.",
+    "managePhotos": "Manage photos",
+    "addPhotos": "Add photos"
   },
   "Status": {
     "listing_draft": "Draft",
@@ -1903,7 +1906,10 @@
     "rowGearbox": "Gearbox not recognised: {value}",
     "rowZone": "Zone not recognised (A, B or C): {value}",
     "documentRefused": "File not accepted. Please send a PDF, JPG or PNG of up to 20 MB.",
-    "mediaRefused": "File not accepted. Please send a JPG, PNG or WebP photo, or an MP4 or MOV video, of up to 50 MB."
+    "mediaRefused": "File not accepted. Please send a JPG, PNG or WebP photo, or an MP4 or MOV video, of up to 50 MB.",
+    "photoRefused": "Photo not accepted. Send a JPG, PNG or WebP photo of 10 MB or less.",
+    "photoLimit": "This vehicle already has the maximum number of photos.",
+    "photoRequired": "A published vehicle must keep at least one photo. Add another before you remove this one."
   },
   "VehicleRequest": {
     "title": "Tell us which car you are looking for",
@@ -1933,5 +1939,28 @@
     "sentTitle": "We have received your request",
     "sentText": "Our team will contact you on {phone}.",
     "sendAnother": "Make another request"
+  },
+  "HirePhotos": {
+    "title": "Photos of your {vehicle}",
+    "introEmpty": "Your vehicle is saved. Add at least one photo so that we can publish it.",
+    "introReview": "The main photo appears first in the results. We look at your photos before publishing.",
+    "introPublished": "Your vehicle is online. Your changes appear on the site right away.",
+    "choose": "Choose photos",
+    "sending": "Sending photo {current} of {total}",
+    "advice": "Show the front, back, sides, interior and odometer. {max} photos at most. Avoid faces and documents.",
+    "full": "You have added {max} photos, the maximum. Remove one to replace it.",
+    "main": "Main photo",
+    "makeMain": "Put first",
+    "remove": "Remove",
+    "removeNumber": "Remove photo {number}",
+    "photoAlt": "{vehicle}, photo {number}",
+    "added": "{count, plural, one {# photo added.} other {# photos added.}}",
+    "removed": "Photo removed.",
+    "mainChanged": "Main photo changed.",
+    "failed": "That did not go through. Check your connection and try again.",
+    "unreadable": "This photo cannot be read. Try a JPG or PNG photo.",
+    "tooMany": "{max} photos at most. {count, plural, one {# photo was not sent.} other {# photos were not sent.}}",
+    "fileProblem": "{file}: {problem}",
+    "back": "Back to my vehicles"
   }
 }

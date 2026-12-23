@@ -1,3 +1,4 @@
+import { hirePhotoSrc } from '@/lib/hire-photos';
 import { featureLabel } from '@/lib/hire-features';
 import { languageAlternates } from '@/i18n/server';
 import { localizePath } from '@/i18n/routing';
@@ -144,7 +145,7 @@ export default async function HireDetailPage(props: Props) {
                 <PhotoGallery
                   photos={(listing.media ?? []).map((m) => ({
                     id: m.id,
-                    src: `/api/files/signed-url?path=${encodeURIComponent(m.storage_path)}&bucket=${m.bucket}`,
+                    src: hirePhotoSrc(m.id),
                     alt: `${listing.make} ${listing.model}`,
                   }))}
                 />

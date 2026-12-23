@@ -4,6 +4,7 @@ import type { HireListing } from '@/lib/types';
 import TruncationNotice from '../../(components)/TruncationNotice';
 import AdminHireActions from './AdminHireActions';
 import Link from 'next/link';
+import { hirePhotoSrc } from '@/lib/hire-photos';
 
 /** Rows per section. The headings show the true matching count alongside. */
 const HIRE_ADMIN_LIST_LIMIT = 200;
@@ -20,6 +21,35 @@ const STATUS_FR: Record<string, { label: string; cls: string }> = {
   withdrawn:      { label: 'Retiré',         cls: 'bg-gray-100 text-gray-500' },
 };
 
+const photosOf = (listing: HireListing) =>
+  (listing.media ?? []).filter((m) => m.asset_type === 'photo').sort((a, b) => a.display_order - b.display_order);
+
+/** What the reviewer has to look at before publishing. */
+function HireAdminPhotos({ listing }: { listing: HireListing }) {
+  const photos = photosOf(listing);
+  return (
+    <div className="my-2">
+      {photos.length === 0 ? (
+        <p className="text-sm text-amber-800">Aucune photo. Il en faut au moins une pour publier.</p>
+      ) : (
+        <ul className="flex gap-2 overflow-x-auto pb-1">
+          {photos.map((photo, i) => (
+            <li key={photo.id} className="flex-shrink-0">
+              <a href={hirePhotoSrc(photo.id)} target="_blank" rel="noopener noreferrer">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={hirePhotoSrc(photo.id)} alt={`Photo ${i + 1}, ${listing.make} ${listing.model}`} loading="lazy" className="h-20 w-28 rounded-lg bg-gray-100 object-cover" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
+      <Link href={`/admin/hire/${listing.id}/photos`} className="mt-1 inline-block text-sm font-medium text-[#1a3a6b] hover:underline">
+        {photos.length ? 'Gérer les photos' : 'Ajouter des photos'}
+      </Link>
+    </div>
+  );
+}
+
 export default async function AdminHirePage() {
   await requireAdminPage('hire');
 
@@ -31,13 +61,13 @@ export default async function AdminHirePage() {
     await Promise.all([
       supabaseAdmin
         .from('hire_listings')
-        .select('*, owner:profiles!owner_id(full_name, email, phone)', { count: 'exact' })
+        .select('*, owner:profiles!owner_id(full_name, email, phone), media:hire_listing_media(id, asset_type, display_order)', { count: 'exact' })
         .eq('status', 'pending_review')
         .order('created_at', { ascending: true })
         .limit(HIRE_ADMIN_LIST_LIMIT),
       supabaseAdmin
         .from('hire_listings')
-        .select('*, owner:profiles!owner_id(full_name, email, phone)', { count: 'exact' })
+        .select('*, owner:profiles!owner_id(full_name, email, phone), media:hire_listing_media(id, asset_type, display_order)', { count: 'exact' })
         .eq('status', 'published')
         .order('created_at', { ascending: false })
         .limit(HIRE_ADMIN_LIST_LIMIT),
@@ -93,7 +123,8 @@ export default async function AdminHirePage() {
                     {STATUS_FR.pending_review.label}
                   </span>
                 </div>
-                <AdminHireActions listingId={l.id} currentStatus={l.status} />
+                <HireAdminPhotos listing={l} />
+                <AdminHireActions listingId={l.id} currentStatus={l.status} hasPhoto={photosOf(l).length > 0} />
               </div>
             ))}
           </div>
@@ -126,7 +157,8 @@ export default async function AdminHirePage() {
                     </div>
                     <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${st.cls}`}>{st.label}</span>
                   </div>
-                  <AdminHireActions listingId={l.id} currentStatus={l.status} />
+                  <HireAdminPhotos listing={l} />
+                  <AdminHireActions listingId={l.id} currentStatus={l.status} hasPhoto={photosOf(l).length > 0} />
                 </div>
               );
             })}

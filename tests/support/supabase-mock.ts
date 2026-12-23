@@ -31,6 +31,7 @@ export function createSupabaseMock(
 ) {
   const writes: RecordedWrite[] = [];
   const signedUrls: { bucket: string; path: string }[] = [];
+  const removedFiles: string[] = [];
   const queues: Record<string, TableResponse[]> = {};
 
   for (const [table, response] of Object.entries(fixtures)) {
@@ -82,6 +83,10 @@ export function createSupabaseMock(
         },
         createSignedUploadUrl: (path: string) =>
           Promise.resolve({ data: { signedUrl: `https://upload.test/${bucket}/${path}`, token: 't' }, error: null }),
+        remove: (paths: string[]) => {
+          removedFiles.push(...paths);
+          return Promise.resolve({ data: [], error: null });
+        },
         info: () =>
           Promise.resolve(storedFile ? { data: storedFile, error: null } : { data: null, error: { message: 'Object not found' } }),
       }),
@@ -92,6 +97,7 @@ export function createSupabaseMock(
     client,
     writes,
     signedUrls,
+    removedFiles,
     /** Writes recorded against one table — used to assert a refusal wrote nothing. */
     writesTo: (table: string) => writes.filter((write) => write.table === table),
   };

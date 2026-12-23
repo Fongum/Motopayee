@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-export default function AdminHireActions({ listingId, currentStatus }: { listingId: string; currentStatus: string }) {
+export default function AdminHireActions({ listingId, currentStatus, hasPhoto }: { listingId: string; currentStatus: string; hasPhoto: boolean }) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -52,7 +52,7 @@ export default function AdminHireActions({ listingId, currentStatus }: { listing
           <button
             key={a.status}
             onClick={() => updateStatus(a.status)}
-            disabled={loading}
+            disabled={loading || (a.status === 'published' && !hasPhoto)}
             className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition ${a.cls} disabled:opacity-50`}
           >
             {a.label}

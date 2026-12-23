@@ -1,3 +1,5 @@
+import { hirePhotoSrc } from '@/lib/hire-photos';
+import { shapeHireMedia, type HireQuery } from '@/lib/hire-query';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { formatNumber, formatXAF } from '@/lib/format';
 import Link from '@/i18n/Link';
@@ -34,11 +36,13 @@ export default async function ComparePage(
   const isHire = searchParams.type === 'hire';
 
   if (isHire) {
-    const { data } = await supabaseAdmin
+    const query = supabaseAdmin
       .from('hire_listings')
       .select('*, owner:profiles!owner_id(full_name, is_verified), media:hire_listing_media(*)')
       .in('id', ids)
       .eq('status', 'published');
+    // Main photo first, as on the rental pages.
+    const { data } = await (shapeHireMedia(query as unknown as HireQuery) as unknown as typeof query);
     const listings = (data ?? []) as unknown as HireListing[];
     if (listings.length < 2) notFound();
 
@@ -60,7 +64,7 @@ export default async function ComparePage(
                       {l.media && l.media.length > 0 && (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
-                          src={`/api/files/signed-url?path=${encodeURIComponent(l.media[0].storage_path)}&bucket=${l.media[0].bucket}`}
+                          src={hirePhotoSrc(l.media[0].id)}
                           alt={`${l.make} ${l.model}`}
                           className="w-full h-32 object-cover rounded-lg mt-2"
                         />
