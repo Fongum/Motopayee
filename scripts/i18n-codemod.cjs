@@ -125,7 +125,7 @@ function processFile(file, ns) {
           else { const name = argName(c.expression, taken); args.push([name, c.expression]); raw += `{${name}}`; }
         }
         // A line break next to an expression is not a space in JSX.
-        warnSpace(run[0], raw.replace(/\u0001/g, ''));
+        if (literalOf(run[0]) !== null) warnSpace(run[0], raw.replace(/\u0001/g, ''));
         const text = decode(raw.replace(/\u0001/g, '')).replace(/[ \t]+/g, ' ').trim();
         if (looksLikeText(text.replace(/\{\w+\}/g, '').trim()) || LETTER.test(text.replace(/\{\w+\}/g, ''))) {
           const m = message(run[0], text, args.map(([n, e]) => [n, plan.text[text] ? render(e) : '']));
@@ -161,9 +161,9 @@ function processFile(file, ns) {
   function rewrite(node) {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       if (!looksLikeText(node.text) || looksLikeClasses(node.text) || skipped(node)) return src.slice(node.getStart(sf), node.end);
+      warnSpace(node, node.text);
       const m = message(node, squash(node.text), []);
       if (!m) return src.slice(node.getStart(sf), node.end);
-      warnSpace(node, node.text);
       return ts.isJsxAttribute(node.parent) ? `{${m}}` : m;
     }
     if (ts.isTemplateExpression(node)) {
