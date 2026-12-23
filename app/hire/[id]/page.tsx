@@ -345,11 +345,11 @@ export default async function HireDetailPage(props: Props) {
                 <div className="border-t border-slate-100 pt-4 mb-4 space-y-1">
                   {listing.mileage_limit_per_day_km && (
                     <p className="text-xs text-slate-400">
-                      {t('limitKmday', { mileagelimitperdaykm: listing.mileage_limit_per_day_km, part: listing.extra_km_charge ? t('perExtraKm', { extrakmcharge: formatXAF(listing.extra_km_charge, locale) }) : '' })}
+                      {t('limitKmday', { mileagelimitperdaykm: listing.mileage_limit_per_day_km, part: listing.extra_km_charge ? ` ${t('perExtraKm', { extrakmcharge: formatXAF(listing.extra_km_charge, locale) })}` : '' })}
                     </p>
                   )}
                   <p className="text-xs text-slate-400">
-                    {t('minimumRental', { minhiredays: listing.min_hire_days, part: listing.max_hire_days ? t('maximumDays', { maxhiredays: listing.max_hire_days }) : '' })}
+                    {t('minimumRental', { minhiredays: listing.min_hire_days, part: listing.max_hire_days ? ` ${t('maximumDays', { maxhiredays: listing.max_hire_days })}` : '' })}
                   </p>
                   {listing.insurance_included && (
                     <p className="text-xs text-green-600 font-semibold">{t('insuranceIncluded')}</p>
