@@ -168,7 +168,7 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
           {totalPages > 1 && (
             <div className="mt-12 flex items-center justify-center gap-2">
               {page > 1 && (
-                <a
+                <Link
                   href={pageHref(page - 1)}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white hover:bg-slate-50 hover:border-slate-400 transition flex items-center gap-2"
                 >
@@ -176,14 +176,14 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
                   {t('previous')}
-                </a>
+                </Link>
               )}
               <div className="flex gap-1">
                 {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                   const p = page <= 3 ? i + 1 : page - 2 + i;
                   if (p < 1 || p > totalPages) return null;
                   return (
-                    <a
+                    <Link
                       key={p}
                       href={pageHref(p)}
                       className={`w-9 h-9 flex items-center justify-center rounded-lg tabular text-sm font-semibold transition ${
@@ -193,12 +193,12 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
                       }`}
                     >
                       {p}
-                    </a>
+                    </Link>
                   );
                 })}
               </div>
               {page < totalPages && (
-                <a
+                <Link
                   href={pageHref(page + 1)}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white hover:bg-slate-50 hover:border-slate-400 transition flex items-center gap-2"
                 >
@@ -206,7 +206,7 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
-                </a>
+                </Link>
               )}
             </div>
           )}
