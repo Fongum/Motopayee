@@ -1,5 +1,6 @@
 'use client';
 
+import { hirePhotoSrc } from '@/lib/hire-photos';
 import Link from '@/i18n/Link';
 import { useRef } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
@@ -80,7 +81,7 @@ export default function HireCarousel({
                   {hasPhoto ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
-                      src={`/api/files/signed-url?path=${encodeURIComponent(listing.media![0].storage_path)}&bucket=${listing.media![0].bucket}`}
+                      src={hirePhotoSrc(listing.media![0].id)}
                       alt={`${listing.make} ${listing.model}`}
                       className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
                     />

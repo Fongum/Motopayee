@@ -1,3 +1,4 @@
+import { hirePhotoSrc } from '@/lib/hire-photos';
 import { localizePath } from '@/i18n/routing';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatXAF } from '@/lib/format';
@@ -42,7 +43,7 @@ export default function HireCard({ listing }: Props) {
         {hasPhoto ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
-            src={`/api/files/signed-url?path=${encodeURIComponent(listing.media![0].storage_path)}&bucket=${listing.media![0].bucket}`}
+            src={hirePhotoSrc(listing.media![0].id)}
             alt={`${listing.make} ${listing.model}`}
             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             loading="lazy"
