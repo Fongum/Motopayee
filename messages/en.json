@@ -1920,6 +1920,8 @@
     "rowPrice": "Price not valid: {value}",
     "rowFuel": "Fuel type not recognised: {value}",
     "rowGearbox": "Gearbox not recognised: {value}",
-    "rowZone": "Zone not recognised (A, B or C): {value}"
+    "rowZone": "Zone not recognised (A, B or C): {value}",
+    "documentRefused": "File not accepted. Please send a PDF, JPG or PNG of up to 20 MB.",
+    "mediaRefused": "File not accepted. Please send a JPG, PNG or WebP photo, or an MP4 or MOV video, of up to 50 MB."
   }
 }

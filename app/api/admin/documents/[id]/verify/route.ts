@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { requireStaff } from '@/lib/auth/middleware';
 import { supabaseAdmin } from '@/lib/auth/server';
 import { reportError } from '@/lib/error-reporting';
+import { canOpenApplicationDocuments, canOpenListingDocuments } from '@/lib/document-access';
 
 interface RouteParams { params: Promise<{ id: string }> }
 
@@ -34,6 +35,16 @@ export async function POST(request: Request, props: RouteParams) {
 
   if (!doc) {
     return NextResponse.json({ error: 'Document not found.' }, { status: 404 });
+  }
+
+  // Only someone who may open the document can say it was reviewed.
+  const allowed = doc.entity_type === 'listing'
+    ? canOpenListingDocuments(auth.user, (await supabaseAdmin
+        .from('listings').select('verifier_id, inspector_id, field_agent_id').eq('id', doc.entity_id).maybeSingle()).data)
+    : canOpenApplicationDocuments(auth.user, (await supabaseAdmin
+        .from('financing_applications').select('verifier_id').eq('id', doc.entity_id).maybeSingle()).data);
+  if (!allowed) {
+    return NextResponse.json({ error: 'Access denied.' }, { status: 403 });
   }
 
   // Reading the current value first makes this idempotent and lets the audit

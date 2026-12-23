@@ -36,11 +36,13 @@ export default function FieldMediaPage(props: { params: Promise<{ id: string }> 
           bucket: 'listing-media',
           filename: file.name,
           contentType: file.type,
+          size: file.size,
         }),
       });
 
       if (!urlRes.ok) {
-        setError('Erreur lors de la préparation du téléversement.');
+        const data = urlRes.status === 400 ? await urlRes.json().catch(() => null) : null;
+        setError(data?.error ?? 'Erreur lors de la préparation du téléversement.');
         break;
       }
 

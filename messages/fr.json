@@ -1920,6 +1920,8 @@
     "rowPrice": "Prix non valable : {value}",
     "rowFuel": "Carburant non reconnu : {value}",
     "rowGearbox": "Boîte de vitesses non reconnue : {value}",
-    "rowZone": "Zone non reconnue (A, B ou C) : {value}"
+    "rowZone": "Zone non reconnue (A, B ou C) : {value}",
+    "documentRefused": "Fichier non accepté. Envoyez un PDF, JPG ou PNG de 20 Mo maximum.",
+    "mediaRefused": "Fichier non accepté. Envoyez une photo JPG, PNG ou WebP, ou une vidéo MP4 ou MOV, de 50 Mo maximum."
   }
 }
