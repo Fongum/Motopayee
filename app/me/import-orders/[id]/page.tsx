@@ -253,12 +253,13 @@ export default async function ImportOrderDetailPage(
                         {document.doc_type.replace(/_/g, ' ')} · {document.verified ? 'verified' : 'pending verification'}
                       </p>
                     </div>
-                    <Link
+                    {/* Not a Link: prefetching would log the document as opened. */}
+                    <a
                       href={`/api/import-documents/${document.id}/signed-url`}
                       className="text-sm font-semibold text-[#1a3a6b] hover:text-[#3d9e3d]"
                     >
                       Open document
-                    </Link>
+                    </a>
                   </div>
                 ))}
               </div>

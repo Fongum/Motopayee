@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { checkUploadedFile } from '@/lib/private-files.server';
+import { PRIVATE_DOCUMENT_BUCKET } from '@/lib/storage-buckets';
 import { requireAdmin } from '@/lib/auth/middleware';
 import { supabaseAdmin } from '@/lib/auth/server';
 
@@ -24,10 +26,8 @@ const schema = z.object({
     'other',
   ]),
   storage_path: z.string().min(1),
-  bucket: z.string().default('documents-private'),
+  bucket: z.literal(PRIVATE_DOCUMENT_BUCKET).default(PRIVATE_DOCUMENT_BUCKET),
   filename: z.string().min(1),
-  content_type: z.string().min(1),
-  file_size_bytes: z.number().optional().nullable(),
   verified: z.boolean().optional().default(false),
 });
 
@@ -67,6 +67,9 @@ export async function POST(request: Request, props: RouteParams) {
     }
   }
 
+  const file = await checkUploadedFile(parsed.data.bucket, parsed.data.storage_path, auth.user.id);
+  if (!file.ok) return NextResponse.json({ error: file.error }, { status: file.status });
+
   const { data, error } = await supabaseAdmin
     .from('import_documents')
     .insert({
@@ -77,8 +80,8 @@ export async function POST(request: Request, props: RouteParams) {
       storage_path: parsed.data.storage_path,
       bucket: parsed.data.bucket,
       filename: parsed.data.filename,
-      content_type: parsed.data.content_type,
-      file_size_bytes: parsed.data.file_size_bytes ?? null,
+      content_type: file.contentType,
+      file_size_bytes: file.size,
       verified: parsed.data.verified,
       verified_by: parsed.data.verified ? auth.user.id : null,
       verified_at: parsed.data.verified ? new Date().toISOString() : null,

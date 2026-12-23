@@ -47,11 +47,13 @@ export default function ImportDocumentUploadForm({ orderId, shipments }: Props) 
           bucket: 'documents-private',
           filename: file.name,
           contentType: file.type,
+          size: file.size,
         }),
       });
 
       if (!urlRes.ok) {
-        setMessage({ type: 'error', text: 'Unable to prepare upload.' });
+        const data = urlRes.status === 400 ? await urlRes.json().catch(() => null) : null;
+        setMessage({ type: 'error', text: data?.error ?? 'Unable to prepare upload.' });
         setUploading(false);
         return;
       }
