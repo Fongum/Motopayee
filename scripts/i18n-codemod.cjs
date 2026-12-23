@@ -53,6 +53,8 @@ function processFile(file, ns) {
   const topOf = (n) => { while (n.parent !== sf) n = n.parent; return n; };
   const want = (node, what) => { const top = topOf(node); if (!need.has(top)) need.set(top, new Set()); need.get(top).add(what); };
   const where = (n) => `${file}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
+  // Messages are trimmed, so " · Zone" after a price would lose its space.
+  const warnSpace = (n, text) => { if (/^\s+\S/.test(text)) manual.push(`${where(n)} starts with a space the message loses: "${text.trim().slice(0, 40)}"`); };
 
   const message = (node, text, args) => {
     if (!found.has(text)) found.set(text, where(node));
@@ -123,6 +125,7 @@ function processFile(file, ns) {
           else { const name = argName(c.expression, taken); args.push([name, c.expression]); raw += `{${name}}`; }
         }
         // A line break next to an expression is not a space in JSX.
+        warnSpace(run[0], raw.replace(/\u0001/g, ''));
         const text = decode(raw.replace(/\u0001/g, '')).replace(/[ \t]+/g, ' ').trim();
         if (looksLikeText(text.replace(/\{\w+\}/g, '').trim()) || LETTER.test(text.replace(/\{\w+\}/g, ''))) {
           const m = message(run[0], text, args.map(([n, e]) => [n, plan.text[text] ? render(e) : '']));
@@ -160,11 +163,13 @@ function processFile(file, ns) {
       if (!looksLikeText(node.text) || looksLikeClasses(node.text) || skipped(node)) return src.slice(node.getStart(sf), node.end);
       const m = message(node, squash(node.text), []);
       if (!m) return src.slice(node.getStart(sf), node.end);
+      warnSpace(node, node.text);
       return ts.isJsxAttribute(node.parent) ? `{${m}}` : m;
     }
     if (ts.isTemplateExpression(node)) {
       const lit = [node.head.text, ...node.templateSpans.map((s) => s.literal.text)].join(' ');
       if (!skipped(node) && looksLikeText(lit.trim()) && !looksLikeClasses(lit) && !/^\s*\/|https?:|[?&]\w+=/.test(node.head.text)) {
+        warnSpace(node, node.head.text);
         const taken = new Set(), args = []; let text = node.head.text;
         for (const s of node.templateSpans) { const n = argName(s.expression, taken); args.push([n, s.expression]); text += `{${n}}${s.literal.text}`; }
         text = squash(text);
