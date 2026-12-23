@@ -1,6 +1,7 @@
 import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import createNextIntlPlugin from 'next-intl/plugin';
+import { securityHeaders } from './lib/security-headers.mjs';
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
@@ -17,6 +18,7 @@ const nextConfig = {
   },
   async headers() {
     return [
+      { source: '/:path*', headers: securityHeaders() },
       {
         source: '/sw.js',
         headers: [

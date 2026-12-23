@@ -22,7 +22,13 @@ export interface RecordedWrite {
 
 type TableFixtures = Record<string, TableResponse | TableResponse[]>;
 
-export function createSupabaseMock(fixtures: TableFixtures = {}) {
+/** What storage reports for a file. `null` means there is no such file. */
+export type StoredFile = { size: number; contentType: string } | null;
+
+export function createSupabaseMock(
+  fixtures: TableFixtures = {},
+  { storedFile = { size: 1000, contentType: 'application/pdf' } }: { storedFile?: StoredFile } = {},
+) {
   const writes: RecordedWrite[] = [];
   const signedUrls: { bucket: string; path: string }[] = [];
   const queues: Record<string, TableResponse[]> = {};
@@ -74,6 +80,10 @@ export function createSupabaseMock(fixtures: TableFixtures = {}) {
           signedUrls.push({ bucket, path });
           return Promise.resolve({ data: { signedUrl: `https://signed.test/${bucket}/${path}` }, error: null });
         },
+        createSignedUploadUrl: (path: string) =>
+          Promise.resolve({ data: { signedUrl: `https://upload.test/${bucket}/${path}`, token: 't' }, error: null }),
+        info: () =>
+          Promise.resolve(storedFile ? { data: storedFile, error: null } : { data: null, error: { message: 'Object not found' } }),
       }),
     },
   };
