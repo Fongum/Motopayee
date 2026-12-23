@@ -1513,7 +1513,9 @@
     "purchaseBalanceDue": "Balance due",
     "payTheBalance": "Pay the balance",
     "orangeInstructions": "Pay {amount} by Orange Money to the MotoPayee number, quoting reference {reference}. Your order will be updated once we confirm it.",
-    "termMonths": "{count, plural, one {# month} other {# months}}"
+    "termMonths": "{count, plural, one {# month} other {# months}}",
+    "balanceReceived": "Your balance payment has been received.",
+    "depositReceived": "Your deposit has been received."
   },
   "AccountPage": {
     "backToApplications": "← Back to applications",

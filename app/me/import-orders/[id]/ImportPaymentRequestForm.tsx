@@ -1,11 +1,11 @@
 'use client';
 
-import { PAYMENT_RULES } from '@/lib/import-payment-types';
 import { statusLabel } from '@/lib/status-label';
 import { useApiError } from '@/i18n/useApiError';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatXAF } from '@/lib/format';
 import { useState } from 'react';
+import { buyerPaymentState } from '@/lib/import-payment-types';
 import type { ImportPayment } from '@/lib/types';
 
 type Props = {
@@ -48,8 +48,8 @@ export default function ImportPaymentRequestForm({
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  // Same rule as the API. The balance is payable at different stages from the deposit.
-  const canRequest = PAYMENT_RULES[paymentType].allowedStatuses.includes(orderStatus);
+  const paymentState = buyerPaymentState(paymentType, orderStatus, payments);
+  const isBalance = paymentType === 'purchase_balance';
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -127,10 +127,10 @@ export default function ImportPaymentRequestForm({
         </div>
       )}
 
-      {canRequest ? (
+      {paymentState === 'payable' ? (
         <form onSubmit={handleSubmit} className="space-y-4 rounded-[2rem] border border-gray-200 bg-white p-5 shadow-sm">
           <div className="rounded-2xl bg-gray-50 px-4 py-4">
-            <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{paymentType === 'purchase_balance' ? t('purchaseBalanceDue') : t('reservationDepositDue')}</p>
+            <p className="text-xs font-semibold uppercase tracking-wide text-gray-400">{isBalance ? t('purchaseBalanceDue') : t('reservationDepositDue')}</p>
             <p className="mt-1 text-2xl font-bold text-[#1a3a6b]">{formatXAF(depositAmount, locale)}</p>
           </div>
 
@@ -176,9 +176,13 @@ export default function ImportPaymentRequestForm({
             disabled={loading}
             className="inline-flex rounded-xl bg-[#1a3a6b] px-5 py-3 text-sm font-semibold text-white hover:bg-[#132b50] disabled:opacity-60"
           >
-            {loading ? t('sending') : paymentType === 'purchase_balance' ? t('payTheBalance') : t('payTheDeposit')}
+            {loading ? t('sending') : isBalance ? t('payTheBalance') : t('payTheDeposit')}
           </button>
         </form>
+      ) : paymentState === 'paid' ? (
+        <p className="text-sm text-green-700">
+          {isBalance ? t('balanceReceived') : t('depositReceived')}
+        </p>
       ) : (
         <p className="text-sm text-gray-500">{t('thisPaymentIsNotAvailable')}</p>
       )}

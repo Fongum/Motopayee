@@ -1513,7 +1513,9 @@
     "purchaseBalanceDue": "Solde à payer",
     "payTheBalance": "Payer le solde",
     "orangeInstructions": "Payez {amount} par Orange Money au numéro MotoPayee en indiquant la référence {reference}. Votre commande sera mise à jour dès confirmation.",
-    "termMonths": "{count} mois"
+    "termMonths": "{count} mois",
+    "balanceReceived": "Nous avons bien reçu le paiement du solde.",
+    "depositReceived": "Nous avons bien reçu votre acompte."
   },
   "AccountPage": {
     "backToApplications": "← Retour aux demandes",
