@@ -1,5 +1,6 @@
 'use client';
 
+import { PAYMENT_RULES } from '@/lib/import-payment-types';
 import { useState } from 'react';
 import type { ImportPayment } from '@/lib/types';
 
@@ -50,7 +51,7 @@ export default function ImportPaymentRequestForm({
   const [checkingId, setCheckingId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
 
-  const canRequest = ['deposit_pending', 'quote_sent'].includes(orderStatus);
+  const canRequest = PAYMENT_RULES[paymentType].allowedStatuses.includes(orderStatus);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
