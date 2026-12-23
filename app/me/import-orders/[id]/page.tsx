@@ -250,12 +250,13 @@ export default async function ImportOrderDetailPage(
                         {statusLabel(status, 'doc', document.doc_type)} · {document.verified ? t('verified') : t('pendingVerification')}
                       </p>
                     </div>
-                    <Link
+                    {/* Not a Link: prefetching would log the document as opened. */}
+                    <a
                       href={`/api/import-documents/${document.id}/signed-url`}
                       className="text-sm font-semibold text-[#1a3a6b] hover:text-[#3d9e3d]"
                     >
                       {t('openDocument')}
-                    </Link>
+                    </a>
                   </div>
                 ))}
               </div>

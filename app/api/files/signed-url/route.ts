@@ -1,21 +1,19 @@
 import { NextResponse } from 'next/server';
 import { authenticateRequest } from '@/lib/auth/middleware';
 import { supabaseAdmin } from '@/lib/auth/server';
-import { isStaffRole } from '@/lib/auth/roles';
-import { z } from 'zod';
+import { canOpenApplicationDocuments, canOpenListingDocuments } from '@/lib/document-access';
+import { openPrivateFile } from '@/lib/private-files.server';
 import { isQueryFailure } from '@/lib/query-result';
 import { reportError } from '@/lib/error-reporting';
 
-// GET /api/files/signed-url?doc=<doc_id> — staff or document owner
+// GET /api/files/signed-url?doc=<doc_id> — see lib/document-access for who may.
 export async function GET(request: Request) {
   const auth = await authenticateRequest(request);
   if (!auth.authenticated) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
   }
 
-  const { searchParams } = new URL(request.url);
-  const docId = searchParams.get('doc');
-
+  const docId = new URL(request.url).searchParams.get('doc');
   if (!docId) {
     return NextResponse.json({ error: 'doc parameter required.' }, { status: 400 });
   }
@@ -35,58 +33,22 @@ export async function GET(request: Request) {
     return NextResponse.json({ error: 'Document not found.' }, { status: 404 });
   }
 
-  // Staff can access all documents; others can only access their own uploads
-  const canAccess =
-    isStaffRole(auth.user.role) ||
-    doc.uploader_id === auth.user.id;
-
-  if (!canAccess) {
-    return NextResponse.json({ error: 'Access denied.' }, { status: 403 });
+  let allowed = doc.uploader_id === auth.user.id;
+  if (!allowed && doc.entity_type === 'application') {
+    const { data: application } = await supabaseAdmin
+      .from('financing_applications').select('verifier_id').eq('id', doc.entity_id).maybeSingle();
+    allowed = canOpenApplicationDocuments(auth.user, application);
+  } else if (!allowed && doc.entity_type === 'listing') {
+    const { data: listing } = await supabaseAdmin
+      .from('listings').select('verifier_id, inspector_id, field_agent_id').eq('id', doc.entity_id).maybeSingle();
+    allowed = canOpenListingDocuments(auth.user, listing);
   }
 
-  const { data: signedData, error: signError } = await supabaseAdmin
-    .storage
-    .from(doc.bucket)
-    .createSignedUrl(doc.storage_path, 300); // 5-minute URL
-
-  if (signError || !signedData) {
-    return NextResponse.json({ error: 'Failed to generate signed URL.' }, { status: 500 });
-  }
-
-  // Redirect to the signed URL for direct download
-  return NextResponse.redirect(signedData.signedUrl);
-}
-
-// POST /api/files/signed-url — body { bucket, path }
-const postSchema = z.object({
-  bucket: z.enum(['listing-media', 'documents-private']),
-  path: z.string().min(1),
-});
-
-export async function POST(request: Request) {
-  const auth = await authenticateRequest(request);
-  if (!auth.authenticated) {
-    return NextResponse.json({ error: auth.error }, { status: auth.status });
-  }
-
-  if (!isStaffRole(auth.user.role)) {
-    return NextResponse.json({ error: 'Staff access required.' }, { status: 403 });
-  }
-
-  const body = await request.json().catch(() => null);
-  const parsed = postSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json({ error: 'bucket and path required.' }, { status: 400 });
-  }
-
-  const { data: signedData, error } = await supabaseAdmin
-    .storage
-    .from(parsed.data.bucket)
-    .createSignedUrl(parsed.data.path, 300);
-
-  if (error || !signedData) {
-    return NextResponse.json({ error: 'Failed to generate signed URL.' }, { status: 500 });
-  }
-
-  return NextResponse.json({ signedUrl: signedData.signedUrl });
+  return openPrivateFile({
+    user: auth.user,
+    allowed,
+    file: doc,
+    table: 'documents',
+    meta: { of_entity_type: doc.entity_type, of_entity_id: doc.entity_id },
+  });
 }

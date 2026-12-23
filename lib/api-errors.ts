@@ -44,6 +44,8 @@ const EXACT: Record<string, string[]> = {
     'Failed to submit listing.', 'Failed to create listing.', 'Failed to create vehicle record.',
     'Erreur lors de la création du véhicule.', "Erreur lors de la création de l'annonce.",
   ],
+  documentRefused: ['Fichier non accepté. Envoyez un PDF, JPG ou PNG de 20 Mo maximum.'],
+  mediaRefused: ['Fichier non accepté. Envoyez une photo JPG, PNG ou WebP, ou une vidéo MP4 ou MOV, de 50 Mo maximum.'],
   paymentUnavailable: ['Unknown MTN error', 'MTN MoMo credentials not configured or token fetch failed.', 'MTN MoMo credentials not configured.'],
   notFound: [
     'Not found', 'Not found.', 'Application not found.', 'Document not found.', 'Booking not found', 'Import document not found.',

@@ -101,11 +101,12 @@ export default function ApplicationDetail({ application: initial }: Props) {
     const urlRes = await fetch('/api/files/upload-url', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ bucket: 'documents-private', filename: file.name, contentType: file.type }),
+      body: JSON.stringify({ bucket: 'documents-private', filename: file.name, contentType: file.type, size: file.size }),
     });
 
     if (!urlRes.ok) {
-      setError(t('weCouldNotPrepareThe'));
+      const data = urlRes.status === 400 ? await urlRes.json().catch(() => null) : null;
+      setError(apiError(data?.error, t('weCouldNotPrepareThe')));
       setUploading(false);
       return;
     }

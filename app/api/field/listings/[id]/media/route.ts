@@ -2,12 +2,14 @@ import { NextResponse } from 'next/server';
 import { requireFieldAgent } from '@/lib/auth/middleware';
 import { supabaseAdmin } from '@/lib/auth/server';
 import { z } from 'zod';
+import { checkUploadedFile } from '@/lib/private-files.server';
+import { PUBLIC_MEDIA_BUCKET } from '@/lib/storage-buckets';
 
 interface RouteParams { params: Promise<{ id: string }> }
 
 const schema = z.object({
   storage_path: z.string().min(1),
-  bucket: z.string().default('listing-media'),
+  bucket: z.literal(PUBLIC_MEDIA_BUCKET).default(PUBLIC_MEDIA_BUCKET),
   asset_type: z.enum(['photo', 'video']).default('photo'),
   caption: z.string().optional(),
   display_order: z.number().int().min(0).default(0),
@@ -43,6 +45,9 @@ export async function POST(request: Request, props: RouteParams) {
   }
 
   const { mark_done, ...mediaData } = parsed.data;
+
+  const file = await checkUploadedFile(mediaData.bucket, mediaData.storage_path, auth.user.id);
+  if (!file.ok) return NextResponse.json({ error: file.error }, { status: file.status });
 
   const { data: media, error } = await supabaseAdmin
     .from('media_assets')
