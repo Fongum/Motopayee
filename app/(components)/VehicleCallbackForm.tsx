@@ -3,6 +3,7 @@
 import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import LegalNote from './LegalNote';
 import { trackContact } from '@/lib/track-contact';
 
 /**
@@ -136,6 +137,7 @@ export default function VehicleCallbackForm({
       >
         {state === 'submitting' ? t('sending2') : t('requestACallBack')}
       </button>
+      <LegalNote />
     </form>
   );
 }

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useApiError } from '@/i18n/useApiError';
+import LegalNote from './LegalNote';
 import { formatXAF } from '@/lib/format';
 import {
   VEHICLE_REQUEST_BUDGETS,
@@ -160,6 +161,7 @@ export default function VehicleRequestForm({
           {sending ? t('sending') : t('send')}
         </button>
         <p className="mt-3 text-sm text-slate-500">{t('phoneUse')}</p>
+        <LegalNote className="mt-1" />
       </div>
     </form>
   );

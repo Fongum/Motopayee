@@ -3,6 +3,7 @@
 import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import LegalNote from './LegalNote';
 
 type LeadType = 'seller' | 'dealer' | 'rental_owner' | 'buyer' | 'renter' | 'mfi' | 'inspection' | 'other';
 
@@ -127,6 +128,7 @@ export default function LeadCaptureForm({
       >
         {state === 'submitting' ? t('sending') : t('send')}
       </button>
+      <LegalNote />
     </form>
   );
 }

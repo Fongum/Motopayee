@@ -2,6 +2,7 @@ import { localizePath } from '@/i18n/routing';
 import type { MetadataRoute } from 'next';
 import { supabaseAdmin } from '@/lib/auth/server';
 import { SITE_URL } from '@/lib/site';
+import { LEGAL_READY } from '@/lib/legal/details';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = SITE_URL;
@@ -22,6 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/calculator`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/register`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
     { url: `${baseUrl}/login`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
+    ...(LEGAL_READY ? ['/privacy', '/terms'] : []).map((path) => ({ url: `${baseUrl}${path}`, lastModified: new Date(), changeFrequency: 'yearly' as const, priority: 0.3 })),
   ];
 
   // Published listings

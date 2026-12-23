@@ -85,7 +85,9 @@
     "tagline": "Acheter, vendre, louer et financer un véhicule au Cameroun — avec des annonces revues et des prix expliqués.",
     "whatsapp": "Nous écrire sur WhatsApp",
     "rights": "© {year} MotoPayee. Tous droits réservés.",
-    "place": "Marketplace automobile · Cameroun"
+    "place": "Marketplace automobile · Cameroun",
+    "privacy": "Confidentialité",
+    "terms": "Conditions d’utilisation"
   },
   "Search": {
     "label": "Que souhaitez-vous faire ?",
@@ -1933,5 +1935,15 @@
     "sentTitle": "Nous avons bien reçu votre demande",
     "sentText": "Notre équipe vous contactera au {phone}.",
     "sendAnother": "Faire une autre demande"
+  },
+  "Legal": {
+    "draft": "Projet à relire par un avocat. Cette page n’est pas publiée sur le site.",
+    "toFill": "à compléter :",
+    "contents": "Sur cette page",
+    "note": {
+      "request": "En envoyant ce formulaire, vous acceptez que nous utilisions ces informations pour vous répondre. Voir notre page <privacy>Confidentialité</privacy>.",
+      "account": "En créant un compte, vous acceptez les <terms>conditions d’utilisation</terms> et l’utilisation de vos données décrite dans la page <privacy>Confidentialité</privacy>.",
+      "documents": "En déposant un document, vous acceptez que nous l’utilisions pour étudier votre demande. La page <privacy>Confidentialité</privacy> indique qui peut l’ouvrir."
+    }
   }
 }

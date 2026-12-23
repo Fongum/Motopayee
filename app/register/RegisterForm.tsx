@@ -2,6 +2,7 @@
 
 import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
+import LegalNote from '../(components)/LegalNote';
 import { useState } from 'react';
 import Link from '@/i18n/Link';
 import { useSearchParams } from 'next/navigation';
@@ -160,6 +161,7 @@ export default function RegisterForm() {
           >
             {loading ? t('creating') : t('createMyAccount')}
           </button>
+          <LegalNote kind="account" />
         </form>
 
         <p className="text-sm text-slate-500 text-center mt-6">

@@ -2,6 +2,7 @@
 
 import { useApiError } from '@/i18n/useApiError';
 import { useLocale, useTranslations } from 'next-intl';
+import LegalNote from '@/app/(components)/LegalNote';
 import { formatDate, formatXAF } from '@/lib/format';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -313,6 +314,7 @@ export default function ApplicationDetail({ application: initial }: Props) {
       {/* Documents */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6">
         <h2 className="font-semibold text-gray-900 mb-4">{t('documentsNeeded')}</h2>
+        <LegalNote kind="documents" className="mb-4" />
         <div className="space-y-3">
           {[
             { type: 'id_national', label: t('nationalIdOrPassport') },
