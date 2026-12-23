@@ -80,7 +80,7 @@ export default function VehicleCallbackForm({
 
   if (state === 'success') {
     return (
-      <div className="rounded-xl border border-green-200 bg-green-50 p-4 text-sm text-green-800">
+      <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
         <p className="font-semibold">Demande envoyée.</p>
         <p className="mt-1 text-green-700">
           {isRental
@@ -92,10 +92,10 @@ export default function VehicleCallbackForm({
   }
 
   return (
-    <form onSubmit={submit} className="rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-3">
+    <form onSubmit={submit} className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3">
       <div>
-        <p className="text-sm font-semibold text-gray-800">Être rappelé</p>
-        <p className="text-[11px] text-gray-500 mt-0.5">
+        <p className="text-sm font-semibold text-slate-800">Être rappelé</p>
+        <p className="text-[11px] text-slate-500 mt-0.5">
           Laissez votre numéro, MotoPayee vous rappelle au sujet de ce véhicule.
         </p>
       </div>
@@ -106,7 +106,7 @@ export default function VehicleCallbackForm({
         placeholder="Votre nom"
         autoComplete="name"
         required
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
+        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/10 focus:border-brand-navy"
       />
       <input
         name="phone"
@@ -114,13 +114,13 @@ export default function VehicleCallbackForm({
         placeholder="Téléphone / WhatsApp"
         autoComplete="tel"
         required
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
+        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/10 focus:border-brand-navy"
       />
       <textarea
         name="message"
         rows={2}
         placeholder="Message (optionnel)"
-        className="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green"
+        className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/10 focus:border-brand-navy"
       />
 
       {state === 'error' && <p className="text-xs text-red-600">{error}</p>}
@@ -128,7 +128,7 @@ export default function VehicleCallbackForm({
       <button
         type="submit"
         disabled={state === 'submitting'}
-        className="w-full rounded-xl bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-navy-dark disabled:opacity-60"
+        className="w-full rounded-lg bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-navy-dark disabled:opacity-60"
       >
         {state === 'submitting' ? 'Envoi…' : 'Demander un rappel'}
       </button>

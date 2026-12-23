@@ -11,7 +11,7 @@ import {
   summarizeInventoryPerformance,
 } from '@/lib/inventory-performance';
 
-export const metadata: Metadata = { title: 'Tableau de bord concessionnaire — MotoPayee' };
+export const metadata: Metadata = { title: 'Tableau de bord concessionnaire' };
 
 const PERFORMANCE_DAYS = 30;
 

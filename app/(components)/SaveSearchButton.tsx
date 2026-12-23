@@ -63,27 +63,27 @@ export default function SaveSearchButton({ searchType }: Props) {
       </button>
 
       {open && (
-        <div className="absolute top-full mt-2 right-0 w-72 bg-white rounded-xl border border-gray-200 shadow-xl p-4 z-50">
+        <div className="absolute top-full mt-2 right-0 w-72 bg-white rounded-lg border border-slate-200 shadow-card-hover p-4 z-50">
           {success ? (
             <p className="text-sm text-green-600 font-semibold text-center py-2">Recherche sauvegardée !</p>
           ) : (
             <>
               <div className="mb-3">
-                <label className="block text-xs text-gray-500 mb-1">Nom de la recherche</label>
+                <label className="block text-xs text-slate-500 mb-1">Nom de la recherche</label>
                 <input
                   type="text"
                   value={label}
                   onChange={(e) => setLabel(e.target.value)}
                   placeholder="Ex: Toyota Douala < 5M"
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
                 />
               </div>
               <div className="mb-3">
-                <label className="block text-xs text-gray-500 mb-1">Notifications</label>
+                <label className="block text-xs text-slate-500 mb-1">Notifications</label>
                 <select
                   value={notifyVia}
                   onChange={(e) => setNotifyVia(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+                  className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
                 >
                   <option value="none">Aucune</option>
                   <option value="whatsapp">WhatsApp</option>

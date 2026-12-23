@@ -7,18 +7,20 @@ import { logout, useUser } from '@/lib/auth/client';
 import { useRouter, usePathname } from 'next/navigation';
 
 const PRIMARY_LINKS = [
-  { href: '/listings', label: 'Véhicules' },
-  { href: '/hire', label: 'Location' },
+  { href: '/listings', label: 'Acheter' },
+  { href: '/hire', label: 'Louer' },
   { href: '/sell', label: 'Vendre' },
   { href: '/apply', label: 'Financement' },
+  { href: '/imports', label: 'Import US' },
 ];
 
 const MORE_LINKS = [
-  { href: '/imports', label: 'Import US' },
-  { href: '/rental-partners', label: 'Loueurs' },
-  { href: '/calculator', label: 'Simulateur' },
-  { href: '/finance-partners', label: 'Partenaires' },
-  { href: '/inspection', label: 'Inspection' },
+  { href: '/calculator', label: 'Simulateur de prix', desc: 'Estimez la valeur d’un véhicule' },
+  { href: '/inspection', label: 'Inspection', desc: 'Faites inspecter avant d’acheter' },
+  { href: '/trust', label: 'Labels de confiance', desc: 'Ce que signifient nos badges' },
+  { href: '/dealers', label: 'Concessionnaires', desc: 'Programme vendeurs professionnels' },
+  { href: '/rental-partners', label: 'Loueurs', desc: 'Mettez votre flotte en location' },
+  { href: '/finance-partners', label: 'IMF partenaires', desc: 'Financement automobile' },
 ];
 
 export default function Navbar() {
@@ -50,9 +52,22 @@ export default function Navbar() {
         setMoreOpen(false);
       }
     }
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === 'Escape') setMoreOpen(false);
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKey);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKey);
+    };
   }, [moreOpen]);
+
+  // Close the mobile menu on navigation.
+  useEffect(() => {
+    setMenuOpen(false);
+    setMoreOpen(false);
+  }, [pathname]);
 
   async function handleLogout() {
     await logout();
@@ -74,117 +89,129 @@ export default function Navbar() {
   const isActive = (href: string) => pathname === href || pathname?.startsWith(`${href}/`);
   const moreActive = MORE_LINKS.some((l) => isActive(l.href));
 
+  const linkCls = (active: boolean) =>
+    `relative inline-flex h-16 items-center text-[13.5px] font-medium transition-colors ${
+      active
+        ? 'text-brand-navy after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-brand-green'
+        : 'text-slate-600 hover:text-brand-navy'
+    }`;
+
   return (
-    <nav className="bg-white shadow-sm sticky top-0 z-50 border-b border-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between py-3">
+    <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="flex h-16 items-center justify-between gap-6">
           {/* Logo */}
-          <Link href="/" className="flex items-center">
-            <Image src="/logo.png" alt="MotoPayee" width={180} height={72} className="h-11 w-auto" priority />
+          <Link href="/" className="flex shrink-0 items-center" aria-label="MotoPayee — accueil">
+            <Image
+              src="/brand/logo-horizontal.webp"
+              alt="MotoPayee"
+              width={652}
+              height={117}
+              className="h-8 w-auto sm:h-9"
+              priority
+            />
           </Link>
 
           {/* Desktop nav */}
-          <div className="hidden md:flex items-center gap-6">
+          <nav className="hidden flex-1 items-center gap-7 lg:flex" aria-label="Navigation principale">
             {PRIMARY_LINKS.map((link) => (
-              <Link
-                key={link.href}
-                href={link.href}
-                className={`text-sm font-medium transition-colors ${
-                  isActive(link.href) ? 'text-brand-navy' : 'text-gray-700 hover:text-brand-navy'
-                }`}
-              >
+              <Link key={link.href} href={link.href} className={linkCls(!!isActive(link.href))}>
                 {link.label}
               </Link>
             ))}
 
-            {/* More dropdown */}
             <div className="relative" ref={moreRef}>
               <button
                 onClick={() => setMoreOpen((v) => !v)}
-                className={`flex items-center gap-1 text-sm font-medium transition-colors ${
-                  moreActive ? 'text-brand-navy' : 'text-gray-700 hover:text-brand-navy'
-                }`}
+                className={`${linkCls(moreActive)} gap-1`}
                 aria-expanded={moreOpen}
                 aria-haspopup="true"
               >
-                Plus
-                <svg className={`w-3.5 h-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                Services
+                <svg className={`h-3.5 w-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
 
               {moreOpen && (
-                <div className="absolute right-0 top-full mt-2 w-52 bg-white rounded-xl border border-gray-200 shadow-card-hover py-2 z-50">
-                  {MORE_LINKS.map((link) => (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMoreOpen(false)}
-                      className={`block px-4 py-2 text-sm font-medium transition-colors ${
-                        isActive(link.href) ? 'text-brand-navy bg-gray-50' : 'text-gray-700 hover:text-brand-navy hover:bg-gray-50'
-                      }`}
-                    >
-                      {link.label}
-                    </Link>
-                  ))}
+                <div className="absolute left-1/2 top-full z-50 mt-px w-[440px] -translate-x-1/2 rounded-xl border border-slate-200 bg-white p-2 shadow-card-hover">
+                  <div className="grid grid-cols-2 gap-1">
+                    {MORE_LINKS.map((link) => (
+                      <Link
+                        key={link.href}
+                        href={link.href}
+                        onClick={() => setMoreOpen(false)}
+                        className={`rounded-lg px-3 py-2.5 transition-colors ${
+                          isActive(link.href) ? 'bg-slate-50' : 'hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="block text-sm font-medium text-brand-navy">{link.label}</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">{link.desc}</span>
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
+          </nav>
 
+          {/* Desktop account */}
+          <div className="hidden items-center gap-5 lg:flex">
             {!loading && (
               user ? (
-                <div className="flex items-center gap-4">
-                  <Link href="/me/inbox" className="relative text-sm font-medium text-gray-700 hover:text-brand-navy transition-colors">
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                <>
+                  <Link href="/me/inbox" className="relative text-slate-600 transition-colors hover:text-brand-navy" aria-label="Messages">
+                    <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
                     {unreadCount > 0 && (
-                      <span className="absolute -top-1.5 -right-1.5 bg-brand-green text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                      <span className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-green px-1 text-[9px] font-semibold text-white">
                         {unreadCount > 9 ? '9+' : unreadCount}
                       </span>
                     )}
                   </Link>
                   {portalLink && (
-                    <Link href={portalLink.href} className="text-sm font-semibold text-brand-navy hover:text-brand-green transition-colors">
+                    <Link href={portalLink.href} className="text-[13.5px] font-medium text-brand-navy hover:text-brand-green">
                       {portalLink.label}
                     </Link>
                   )}
                   <button
                     onClick={handleLogout}
-                    className="text-sm text-gray-500 hover:text-gray-700 border border-gray-300 px-4 py-2 rounded-lg transition"
+                    className="rounded-lg border border-slate-300 px-3.5 py-2 text-[13px] font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-900"
                   >
                     Déconnexion
                   </button>
-                </div>
+                </>
               ) : (
-                <div className="flex items-center gap-3">
-                  <Link href="/login" className="text-sm font-medium text-brand-navy hover:text-brand-green transition-colors">
+                <>
+                  <Link href="/login" className="text-[13.5px] font-medium text-slate-600 hover:text-brand-navy">
                     Connexion
                   </Link>
                   <Link
                     href="/register"
-                    className="text-sm font-semibold bg-brand-green text-white px-5 py-2.5 rounded-lg hover:bg-brand-green-dark transition shadow-sm"
+                    className="rounded-lg bg-brand-navy px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-brand-navy-dark"
                   >
-                    Commencer
+                    Créer un compte
                   </Link>
-                </div>
+                </>
               )
             )}
           </div>
 
           {/* Mobile toggle */}
           <button
-            className="md:hidden p-2 rounded-md text-gray-500 hover:text-gray-900 hover:bg-gray-100 transition"
+            className="-mr-2 rounded-md p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label="Toggle menu"
+            aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-expanded={menuOpen}
           >
             {menuOpen ? (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M6 18L18 6M6 6l12 12" />
               </svg>
             ) : (
-              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M4 7h16M4 12h16M4 17h16" />
               </svg>
             )}
           </button>
@@ -193,56 +220,60 @@ export default function Navbar() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-gray-100 bg-white px-4 py-5 space-y-4">
-          {PRIMARY_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMenuOpen(false)}
-              className={`block text-sm font-medium py-1 ${isActive(link.href) ? 'text-brand-navy' : 'text-gray-700 hover:text-brand-navy'}`}
-            >
-              {link.label}
-            </Link>
-          ))}
-          {MORE_LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              onClick={() => setMenuOpen(false)}
-              className={`block text-sm font-medium py-1 ${isActive(link.href) ? 'text-brand-navy' : 'text-gray-700 hover:text-brand-navy'}`}
-            >
-              {link.label}
-            </Link>
-          ))}
-          <div className="pt-2 border-t border-gray-100">
+        <div className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-slate-200 bg-white px-4 pb-6 pt-2 lg:hidden">
+          <div className="divide-y divide-slate-100">
+            {PRIMARY_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`flex items-center justify-between py-3.5 text-[15px] font-medium ${isActive(link.href) ? 'text-brand-navy' : 'text-slate-700'}`}
+              >
+                {link.label}
+                <svg className="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
+                </svg>
+              </Link>
+            ))}
+          </div>
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Services</p>
+          <div className="mt-2 grid grid-cols-2 gap-x-4">
+            {MORE_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`py-2 text-sm ${isActive(link.href) ? 'font-medium text-brand-navy' : 'text-slate-600'}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+          <div className="mt-6 border-t border-slate-200 pt-5">
             {user ? (
-              <>
-                <Link href="/me/inbox" onClick={() => setMenuOpen(false)} className="flex items-center gap-2 text-sm font-medium text-gray-700 py-1">
+              <div className="space-y-1">
+                <Link href="/me/inbox" className="flex items-center gap-2 py-2 text-sm font-medium text-slate-700">
                   Messages
                   {unreadCount > 0 && (
-                    <span className="bg-brand-green text-white text-[9px] font-bold w-4 h-4 rounded-full flex items-center justify-center">{unreadCount > 9 ? '9+' : unreadCount}</span>
+                    <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-green px-1 text-[9px] font-semibold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>
                   )}
                 </Link>
                 {portalLink && (
-                  <Link href={portalLink.href} onClick={() => setMenuOpen(false)} className="block text-sm font-semibold text-brand-navy py-1">{portalLink.label}</Link>
+                  <Link href={portalLink.href} className="block py-2 text-sm font-semibold text-brand-navy">{portalLink.label}</Link>
                 )}
-                <button onClick={handleLogout} className="block text-sm text-gray-500 py-1">Déconnexion</button>
-              </>
+                <button onClick={handleLogout} className="block py-2 text-sm text-slate-500">Déconnexion</button>
+              </div>
             ) : (
-              <>
-                <Link href="/login" onClick={() => setMenuOpen(false)} className="block text-sm font-medium text-gray-700 py-1 mb-2">Connexion</Link>
-                <Link
-                  href="/register"
-                  onClick={() => setMenuOpen(false)}
-                  className="block w-full text-center text-sm font-semibold bg-brand-green text-white px-5 py-3 rounded-lg"
-                >
-                  Commencer gratuitement
+              <div className="grid grid-cols-2 gap-3">
+                <Link href="/login" className="rounded-lg border border-slate-300 py-3 text-center text-sm font-medium text-slate-700">
+                  Connexion
                 </Link>
-              </>
+                <Link href="/register" className="rounded-lg bg-brand-navy py-3 text-center text-sm font-semibold text-white">
+                  Créer un compte
+                </Link>
+              </div>
             )}
           </div>
         </div>
       )}
-    </nav>
+    </header>
   );
 }

@@ -87,36 +87,36 @@ export default function BookingForm({ listing }: { listing: BookingFormListing }
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Début</label>
+          <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Début</label>
           <input
             type="date"
             required
             min={today}
             value={startDate}
             onChange={(e) => setStartDate(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
           />
         </div>
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Fin</label>
+          <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Fin</label>
           <input
             type="date"
             required
             min={startDate || today}
             value={endDate}
             onChange={(e) => setEndDate(e.target.value)}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
           />
         </div>
       </div>
 
       {(listing.hire_type === 'both') && (
         <div>
-          <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Mode</label>
+          <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Mode</label>
           <select
             value={hireType}
             onChange={(e) => setHireType(e.target.value as 'self_drive' | 'with_driver')}
-            className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
+            className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
           >
             <option value="self_drive">Sans chauffeur</option>
             <option value="with_driver">Avec chauffeur</option>
@@ -125,22 +125,22 @@ export default function BookingForm({ listing }: { listing: BookingFormListing }
       )}
 
       <div>
-        <label className="block text-[10px] font-semibold text-gray-500 uppercase mb-1">Notes (optionnel)</label>
+        <label className="block text-[10px] font-semibold text-slate-500 uppercase mb-1">Notes (optionnel)</label>
         <textarea
           value={notes}
           onChange={(e) => setNotes(e.target.value)}
           rows={2}
           placeholder="Heure de prise en charge, lieu spécifique..."
-          className="w-full border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green resize-none"
+          className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green resize-none"
         />
       </div>
 
       {/* Estimate */}
       {totalDays > 0 && (
-        <div className="bg-gray-50 rounded-xl p-3 space-y-1">
+        <div className="bg-slate-50 rounded-lg p-3 space-y-1">
           {quote.lines.map((line) => (
             <div key={line.unit} className="flex justify-between text-sm">
-              <span className="text-gray-500">
+              <span className="text-slate-500">
                 {line.quantity} {line.quantity > 1 ? UNIT_LABEL[line.unit].many : UNIT_LABEL[line.unit].one} x {formatXAF(line.unitPrice)}
               </span>
               <span className="font-medium">{formatXAF(line.amount)}</span>
@@ -148,11 +148,11 @@ export default function BookingForm({ listing }: { listing: BookingFormListing }
           ))}
           {quote.driver && (
             <div className="flex justify-between text-sm">
-              <span className="text-gray-500">Chauffeur x {quote.driver.quantity}</span>
+              <span className="text-slate-500">Chauffeur x {quote.driver.quantity}</span>
               <span className="font-medium">{formatXAF(quote.driver.amount)}</span>
             </div>
           )}
-          <div className="flex justify-between text-sm font-bold border-t border-gray-200 pt-1 mt-1">
+          <div className="flex justify-between text-sm font-bold border-t border-slate-200 pt-1 mt-1">
             <span>Total estimé</span>
             <span className="text-brand-navy">{formatXAF(estimate)}</span>
           </div>
@@ -161,12 +161,12 @@ export default function BookingForm({ listing }: { listing: BookingFormListing }
               the rental charges, so the figures did not add up and a renter
               could reasonably read it as something MotoPayee collects. */}
           {listing.deposit_amount > 0 && (
-            <div className="mt-2 border-t border-gray-200 pt-2">
+            <div className="mt-2 border-t border-slate-200 pt-2">
               <div className="flex justify-between text-sm">
-                <span className="text-gray-500">Caution (hors total)</span>
+                <span className="text-slate-500">Caution (hors total)</span>
                 <span className="font-medium">{formatXAF(listing.deposit_amount)}</span>
               </div>
-              <p className="mt-1 text-xs text-gray-400">
+              <p className="mt-1 text-xs text-slate-400">
                 Versée directement au propriétaire, qui la conserve et la restitue selon ses conditions. MotoPayee ne la détient pas.
               </p>
             </div>
@@ -181,7 +181,7 @@ export default function BookingForm({ listing }: { listing: BookingFormListing }
       <button
         type="submit"
         disabled={loading || totalDays < 1}
-        className="w-full bg-brand-green text-white font-semibold py-3 rounded-xl hover:bg-brand-green-dark transition disabled:opacity-50 disabled:cursor-not-allowed"
+        className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark transition disabled:opacity-50 disabled:cursor-not-allowed"
       >
         {loading ? 'Réservation en cours...' : 'Réserver ce véhicule'}
       </button>

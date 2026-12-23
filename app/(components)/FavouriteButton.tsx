@@ -46,10 +46,10 @@ export default function FavouriteButton({ listingId, initialSaved, isAuthenticat
       onClick={toggle}
       disabled={loading}
       title={saved ? 'Retirer des favoris' : 'Sauvegarder'}
-      className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-sm font-medium transition ${
+      className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition ${
         saved
           ? 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100'
-          : 'bg-white border-gray-300 text-gray-500 hover:border-red-300 hover:text-red-500'
+          : 'bg-white border-slate-300 text-slate-500 hover:border-red-300 hover:text-red-500'
       } ${loading ? 'opacity-60 cursor-not-allowed' : ''}`}
     >
       <svg

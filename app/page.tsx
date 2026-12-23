@@ -62,19 +62,6 @@ async function getHireListings(limit = 10) {
   return (data ?? []) as unknown as HireListing[];
 }
 
-async function getCounts() {
-  const [{ count: vehicleCount }, { count: hireCount }, { count: appCount }] = await Promise.all([
-    supabaseAdmin.from('listings').select('id', { count: 'exact', head: true }).eq('status', 'published'),
-    supabaseAdmin.from('hire_listings').select('id', { count: 'exact', head: true }).eq('status', 'published'),
-    supabaseAdmin.from('financing_applications').select('id', { count: 'exact', head: true }),
-  ]);
-  return {
-    vehicles: vehicleCount ?? 0,
-    hires: hireCount ?? 0,
-    applications: appCount ?? 0,
-  };
-}
-
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const MAKES = [
@@ -83,24 +70,90 @@ const MAKES = [
   'Mitsubishi', 'Kia', 'Volkswagen', 'Ford',
 ];
 
-const MAKE_INITIALS: Record<string, string> = {
-  Toyota: 'T', Honda: 'H', Nissan: 'N', Hyundai: 'Y',
-  Mercedes: 'M', BMW: 'B', Peugeot: 'P', Renault: 'R',
-  Mitsubishi: 'Mi', Kia: 'K', Volkswagen: 'VW', Ford: 'F',
-};
+// One stroke-icon set, one colour. Paths are 24×24, drawn at 1.6 stroke.
+const ICON = {
+  search: 'M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z',
+  key: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z',
+  tag: 'M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z',
+  bank: 'M3 10l9-6 9 6M5 10v8m4-8v8m6-8v8m4-8v8M3 21h18',
+  globe: 'M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+  check: 'M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z',
+  chart: 'M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z',
+  clipboard: 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+  chat: 'M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z',
+  arrow: 'M13 7l5 5m0 0l-5 5m5-5H6',
+} as const;
+
+function Icon({ d, className = 'h-5 w-5' }: { d: string; className?: string }) {
+  return (
+    <svg className={className} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.6} d={d} />
+    </svg>
+  );
+}
+
+function Eyebrow({ children, light = false }: { children: React.ReactNode; light?: boolean }) {
+  return (
+    <p className={`text-[11px] font-semibold uppercase tracking-[0.16em] ${light ? 'text-emerald-300/90' : 'text-brand-green'}`}>
+      {children}
+    </p>
+  );
+}
+
+const SERVICES = [
+  { href: '/listings', title: 'Acheter', desc: 'Des annonces revues avant publication, avec une estimation de prix.', icon: ICON.search },
+  { href: '/hire', title: 'Louer', desc: 'À la journée, la semaine ou le mois — avec ou sans chauffeur.', icon: ICON.key },
+  { href: '/sell', title: 'Vendre', desc: 'Publiez votre véhicule avec une valeur de marché estimée.', icon: ICON.tag },
+  { href: '/apply', title: 'Financer', desc: 'Simulez une mensualité et déposez votre demande auprès d’IMF partenaires.', icon: ICON.bank },
+  { href: '/imports', title: 'Importer', desc: 'Import assisté depuis les États-Unis : devis, transport, dédouanement.', icon: ICON.globe },
+];
+
+const ASSURANCES = [
+  { title: 'Chaque annonce est revue', desc: 'Notre équipe contrôle chaque annonce avant sa mise en ligne.', icon: ICON.clipboard },
+  { title: 'Un prix expliqué', desc: 'Une estimation de valeur de marché (MVE) accompagne les annonces.', icon: ICON.chart },
+  { title: 'Des statuts affichés', desc: 'Inspection et vérification des documents sont indiquées annonce par annonce.', icon: ICON.check },
+  { title: 'Un interlocuteur', desc: 'Une équipe joignable sur WhatsApp, du premier contact à la remise des clés.', icon: ICON.chat },
+];
+
+const STEPS = [
+  {
+    title: 'Acheter',
+    href: '/listings',
+    cta: 'Voir les véhicules',
+    steps: ['Choisissez parmi des annonces revues', 'Vérifiez votre éligibilité au financement', 'Déposez vos documents — réponse sous 72 h'],
+  },
+  {
+    title: 'Louer',
+    href: '/hire',
+    cta: 'Voir les locations',
+    steps: ['Trouvez un véhicule disponible dans votre ville', 'Choisissez vos dates, avec ou sans chauffeur', 'Réservez en ligne et récupérez le véhicule'],
+  },
+  {
+    title: 'Vendre',
+    href: '/sell',
+    cta: 'Publier une annonce',
+    steps: ['Décrivez votre véhicule et ajoutez des photos', 'Recevez une estimation de valeur de marché', 'Notre équipe revoit l’annonce puis la publie'],
+  },
+];
+
+const PARTNERS = [
+  { href: '/dealers', title: 'Concessionnaires', desc: 'Publiez votre stock et recevez des demandes suivies par notre équipe.' },
+  { href: '/rental-partners', title: 'Loueurs', desc: 'Mettez votre flotte en location et gérez les réservations en ligne.' },
+  { href: '/finance-partners', title: 'Institutions de microfinance', desc: 'Recevez des demandes de crédit auto déjà documentées.' },
+];
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function HomePage() {
-  const [latest, financeable, hireListings, counts] = await Promise.all([
+  const [latest, financeable, hireListings] = await Promise.all([
     getLatestListings(14),
     getFinanceableListings(10),
     getHireListings(10),
-    getCounts(),
   ]);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const toCarousel = (arr: any[]) => arr as Parameters<typeof ListingCarousel>[0]['listings'];
+  const hasInventory = latest.length > 0 || financeable.length > 0 || hireListings.length > 0;
 
   return (
     <>
@@ -108,414 +161,174 @@ export default async function HomePage() {
       <main>
 
         {/* ─── HERO ─────────────────────────────────────────────────── */}
-        <section className="relative bg-brand-navy-dark overflow-hidden">
-          {/* Background image with overlay */}
-          <div className="absolute inset-0 z-0">
-            <Image src="/car-hero.webp" alt="" fill className="object-cover object-right opacity-[0.28]" priority />
-          </div>
-          {/* Vertical wash + a centered radial knock-down so the logo printed on the
-              car door doesn't read as a stray watermark behind the headline. */}
-          <div className="absolute inset-0 bg-gradient-to-b from-brand-navy-dark/92 via-brand-navy-dark/82 to-brand-navy-dark z-[1]" />
-          <div className="absolute inset-0 z-[1] [background:radial-gradient(65%_58%_at_50%_38%,rgba(13,31,60,0.72),transparent)]" />
-
-          <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-20">
-            <div className="flex justify-center mb-6">
-              <div className="rounded-2xl bg-white/92 px-5 py-3 shadow-2xl shadow-black/20 ring-1 ring-white/40">
-                <Image src="/logo.png" alt="MotoPayee" width={210} height={84} className="h-16 w-auto" priority />
+        <section className="relative isolate overflow-hidden bg-brand-navy-dark">
+          <div className="absolute inset-0 -z-10 bg-[radial-gradient(80%_60%_at_85%_10%,rgba(43,128,28,0.18),transparent_60%)]" />
+          <div className="mx-auto max-w-7xl px-4 pb-28 pt-14 sm:px-6 sm:pt-16 lg:px-8 lg:pb-36 lg:pt-20">
+            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
+              <div className="lg:col-span-6">
+                <Eyebrow light>Marketplace automobile · Cameroun</Eyebrow>
+                <h1 className="mt-5 text-4xl font-semibold leading-[1.08] text-white sm:text-5xl lg:text-[3.5rem]">
+                  Votre prochain véhicule, acheté en confiance.
+                </h1>
+                <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
+                  Achetez, louez, vendez ou importez sur une seule plateforme. Des annonces revues,
+                  des prix expliqués, et un financement étudié par des IMF partenaires.
+                </p>
+                <ul className="mt-8 grid max-w-xl gap-x-6 gap-y-2.5 text-sm text-slate-300 sm:grid-cols-2">
+                  {['Annonces revues avant publication', 'Estimation de valeur de marché', 'Location avec ou sans chauffeur', 'Import assisté depuis les USA'].map((t) => (
+                    <li key={t} className="flex items-center gap-2.5">
+                      <svg className="h-4 w-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      {t}
+                    </li>
+                  ))}
+                </ul>
               </div>
-            </div>
 
-            {/* Badge */}
-            <div className="flex justify-center mb-8">
-              <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur border border-white/20 rounded-full px-5 py-2">
-                <span className="w-2 h-2 rounded-full bg-brand-green animate-pulse" />
-                <span className="text-white/80 text-xs font-semibold tracking-wide">Marketplace automobile de confiance au Cameroun</span>
-              </div>
-            </div>
-
-            {/* Headline */}
-            <div className="text-center max-w-4xl mx-auto mb-10">
-              <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-white leading-[1.1] mb-5">
-                Achetez, louez, financez ou{' '}
-                <span className="relative">
-                  <span className="text-brand-green">importez</span>
-                  <svg className="absolute -bottom-1 left-0 w-full" viewBox="0 0 200 8" fill="none">
-                    <path d="M2 6C40 2 160 2 198 6" stroke={BRAND.green} strokeWidth="3" strokeLinecap="round" opacity="0.4" />
-                  </svg>
-                </span>{' '}
-                votre véhicule
-              </h1>
-              <p className="text-blue-200/80 text-base sm:text-lg max-w-2xl mx-auto leading-relaxed">
-                Annonces revues, prix transparents, location avec ou sans chauffeur, import assisté et financement soumis à l&apos;accord de partenaires locaux.
-              </p>
-            </div>
-
-            {/* Tabbed search */}
-            <HeroSearch makes={MAKES} />
-
-            {/* Quick stats under search */}
-            <div className="mt-10 flex flex-wrap justify-center gap-8 text-center">
-              {[
-                { value: counts.vehicles > 0 ? `${counts.vehicles}+` : '500+', label: 'Véhicules en vente' },
-                { value: counts.hires > 0 ? `${counts.hires}+` : '50+', label: 'Véhicules en location' },
-                { value: counts.applications > 0 ? `${counts.applications}+` : '1 200+', label: 'Demandes traitées' },
-                { value: '3', label: 'Zones couvertes' },
-              ].map((s) => (
-                <div key={s.label}>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-white">{s.value}</p>
-                  <p className="text-[11px] text-blue-300/70 mt-1 font-medium">{s.label}</p>
+              <div className="lg:col-span-6">
+                <div className="relative aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/10 lg:aspect-[5/4]">
+                  <Image
+                    src="/car-hero.webp"
+                    alt="Véhicule aux couleurs de MotoPayee"
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 600px, 100vw"
+                    className="object-cover object-[68%_center]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/40 via-transparent to-transparent" />
                 </div>
-              ))}
+              </div>
             </div>
+          </div>
+        </section>
+
+        {/* Search panel straddles the hero edge */}
+        <section className="relative z-10 -mt-20 px-4 sm:px-6 lg:-mt-24 lg:px-8">
+          <div className="mx-auto max-w-5xl">
+            <HeroSearch makes={MAKES} />
           </div>
         </section>
 
         {/* ─── SERVICES ───────────────────────────────────────────────── */}
-        <section className="relative -mt-6 z-20 px-4">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
-              {[
-                {
-                  href: '/listings',
-                  title: 'Acheter',
-                  desc: 'Parcourez des annonces revues par MotoPayee — inspection indiquée par annonce',
-                  icon: (
-                    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                  ),
-                  color: 'from-brand-green to-emerald-600',
-                  iconBg: 'bg-brand-green/10 text-brand-green',
-                },
-                {
-                  href: '/hire',
-                  title: 'Louer',
-                  desc: 'Location de véhicules avec ou sans chauffeur, tarifs journaliers flexibles',
-                  icon: (
-                    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  ),
-                  color: 'from-brand-amber to-orange-500',
-                  iconBg: 'bg-amber-50 text-brand-amber',
-                },
-                {
-                  href: '/sell',
-                  title: 'Vendre',
-                  desc: 'Listez votre véhicule avec estimation MVE et touchez des milliers d\'acheteurs',
-                  icon: (
-                    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
-                    </svg>
-                  ),
-                  color: 'from-brand-navy to-blue-700',
-                  iconBg: 'bg-blue-50 text-brand-navy',
-                },
-                {
-                  href: '/apply',
-                  title: 'Financer',
-                  desc: 'Simulez vos mensualités et envoyez une demande aux IMF partenaires',
-                  icon: (
-                    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-2.2 0-4 1.12-4 2.5S9.8 13 12 13s4 1.12 4 2.5S14.2 18 12 18m0-10V6m0 12v-2m8-4a8 8 0 11-16 0 8 8 0 0116 0z" />
-                    </svg>
-                  ),
-                  color: 'from-brand-green to-brand-navy',
-                  iconBg: 'bg-[#f0faf0] text-brand-navy',
-                },
-                {
-                  href: '/imports',
-                  title: 'Importer',
-                  desc: 'Import assisté depuis les USA — devis, suivi logistique et dédouanement',
-                  icon: (
-                    <svg className="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  ),
-                  color: 'from-brand-amber to-brand-navy',
-                  iconBg: 'bg-amber-50 text-brand-navy',
-                },
-              ].map((svc) => (
+        <section className="px-4 pb-20 pt-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[76rem]">
+            <div className="max-w-2xl">
+              <Eyebrow>Une plateforme, cinq services</Eyebrow>
+              <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">Tout le parcours automobile, au même endroit</h2>
+            </div>
+            <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-5">
+              {SERVICES.map((svc) => (
                 <Link
-                  key={svc.title}
+                  key={svc.href}
                   href={svc.href}
-                  className="group relative bg-white rounded-2xl border border-gray-200 p-5 sm:p-6 hover:shadow-xl hover:border-gray-300 transition-all duration-300 overflow-hidden"
+                  className="group flex flex-col bg-white p-6 transition-colors last:sm:col-span-2 hover:bg-slate-50 lg:p-7 last:lg:col-span-1"
                 >
-                  {/* Gradient top line */}
-                  <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${svc.color} opacity-0 group-hover:opacity-100 transition-opacity`} />
-
-                  <div className={`w-12 h-12 rounded-xl ${svc.iconBg} flex items-center justify-center mb-4 group-hover:scale-110 transition-transform`}>
-                    {svc.icon}
-                  </div>
-                  <h3 className="font-bold text-brand-navy text-base mb-1 group-hover:text-brand-green transition-colors">{svc.title}</h3>
-                  <p className="text-xs text-gray-500 leading-relaxed hidden sm:block">{svc.desc}</p>
-
-                  {/* Arrow */}
-                  <div className="absolute bottom-4 right-4 w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center group-hover:bg-brand-green transition-colors">
-                    <svg className="w-3 h-3 text-gray-400 group-hover:text-white transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M9 5l7 7-7 7" />
-                    </svg>
-                  </div>
+                  <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-brand-navy transition-colors group-hover:border-brand-green/40 group-hover:text-brand-green">
+                    <Icon d={svc.icon} />
+                  </span>
+                  <h3 className="mt-5 text-base font-semibold text-brand-navy">{svc.title}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{svc.desc}</p>
+                  <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-green">
+                    Découvrir
+                    <Icon d={ICON.arrow} className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
                 </Link>
               ))}
             </div>
           </div>
         </section>
 
-        {/* ─── VEHICLE CAROUSELS ──────────────────────────────────────── */}
-        <section className="bg-white pt-16 pb-12 px-4">
-          <div className="max-w-7xl mx-auto space-y-14">
-            {/* Latest for sale */}
+        {/* ─── INVENTORY ──────────────────────────────────────────────── */}
+        <section className="border-t border-slate-200 bg-slate-50 px-4 py-20 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[76rem] space-y-14">
             {latest.length > 0 && (
-              <ListingCarousel
-                listings={toCarousel(latest)}
-                title="Dernières annonces"
-                seeAllHref="/listings"
-                accent={BRAND.green}
-              />
+              <ListingCarousel listings={toCarousel(latest)} title="Dernières annonces" seeAllHref="/listings" accent={BRAND.green} />
             )}
-
-            {/* Hire vehicles */}
             {hireListings.length > 0 && (
-              <HireCarousel
-                listings={hireListings}
-                title="Véhicules disponibles en location"
-                seeAllHref="/hire"
-                accent={BRAND.amber}
-              />
+              <HireCarousel listings={hireListings} title="Disponibles à la location" seeAllHref="/hire" accent={BRAND.green} />
             )}
-
-            {/* Financeable */}
             {financeable.length > 0 && (
-              <ListingCarousel
-                listings={toCarousel(financeable)}
-                title="Éligibles au financement"
-                seeAllHref="/listings?financeable=true"
-                accent={BRAND.navy}
-              />
+              <ListingCarousel listings={toCarousel(financeable)} title="Éligibles au financement" seeAllHref="/listings?financeable=true" accent={BRAND.green} />
             )}
 
-            {/* AI Recommendations — personalized for logged-in users */}
             <RecommendationCarousel />
 
-            {/* Empty state */}
-            {latest.length === 0 && financeable.length === 0 && hireListings.length === 0 && (
-              <div className="text-center py-16">
-                <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <svg className="w-10 h-10 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0zM13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l2-.001" />
-                  </svg>
+            {!hasInventory && (
+              <div className="grid items-center gap-8 rounded-2xl border border-slate-200 bg-white p-8 sm:p-10 lg:grid-cols-5">
+                <div className="lg:col-span-3">
+                  <Eyebrow>Lancement</Eyebrow>
+                  <h2 className="mt-3 text-2xl font-semibold text-brand-navy sm:text-3xl">Les premières annonces sont en cours de vérification</h2>
+                  <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">
+                    Chaque véhicule est revu par notre équipe avant d’apparaître ici. Vous vendez un véhicule ou gérez une flotte ?
+                    Publiez dès maintenant et soyez parmi les premiers vendeurs visibles.
+                  </p>
                 </div>
-                <p className="text-gray-400 text-sm">Les premières annonces arrivent bientôt.</p>
+                <div className="flex flex-col gap-3 sm:flex-row lg:col-span-2 lg:justify-end">
+                  <Link href="/sell" className="inline-flex items-center justify-center rounded-lg bg-brand-green px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark">
+                    Publier une annonce
+                  </Link>
+                  <Link href="/imports/request" className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-brand-navy transition hover:bg-slate-50">
+                    Demander un import
+                  </Link>
+                </div>
               </div>
             )}
-          </div>
-        </section>
 
-        {/* ─── BROWSE BY MAKE ───────────────────────────────────────── */}
-        <section className="bg-gray-50 py-14 px-4">
-          <div className="max-w-7xl mx-auto">
-            <div className="flex items-center justify-between mb-8">
-              <div>
-                <span className="text-brand-green text-xs font-bold uppercase tracking-widest">Explorer</span>
-                <h2 className="text-2xl font-extrabold text-brand-navy mt-1">Parcourir par marque</h2>
-              </div>
-              <Link href="/listings" className="text-sm font-semibold text-brand-green flex items-center gap-1 hover:gap-2 transition-all">
-                Toutes les marques
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                </svg>
-              </Link>
-            </div>
-
-            <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
-              {MAKES.map((make) => (
-                <Link
-                  key={make}
-                  href={`/listings?make=${make}`}
-                  className="flex items-center gap-3 p-3.5 bg-white rounded-xl border border-gray-200 hover:border-brand-navy/30 hover:shadow-card-hover transition-all group"
-                >
-                  <span className="w-11 h-11 rounded-lg flex items-center justify-center text-sm font-bold bg-gradient-to-br from-brand-navy to-brand-navy-dark text-white group-hover:from-brand-green group-hover:to-brand-green-dark transition-colors flex-shrink-0">
-                    {MAKE_INITIALS[make]}
-                  </span>
-                  <span className="text-sm font-semibold text-gray-800 group-hover:text-brand-navy truncate">{make}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ─── HOW IT WORKS — MULTI-SERVICE ──────────────────────────── */}
-        <section className="py-20 px-4 bg-white">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-14">
-              <span className="text-brand-green text-xs font-bold uppercase tracking-widest">Comment ça marche</span>
-              <h2 className="text-3xl md:text-4xl font-extrabold text-brand-navy mt-3 mb-4">Simple, rapide, transparent</h2>
-              <p className="text-gray-500 max-w-lg mx-auto text-sm">Que vous achetiez, louiez, vendiez ou importiez — le processus est guidé du début à la fin</p>
-            </div>
-
-            {/* Two-column grid for Buy + Hire flows */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
-              {/* Buy flow */}
-              <div className="bg-gradient-to-br from-gray-50 to-white rounded-3xl border border-gray-100 p-8">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-brand-green rounded-xl flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-bold text-brand-navy">Acheter un véhicule</h3>
-                </div>
-                <div className="space-y-4">
-                  {[
-                    { step: '1', text: 'Parcourez nos annonces revues par MotoPayee' },
-                    { step: '2', text: 'Vérifiez votre éligibilité au financement' },
-                    { step: '3', text: 'Déposez vos documents, réponse sous 72h' },
-                  ].map((s) => (
-                    <div key={s.step} className="flex items-start gap-3">
-                      <span className="w-7 h-7 rounded-full bg-brand-green/10 text-brand-green text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{s.step}</span>
-                      <p className="text-sm text-gray-600">{s.text}</p>
-                    </div>
-                  ))}
-                </div>
-                <Link href="/listings" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-green mt-6 hover:gap-3 transition-all">
-                  Voir les véhicules
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
+            {/* Browse by make */}
+            <div>
+              <div className="flex items-end justify-between gap-4">
+                <h2 className="text-xl font-semibold text-brand-navy">Parcourir par marque</h2>
+                <Link href="/listings" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-green hover:text-brand-green-dark">
+                  Toutes les annonces
+                  <Icon d={ICON.arrow} className="h-4 w-4" />
                 </Link>
               </div>
-
-              {/* Hire flow */}
-              <div className="bg-gradient-to-br from-amber-50/50 to-white rounded-3xl border border-amber-100/50 p-8">
-                <div className="flex items-center gap-3 mb-6">
-                  <div className="w-10 h-10 bg-brand-amber rounded-xl flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-bold text-brand-navy">Louer un véhicule</h3>
-                </div>
-                <div className="space-y-4">
-                  {[
-                    { step: '1', text: 'Trouvez un véhicule disponible dans votre ville' },
-                    { step: '2', text: 'Choisissez vos dates et le mode (avec/sans chauffeur)' },
-                    { step: '3', text: 'Réservez et récupérez le véhicule' },
-                  ].map((s) => (
-                    <div key={s.step} className="flex items-start gap-3">
-                      <span className="w-7 h-7 rounded-full bg-brand-amber/10 text-brand-amber text-xs font-bold flex items-center justify-center flex-shrink-0 mt-0.5">{s.step}</span>
-                      <p className="text-sm text-gray-600">{s.text}</p>
-                    </div>
-                  ))}
-                </div>
-                <Link href="/hire" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-amber mt-6 hover:gap-3 transition-all">
-                  Parcourir les locations
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-            </div>
-
-            {/* Sell + Import row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="bg-gradient-to-br from-blue-50/50 to-white rounded-3xl border border-blue-100/50 p-8">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 bg-brand-navy rounded-xl flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-bold text-brand-navy">Vendre votre véhicule</h3>
-                </div>
-                <p className="text-sm text-gray-500 mb-4">Listez votre véhicule, recevez une estimation MVE, et touchez des milliers d&apos;acheteurs vérifiés dans les 3 zones.</p>
-                <Link href="/sell" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-navy hover:gap-3 transition-all">
-                  Commencer à vendre
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-
-              <div className="bg-gradient-to-br from-purple-50/50 to-white rounded-3xl border border-purple-100/50 p-8">
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="w-10 h-10 bg-purple-600 rounded-xl flex items-center justify-center">
-                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                    </svg>
-                  </div>
-                  <h3 className="text-lg font-bold text-brand-navy">Importer des USA</h3>
-                </div>
-                <p className="text-sm text-gray-500 mb-4">Import assisté depuis les enchères américaines — devis tout inclus, suivi en temps réel et dédouanement facilité.</p>
-                <Link href="/imports" className="inline-flex items-center gap-2 text-sm font-semibold text-purple-600 hover:gap-3 transition-all">
-                  Explorer les offres
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                  </svg>
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ─── HIRE PROMO BANNER ──────────────────────────────────────── */}
-        <section className="bg-gradient-to-r from-brand-navy via-brand-navy to-brand-navy-dark py-16 px-4 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-brand-amber/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          <div className="max-w-6xl mx-auto relative z-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
-              <div>
-                <div className="inline-flex items-center gap-2 bg-brand-amber/20 border border-brand-amber/30 rounded-full px-4 py-1.5 mb-6">
-                  <span className="text-brand-amber text-xs font-bold tracking-wide uppercase">Nouveau</span>
-                </div>
-                <h2 className="text-3xl md:text-4xl font-extrabold text-white leading-tight mb-4">
-                  Location de véhicules<br />
-                  <span className="text-brand-amber">partout au Cameroun</span>
-                </h2>
-                <p className="text-blue-200/70 text-sm leading-relaxed mb-8 max-w-md">
-                  Besoin d&apos;un véhicule pour quelques jours ? Louez auprès de propriétaires dont le statut de vérification est indiqué sur chaque annonce.
-                  Avec ou sans chauffeur, à des tarifs transparents.
-                </p>
-                <div className="flex flex-wrap gap-4">
-                  <Link href="/hire" className="inline-flex items-center gap-2 bg-brand-amber text-brand-navy font-bold px-6 py-3 rounded-xl hover:bg-brand-amber-dark transition text-sm">
-                    Parcourir les véhicules
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <div className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
+                {MAKES.map((make) => (
+                  <Link
+                    key={make}
+                    href={`/listings?make=${make}`}
+                    className="group flex items-center justify-between bg-white px-5 py-4 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 hover:text-brand-navy"
+                  >
+                    {make}
+                    <svg className="h-4 w-4 text-slate-300 transition-colors group-hover:text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                     </svg>
                   </Link>
-                  <Link href="/rental-partners" className="inline-flex items-center gap-2 bg-white/10 border border-white/20 text-white font-semibold px-6 py-3 rounded-xl hover:bg-white/20 transition text-sm">
-                    Mettre en location
-                  </Link>
-                </div>
+                ))}
               </div>
-              <div className="grid grid-cols-2 gap-4">
-                {[
-                  {
-                    value: 'Self-drive',
-                    label: 'Conduisez vous-même',
-                    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 13l2-5a2 2 0 011.9-1.4h10.2A2 2 0 0119 8l2 5m-18 0v5a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-5m-18 0h18M7 16h.01M17 16h.01" />,
-                  },
-                  {
-                    value: 'Avec chauffeur',
-                    label: 'Chauffeur professionnel',
-                    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />,
-                  },
-                  {
-                    value: 'Jour / Semaine / Mois',
-                    label: 'Durée flexible',
-                    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />,
-                  },
-                  {
-                    value: 'Assurance',
-                    label: 'Option disponible',
-                    icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 3l7 3v5c0 4.5-3 8.6-7 10-4-1.4-7-5.5-7-10V6l7-3z" />,
-                  },
-                ].map((f) => (
-                  <div key={f.value} className="bg-white/5 border border-white/10 rounded-2xl p-4 text-center">
-                    <span className="w-10 h-10 mx-auto mb-3 rounded-xl bg-brand-amber/15 text-brand-amber flex items-center justify-center">
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">{f.icon}</svg>
-                    </span>
-                    <p className="text-white text-sm font-bold">{f.value}</p>
-                    <p className="text-blue-300/60 text-[11px] mt-0.5">{f.label}</p>
+            </div>
+          </div>
+        </section>
+
+        {/* ─── HOW IT WORKS ───────────────────────────────────────────── */}
+        <section className="px-4 py-24 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[76rem]">
+            <div className="grid gap-12 lg:grid-cols-12">
+              <div className="lg:col-span-4">
+                <Eyebrow>Comment ça marche</Eyebrow>
+                <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">Un parcours clair, du début à la fin</h2>
+                <p className="mt-4 text-sm leading-relaxed text-slate-600">
+                  Que vous achetiez, louiez ou vendiez, chaque étape est expliquée et suivie par notre équipe.
+                </p>
+              </div>
+              <div className="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-3 lg:col-span-8">
+                {STEPS.map((flow) => (
+                  <div key={flow.title} className="flex flex-col bg-white p-7">
+                    <h3 className="text-lg font-semibold text-brand-navy">{flow.title}</h3>
+                    <ol className="mt-6 flex-1 space-y-5">
+                      {flow.steps.map((s, i) => (
+                        <li key={s} className="flex gap-4">
+                          <span className="tabular w-6 shrink-0 pt-px text-sm font-semibold text-brand-green">0{i + 1}</span>
+                          <span className="text-sm leading-relaxed text-slate-600">{s}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <Link href={flow.href} className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-brand-navy hover:text-brand-green">
+                      {flow.cta}
+                      <Icon d={ICON.arrow} className="h-4 w-4" />
+                    </Link>
                   </div>
                 ))}
               </div>
@@ -523,112 +336,77 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* ─── WHY CHOOSE US ──────────────────────────────────────────── */}
-        <section className="py-20 px-4 bg-gray-50">
-          <div className="max-w-6xl mx-auto">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
-              <div className="relative">
-                <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-[4/3]">
-                  <Image src="/team.webp" alt="Équipe MotoPayee" fill className="object-cover" />
-                </div>
-                <div className="absolute -bottom-5 -right-5 bg-white rounded-2xl shadow-xl p-5 border border-gray-100">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#f0faf0] flex items-center justify-center">
-                      <svg className="w-5 h-5 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <p className="text-2xl font-extrabold text-brand-navy leading-none">{counts.vehicles > 0 ? `${counts.vehicles}+` : '500+'}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">Annonces revues</p>
-                    </div>
+        {/* ─── TRUST ──────────────────────────────────────────────────── */}
+        <section className="bg-brand-navy-dark px-4 py-24 sm:px-6 lg:px-8">
+          <div className="mx-auto grid max-w-[76rem] items-center gap-14 lg:grid-cols-2">
+            <div className="relative aspect-[4/3] overflow-hidden rounded-2xl ring-1 ring-white/10">
+              <Image src="/team.webp" alt="L’équipe MotoPayee au travail" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+            </div>
+            <div>
+              <Eyebrow light>Pourquoi MotoPayee</Eyebrow>
+              <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">La confiance se construit à chaque étape</h2>
+              <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-400">
+                Nous disons clairement ce qui a été vérifié et ce qui ne l’a pas été. L’inspection et la vérification des documents
+                ne sont pas systématiques : elles sont affichées sur les annonces concernées.
+              </p>
+              <dl className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
+                {ASSURANCES.map((a) => (
+                  <div key={a.title}>
+                    <dt className="flex items-center gap-3 text-sm font-semibold text-white">
+                      <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 text-emerald-300 ring-1 ring-white/10">
+                        <Icon d={a.icon} className="h-[18px] w-[18px]" />
+                      </span>
+                      {a.title}
+                    </dt>
+                    <dd className="mt-3 text-sm leading-relaxed text-slate-400">{a.desc}</dd>
                   </div>
-                </div>
-              </div>
-              <div>
-                <span className="text-brand-green text-xs font-bold uppercase tracking-widest">Pourquoi MotoPayee</span>
-                <h2 className="text-3xl md:text-4xl font-extrabold text-brand-navy mt-3 mb-5">La confiance au centre<br />de chaque transaction</h2>
-                <p className="text-gray-500 mb-8 leading-relaxed text-sm">Notre équipe revoit chaque annonce avant publication. L&apos;inspection et la vérification des documents ne sont pas systématiques : elles sont indiquées sur les annonces concernées.</p>
-                <div className="space-y-5">
-                  {[
-                    { title: 'Inspection professionnelle', desc: 'Rapport en 12 points par nos agents certifiés.', bg: 'bg-[#f0faf0]', color: 'text-brand-green', icon: (<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>) },
-                    { title: 'Prix de marché transparent', desc: 'Estimation MVE pour chaque annonce — pas de mauvaise surprise.', bg: 'bg-amber-50', color: 'text-brand-amber', icon: (<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" /></svg>) },
-                    { title: 'Financement sous 72h', desc: 'Traitement express avec nos IMF partenaires.', bg: 'bg-blue-50', color: 'text-brand-navy', icon: (<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>) },
-                    { title: 'Location encadrée', desc: 'Statut du propriétaire indiqué, réservation en ligne, conditions claires.', bg: 'bg-purple-50', color: 'text-purple-600', icon: (<svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" /></svg>) },
-                  ].map((f) => (
-                    <div key={f.title} className="flex items-start gap-4">
-                      <div className={`w-10 h-10 ${f.bg} ${f.color} rounded-xl flex items-center justify-center flex-shrink-0`}>{f.icon}</div>
-                      <div>
-                        <p className="font-bold text-brand-navy text-sm">{f.title}</p>
-                        <p className="text-sm text-gray-500 mt-0.5">{f.desc}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                ))}
+              </dl>
+              <Link href="/trust" className="mt-10 inline-flex items-center gap-1.5 text-sm font-medium text-white hover:text-emerald-300">
+                Comprendre nos labels de confiance
+                <Icon d={ICON.arrow} className="h-4 w-4" />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* ─── TESTIMONIALS ─────────────────────────────────────────── */}
-        <section className="py-20 px-4 bg-white">
-          <div className="max-w-6xl mx-auto">
-            <div className="text-center mb-12">
-              <span className="text-brand-green text-xs font-bold uppercase tracking-widest">Témoignages</span>
-              <h2 className="text-3xl font-extrabold text-brand-navy mt-3">Ce que disent nos clients</h2>
+        {/* ─── PROFESSIONALS ──────────────────────────────────────────── */}
+        <section className="px-4 py-24 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-[76rem]">
+            <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+              <div className="max-w-2xl">
+                <Eyebrow>Professionnels</Eyebrow>
+                <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">Développez votre activité avec MotoPayee</h2>
+              </div>
             </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {[
-                { name: 'Aminata K.', city: 'Yaoundé — Zone A', photo: '/woman.webp', text: "J'ai trouvé ma Toyota Corolla en moins d'une semaine et obtenu mon financement en 3 jours. Le processus est vraiment transparent.", service: 'Achat + Financement' },
-                { name: 'Eric M.', city: 'Douala — Zone A', photo: '/man.webp', text: "En tant que vendeur, MotoPayee m'a permis de vendre ma voiture au juste prix grâce à leur estimation de marché.", service: 'Vente' },
-                { name: 'Marie T.', city: 'Bafoussam — Zone B', photo: '/woman.webp', text: "J'ai loué un SUV pour un voyage d'affaires. Réservation rapide, véhicule impeccable, chauffeur professionnel.", service: 'Location' },
-              ].map((t) => (
-                <div key={t.name} className="bg-gray-50 rounded-2xl p-7 border border-gray-100 hover:shadow-md transition-shadow">
-                  <div className="flex gap-1 mb-4">
-                    {[...Array(5)].map((_, i) => (
-                      <svg key={i} className="w-4 h-4 text-brand-amber" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z" />
-                      </svg>
-                    ))}
-                  </div>
-                  <p className="text-gray-600 text-sm leading-relaxed mb-5 italic">&ldquo;{t.text}&rdquo;</p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-200 flex-shrink-0">
-                        <Image src={t.photo} alt={t.name} width={40} height={40} className="w-full h-full object-cover" />
-                      </div>
-                      <div>
-                        <p className="font-bold text-brand-navy text-sm">{t.name}</p>
-                        <p className="text-[11px] text-gray-400">{t.city}</p>
-                      </div>
-                    </div>
-                    <span className="text-[10px] font-semibold bg-gray-100 text-gray-500 px-2 py-1 rounded-full">{t.service}</span>
-                  </div>
-                </div>
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {PARTNERS.map((p) => (
+                <Link key={p.href} href={p.href} className="group rounded-2xl border border-slate-200 p-7 transition hover:border-slate-300 hover:shadow-card-hover">
+                  <h3 className="text-lg font-semibold text-brand-navy">{p.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{p.desc}</p>
+                  <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-green">
+                    En savoir plus
+                    <Icon d={ICON.arrow} className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                  </span>
+                </Link>
               ))}
             </div>
           </div>
         </section>
 
         {/* ─── FINAL CTA ────────────────────────────────────────────── */}
-        <section className="relative bg-brand-navy-dark overflow-hidden py-20 px-4">
-          <div className="absolute -top-32 -right-32 w-96 h-96 rounded-full bg-brand-green/10 blur-3xl" />
-          <div className="absolute -bottom-32 -left-32 w-96 h-96 rounded-full bg-brand-amber/10 blur-3xl" />
-          <div className="relative z-10 max-w-3xl mx-auto text-center">
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-extrabold text-white mb-5 leading-tight">Prêt à démarrer ?</h2>
-            <p className="text-blue-200/70 text-base mb-10 max-w-xl mx-auto">Que vous cherchiez à acheter, louer, vendre ou importer — MotoPayee vous accompagne à chaque étape.</p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link href="/listings" className="inline-flex items-center justify-center gap-2 bg-brand-green text-white font-bold px-7 py-3.5 rounded-xl hover:bg-brand-green-dark transition shadow-lg text-sm">
-                Acheter un véhicule
+        <section className="px-4 pb-24 sm:px-6 lg:px-8">
+          <div className="mx-auto flex max-w-[76rem] flex-col items-start justify-between gap-8 rounded-2xl bg-slate-50 px-8 py-12 ring-1 ring-slate-200 sm:px-12 lg:flex-row lg:items-center">
+            <div>
+              <h2 className="text-2xl font-semibold text-brand-navy sm:text-3xl">Prêt à trouver votre véhicule ?</h2>
+              <p className="mt-2 text-sm text-slate-600">Créez un compte gratuit pour enregistrer vos recherches et suivre vos demandes.</p>
+            </div>
+            <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+              <Link href="/listings" className="inline-flex items-center justify-center rounded-lg bg-brand-green px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark">
+                Voir les véhicules
               </Link>
-              <Link href="/apply" className="inline-flex items-center justify-center gap-2 bg-white text-brand-navy font-bold px-7 py-3.5 rounded-xl hover:bg-blue-50 transition shadow-lg text-sm">
-                Demander un financement
-              </Link>
-              <Link href="/hire" className="inline-flex items-center justify-center gap-2 bg-brand-amber text-brand-navy font-bold px-7 py-3.5 rounded-xl hover:bg-brand-amber-dark transition shadow-lg text-sm">
-                Louer un véhicule
-              </Link>
-              <Link href="/sell" className="inline-flex items-center justify-center gap-2 bg-white/10 border border-white/20 text-white font-bold px-7 py-3.5 rounded-xl hover:bg-white/20 transition text-sm">
-                Vendre
+              <Link href="/register" className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-brand-navy transition hover:bg-slate-100">
+                Créer un compte
               </Link>
             </div>
           </div>

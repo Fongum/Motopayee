@@ -1,5 +1,6 @@
 // MotoPayee Service Worker — Cache app shell, network-first for API
-const CACHE_NAME = 'motopayee-v1';
+// Bump on any change to caching behaviour: activate() deletes every other cache.
+const CACHE_NAME = 'motopayee-v2';
 const APP_SHELL = [
   '/',
   '/listings',
@@ -50,8 +51,11 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Static assets — cache first, then network
-  if (url.pathname.match(/\.(js|css|png|jpg|jpeg|svg|woff|woff2)$/)) {
+  // Build assets — cache first. Only /_next/static/ is safe for this: those
+  // filenames are content-hashed, so a new deploy gets new URLs. Files in
+  // public/ (icons, logos, photos) keep their names across deploys and used to
+  // be pinned here forever; they now fall through to network-first below.
+  if (url.pathname.startsWith('/_next/static/')) {
     event.respondWith(
       caches.match(request).then((cached) => {
         if (cached) return cached;

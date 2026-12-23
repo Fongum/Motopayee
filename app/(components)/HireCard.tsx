@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { SITE_URL } from '@/lib/site';
 import type { HireListing } from '@/lib/types';
 import WhatsAppShareButton from './WhatsAppShareButton';
 import CompareButton from './CompareButton';
@@ -10,7 +11,7 @@ interface Props {
 }
 
 function formatXAF(amount: number): string {
-  if (amount >= 1_000_000) return `${(amount / 1_000_000).toFixed(1)}M XAF`;
+  if (amount >= 1_000_000) return `${(amount / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M FCFA`;
   return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(amount);
 }
 
@@ -27,7 +28,7 @@ const HIRE_TYPE_FR: Record<string, string> = {
 const AVAIL: Record<string, { label: string; cls: string }> = {
   available:    { label: 'Disponible',   cls: 'bg-green-50 text-green-700 border-green-200' },
   hired_out:    { label: 'En location',  cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-  maintenance:  { label: 'Maintenance',  cls: 'bg-gray-50 text-gray-600 border-gray-200' },
+  maintenance:  { label: 'Maintenance',  cls: 'bg-slate-50 text-slate-600 border-slate-200' },
   unavailable:  { label: 'Indisponible', cls: 'bg-red-50 text-red-600 border-red-200' },
 };
 
@@ -36,23 +37,22 @@ export default function HireCard({ listing }: Props) {
   const avail = AVAIL[listing.availability] ?? AVAIL.unavailable;
 
   return (
-    <Link
-      href={`/hire/${listing.id}`}
-      className="group block bg-white rounded-2xl border border-gray-200 shadow-card hover:border-brand-green/40 hover:shadow-card-hover hover:-translate-y-0.5 transition-all duration-200 overflow-hidden"
+    <article
+      className="group relative overflow-hidden rounded-xl border border-slate-200 bg-white transition hover:border-slate-300 hover:shadow-card-hover"
     >
       {/* Photo */}
-      <div className="relative h-44 bg-gray-100 overflow-hidden">
+      <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
         {hasPhoto ? (
           /* eslint-disable-next-line @next/next/no-img-element */
           <img
             src={`/api/files/signed-url?path=${encodeURIComponent(listing.media![0].storage_path)}&bucket=${listing.media![0].bucket}`}
             alt={`${listing.make} ${listing.model}`}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             loading="lazy"
             decoding="async"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center text-gray-300 gap-2">
+          <div className="w-full h-full flex flex-col items-center justify-center text-slate-300 gap-2">
             <svg className="w-14 h-14" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l2-.001M3 7l2-3h10l2 3M13 6h5l2 4-1 1v5" />
@@ -63,10 +63,7 @@ export default function HireCard({ listing }: Props) {
 
         {/* Badges */}
         <div className="absolute top-2 left-2 flex gap-1.5">
-          <span className="bg-brand-navy text-white text-[10px] font-bold px-2 py-0.5 rounded-md">
-            Zone {listing.zone}
-          </span>
-          <span className={`text-[10px] font-bold border px-2 py-0.5 rounded-md ${avail.cls}`}>
+          <span className={`text-[11px] font-semibold border px-2 py-0.5 rounded-md ${avail.cls}`}>
             {avail.label}
           </span>
         </div>
@@ -88,10 +85,10 @@ export default function HireCard({ listing }: Props) {
         )}
 
         {/* Action overlays */}
-        <div className="absolute top-2 right-2 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+        <div className="absolute top-2 right-2 z-10 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <CompareButton item={{ id: listing.id, type: 'hire', label: `${listing.year} ${listing.make} ${listing.model}` }} compact />
           <WhatsAppShareButton
-            text={`${listing.year} ${listing.make} ${listing.model} à louer sur MotoPayee ${typeof window !== 'undefined' ? window.location.origin : ''}/hire/${listing.id}`}
+            text={`${listing.year} ${listing.make} ${listing.model} à louer sur MotoPayee ${SITE_URL}/hire/${listing.id}`}
             compact
           />
         </div>
@@ -99,54 +96,43 @@ export default function HireCard({ listing }: Props) {
 
       {/* Info */}
       <div className="p-4">
-        <h3 className="font-bold text-brand-navy group-hover:text-brand-green transition-colors leading-tight text-sm mb-1">
-          {listing.year} {listing.make} {listing.model}
+        <h3 className="truncate text-[15px] font-semibold leading-snug text-brand-navy">
+          <Link href={`/hire/${listing.id}`} className="after:absolute after:inset-0 focus:outline-none focus-visible:after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-brand-navy">
+            {listing.make} {listing.model}
+          </Link>
         </h3>
 
-        <p className="text-xs text-gray-500 mb-2">
-          {FUEL_FR[listing.fuel_type] ?? listing.fuel_type} · {listing.transmission === 'automatic' ? 'Auto' : 'Manuel'} · {listing.seats} places
+        <p className="mt-1 text-xs text-slate-500">
+          {listing.year} · {FUEL_FR[listing.fuel_type] ?? listing.fuel_type} · {listing.transmission === 'automatic' ? 'Auto' : 'Manuel'} · {listing.seats} places
         </p>
 
-        {listing.city && (
-          <p className="text-[11px] text-gray-500 flex items-center gap-1 mb-3">
+        {(
+          <p className="mt-1 flex items-center gap-1 text-xs text-slate-500">
             <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            {listing.city}
+            {listing.city ? `${listing.city} · ` : ''}Zone {listing.zone}
           </p>
         )}
 
-        <div className="flex items-center justify-between">
+        <div className="mt-3 flex items-end justify-between">
           <div>
-            <p className="text-base font-extrabold text-gray-900">{formatXAF(listing.daily_rate)}<span className="text-xs font-normal text-gray-500">/jour</span></p>
+            <p className="text-lg font-semibold tracking-tight text-slate-900 tabular">{formatXAF(listing.daily_rate)}<span className="ml-0.5 text-xs font-normal text-slate-500">/jour</span></p>
             {listing.weekly_rate && (
-              <p className="text-[11px] text-gray-500">{formatXAF(listing.weekly_rate)}/sem</p>
+              <p className="text-[11px] text-slate-500">{formatXAF(listing.weekly_rate)}/sem</p>
             )}
           </div>
-          {listing.insurance_included && (
-            <span className="text-[10px] font-semibold border px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border-blue-200">
-              Assuré
-            </span>
-          )}
         </div>
 
         <HireTrustBadges listing={listing} />
 
         <div className="flex items-center gap-2 mt-2 flex-wrap">
-          {listing.owner?.is_verified && (
-            <div className="flex items-center gap-1">
-              <svg className="w-3 h-3 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
-              </svg>
-              <span className="text-[10px] font-semibold text-blue-600">Vérifié</span>
-            </div>
-          )}
           {listing.owner?.avg_rating != null && (
             <StarRating rating={listing.owner.avg_rating} count={listing.owner.total_reviews} />
           )}
         </div>
       </div>
-    </Link>
+    </article>
   );
 }

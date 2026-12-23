@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import SavedSearchActions from './SavedSearchActions';
 import Link from 'next/link';
 
-export const metadata: Metadata = { title: 'Recherches sauvées — MotoPayee' };
+export const metadata: Metadata = { title: 'Recherches sauvées' };
 
 const NOTIFY_FR: Record<string, string> = {
   none: 'Aucune',

@@ -25,7 +25,7 @@ export default function TruncationNotice({ shown, total, noun, totalsAreComplete
   if (total == null || total <= shown) return null;
 
   return (
-    <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
+    <div className="rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
       Affichage des {shown} {noun} les plus recents sur {total} correspondants.
       {totalsAreComplete
         ? ' Les totaux ci-dessus portent sur l ensemble.'

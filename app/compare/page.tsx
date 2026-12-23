@@ -8,7 +8,7 @@ import type { ListingQuery } from '@/lib/listing-query';
 import type { Listing, HireListing } from '@/lib/types';
 
 export const metadata: Metadata = {
-  title: 'Comparer les véhicules — MotoPayee',
+  title: 'Comparer les véhicules',
 };
 
 function formatXAF(amount: number): string {
@@ -42,15 +42,15 @@ export default async function ComparePage(
     return (
       <>
         <Navbar />
-        <main className="max-w-7xl mx-auto px-4 py-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-6">Comparer les véhicules en location</h1>
+        <main className="container-page py-8">
+          <h1 className="mb-6 text-3xl font-semibold text-brand-navy">Comparer les véhicules en location</h1>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
                 <tr>
-                  <th className="text-left p-3 bg-gray-50 rounded-tl-xl w-40"></th>
+                  <th className="text-left p-3 bg-slate-50 rounded-tl-lg w-40"></th>
                   {listings.map((l) => (
-                    <th key={l.id} className="p-3 bg-gray-50 text-center min-w-[200px]">
+                    <th key={l.id} className="p-3 bg-slate-50 text-center min-w-[200px]">
                       <a href={`/hire/${l.id}`} className="text-brand-navy hover:text-brand-green font-bold">
                         {l.year} {l.make} {l.model}
                       </a>
@@ -59,14 +59,14 @@ export default async function ComparePage(
                         <img
                           src={`/api/files/signed-url?path=${encodeURIComponent(l.media[0].storage_path)}&bucket=${l.media[0].bucket}`}
                           alt={`${l.make} ${l.model}`}
-                          className="w-full h-32 object-cover rounded-xl mt-2"
+                          className="w-full h-32 object-cover rounded-lg mt-2"
                         />
                       )}
                     </th>
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-slate-100">
                 {([
                   ['Tarif/jour', (l: HireListing) => formatXAF(l.daily_rate)],
                   ['Tarif/semaine', (l: HireListing) => l.weekly_rate ? formatXAF(l.weekly_rate) : '—'],
@@ -82,9 +82,9 @@ export default async function ComparePage(
                   ['Propriétaire vérifié', (l: HireListing) => l.owner?.is_verified ? 'Oui' : 'Non'],
                 ] as [string, (l: HireListing) => string][]).map(([label, fn]) => (
                   <tr key={label}>
-                    <td className="p-3 font-semibold text-gray-600">{label}</td>
+                    <td className="p-3 font-semibold text-slate-600">{label}</td>
                     {listings.map((l) => (
-                      <td key={l.id} className="p-3 text-center text-gray-800">{fn(l)}</td>
+                      <td key={l.id} className="p-3 text-center text-slate-800">{fn(l)}</td>
                     ))}
                   </tr>
                 ))}
@@ -117,15 +117,15 @@ export default async function ComparePage(
   return (
     <>
       <Navbar />
-      <main className="max-w-7xl mx-auto px-4 py-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Comparer les véhicules</h1>
+      <main className="container-page py-8">
+        <h1 className="mb-6 text-3xl font-semibold text-brand-navy">Comparer les véhicules</h1>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
               <tr>
-                <th className="text-left p-3 bg-gray-50 rounded-tl-xl w-40"></th>
+                <th className="text-left p-3 bg-slate-50 rounded-tl-lg w-40"></th>
                 {listings.map((l) => (
-                  <th key={l.id} className="p-3 bg-gray-50 text-center min-w-[200px]">
+                  <th key={l.id} className="p-3 bg-slate-50 text-center min-w-[200px]">
                     <a href={`/listings/${l.id}`} className="text-brand-navy hover:text-brand-green font-bold">
                       {l.vehicle ? `${l.vehicle.year} ${l.vehicle.make} ${l.vehicle.model}` : 'Véhicule'}
                     </a>
@@ -134,14 +134,14 @@ export default async function ComparePage(
                       <img
                         src={`/api/files/thumb/${l.media[0].id}`}
                         alt="Véhicule"
-                        className="w-full h-32 object-cover rounded-xl mt-2"
+                        className="w-full h-32 object-cover rounded-lg mt-2"
                       />
                     )}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-gray-100">
+            <tbody className="divide-y divide-slate-100">
               {([
                 ['Prix', (l: Listing) => formatXAF(l.asking_price)],
                 ['Année', (l: Listing) => l.vehicle ? String(l.vehicle.year) : '—'],
@@ -158,9 +158,9 @@ export default async function ComparePage(
                 ['Vendeur vérifié', (l: Listing) => l.seller?.is_verified ? 'Oui' : 'Non'],
               ] as [string, (l: Listing) => string][]).map(([label, fn]) => (
                 <tr key={label}>
-                  <td className="p-3 font-semibold text-gray-600">{label}</td>
+                  <td className="p-3 font-semibold text-slate-600">{label}</td>
                   {listings.map((l) => (
-                    <td key={l.id} className="p-3 text-center text-gray-800">{fn(l)}</td>
+                    <td key={l.id} className="p-3 text-center text-slate-800">{fn(l)}</td>
                   ))}
                 </tr>
               ))}

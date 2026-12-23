@@ -2,6 +2,7 @@ import Link from 'next/link';
 import Navbar from '../(components)/Navbar';
 import Footer from '../(components)/Footer';
 import LeadCaptureForm from '../(components)/LeadCaptureForm';
+import PageHeader from '../(components)/PageHeader';
 import { campaignNameFromSearch, leadSourceFromSearch, type AcquisitionSearchParams } from '@/lib/campaigns';
 
 export default async function ApplyPage(
@@ -16,21 +17,19 @@ export default async function ApplyPage(
   return (
     <>
       <Navbar />
-      <main className="bg-white">
-        <section className="bg-brand-navy-dark px-4 py-16 text-center text-white sm:px-6 lg:px-8">
-          <span className="inline-flex rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-blue-100">
-            Financement
-          </span>
-          <h1 className="mt-5 text-4xl font-extrabold leading-tight sm:text-5xl">Financez votre véhicule</h1>
-          <p className="mt-5 max-w-2xl mx-auto text-base leading-8 text-blue-100">
-            MotoPayee facilite votre accès au crédit véhicule via des institutions de microfinance partenaires.
-          </p>
-        </section>
+      <main className="bg-slate-50">
+        <PageHeader
+          title="Financer votre véhicule"
+          crumbs={[{ href: '/apply', label: 'Financement' }]}
+          description="MotoPayee prépare votre dossier et le transmet à des institutions de microfinance partenaires. La décision de crédit leur appartient."
+          actions={<Link href="/calculator" className="btn-secondary">Simuler une mensualité</Link>}
+        />
 
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div className="container-page py-12">
+        <div className="max-w-4xl">
 
         {/* Eligibility factors */}
-        <div className="bg-white border border-gray-200 rounded-2xl p-8 mb-10">
+        <div className="bg-white border border-slate-200 rounded-xl p-8 mb-10">
           <h2 className="text-xl font-bold text-brand-navy mb-6">Comment est calculée l&apos;éligibilité ?</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {[
@@ -56,12 +55,12 @@ export default async function ApplyPage(
               },
             ].map((item) => (
               <div key={item.title} className="flex gap-4">
-                <span className="w-10 h-10 rounded-xl bg-brand-green/10 text-brand-green flex items-center justify-center flex-shrink-0">
+                <span className="w-10 h-10 rounded-lg bg-brand-green/10 text-brand-green flex items-center justify-center flex-shrink-0">
                   <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">{item.icon}</svg>
                 </span>
                 <div>
                   <p className="font-semibold text-brand-navy text-sm mb-1">{item.title}</p>
-                  <p className="text-xs text-gray-500 leading-relaxed">{item.desc}</p>
+                  <p className="text-xs text-slate-500 leading-relaxed">{item.desc}</p>
                 </div>
               </div>
             ))}
@@ -93,13 +92,13 @@ export default async function ApplyPage(
               desc: 'Notre équipe analyse votre dossier et vous communique la décision via l\'application.',
             },
           ].map((item) => (
-            <div key={item.num} className="flex gap-4 items-start bg-gray-50 rounded-xl p-4 border border-gray-100">
+            <div key={item.num} className="flex gap-4 items-start bg-slate-50 rounded-lg p-4 border border-slate-100">
               <div className="w-8 h-8 rounded-full bg-brand-green text-white font-bold flex items-center justify-center flex-shrink-0 text-sm">
                 {item.num}
               </div>
               <div>
                 <p className="font-semibold text-brand-navy text-sm">{item.title}</p>
-                <p className="text-xs text-gray-500 mt-0.5">{item.desc}</p>
+                <p className="text-xs text-slate-500 mt-0.5">{item.desc}</p>
               </div>
             </div>
           ))}
@@ -108,28 +107,29 @@ export default async function ApplyPage(
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
             href="/register?role=buyer"
-            className="bg-brand-green text-white font-semibold px-8 py-3 rounded-xl hover:bg-brand-green-dark transition shadow-sm text-center"
+            className="bg-brand-green text-white font-semibold px-8 py-3 rounded-lg hover:bg-brand-green-dark transition shadow-sm text-center"
           >
             Créer mon compte acheteur
           </Link>
           <Link
             href="/listings"
-            className="border border-gray-300 text-gray-700 font-semibold px-8 py-3 rounded-xl hover:bg-gray-50 text-center"
+            className="border border-slate-300 text-slate-700 font-semibold px-8 py-3 rounded-lg hover:bg-slate-50 text-center"
           >
             Voir les véhicules disponibles
           </Link>
         </div>
-        <div className="mt-10 bg-white border border-gray-200 rounded-2xl p-6">
+        <div className="mt-10 bg-white border border-slate-200 rounded-xl p-6">
           <h2 className="text-xl font-bold text-brand-navy mb-2">Vous cherchez un financement?</h2>
-          <p className="text-sm text-gray-500 mb-6">
-            Laissez vos informations si vous voulez que MotoPayee vous aide a trouver un vehicule financeable et un partenaire IMF.
+          <p className="text-sm text-slate-500 mb-6">
+            Laissez vos informations si vous voulez que MotoPayee vous aide à trouver un véhicule financeable et un partenaire IMF.
           </p>
           <LeadCaptureForm
             leadType="buyer"
             source={source}
             campaignName={campaignName}
-            defaultInterest="Je cherche un vehicule financeable avec un partenaire MotoPayee."
+            defaultInterest="Je cherche un véhicule financeable avec un partenaire MotoPayee."
           />
+        </div>
         </div>
         </div>
       </main>
