@@ -48,8 +48,9 @@ export default async function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   const locale = await getLocale();
   // Text used only by server components stays out of the browser download.
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { Home, Meta, ...clientMessages } = await getMessages();
+  const clientMessages = Object.fromEntries(
+    Object.entries(await getMessages()).filter(([ns]) => !/^(Home|Meta)$|Page$/.test(ns)),
+  );
 
   return (
     <html lang={locale}>

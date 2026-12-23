@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import StarInput from './StarInput';
 
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function ReviewForm({ entityType, entityId, reviewedId }: Props) {
+  const t = useTranslations('Shared');
   const [rating, setRating] = useState(0);
   const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
@@ -20,7 +22,7 @@ export default function ReviewForm({ entityType, entityId, reviewedId }: Props) 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (rating === 0) {
-      setError('Veuillez sélectionner une note.');
+      setError(t('pleaseChooseARating'));
       return;
     }
     setLoading(true);
@@ -36,7 +38,7 @@ export default function ReviewForm({ entityType, entityId, reviewedId }: Props) 
       setSuccess(true);
     } else {
       const data = await res.json().catch(() => ({}));
-      setError(data.error ?? 'Une erreur est survenue.');
+      setError(data.error ?? t('somethingWentWrong'));
     }
     setLoading(false);
   }
@@ -44,41 +46,41 @@ export default function ReviewForm({ entityType, entityId, reviewedId }: Props) 
   if (success) {
     return (
       <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-        <p className="text-green-700 font-semibold text-sm">Merci pour votre avis !</p>
+        <p className="text-green-700 font-semibold text-sm">{t('thankYouForYourReview')}</p>
       </div>
     );
   }
 
   return (
     <form onSubmit={handleSubmit} className="bg-slate-50 rounded-lg border border-slate-200 p-4 space-y-4">
-      <h3 className="font-bold text-sm text-slate-800">Laisser un avis</h3>
+      <h3 className="font-bold text-sm text-slate-800">{t('leaveAReview')}</h3>
 
       <div>
-        <label className="block text-xs text-slate-500 mb-1">Note</label>
+        <label className="block text-xs text-slate-500 mb-1">{t('rating')}</label>
         <StarInput value={rating} onChange={setRating} />
       </div>
 
       <div>
-        <label className="block text-xs text-slate-500 mb-1">Titre (optionnel)</label>
+        <label className="block text-xs text-slate-500 mb-1">{t('titleOptional')}</label>
         <input
           type="text"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           maxLength={100}
           className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green"
-          placeholder="En un mot..."
+          placeholder={t('inAWord')}
         />
       </div>
 
       <div>
-        <label className="block text-xs text-slate-500 mb-1">Commentaire</label>
+        <label className="block text-xs text-slate-500 mb-1">{t('comment')}</label>
         <textarea
           value={comment}
           onChange={(e) => setComment(e.target.value)}
           rows={3}
           maxLength={1000}
           className="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-brand-green resize-none"
-          placeholder="Partagez votre expérience..."
+          placeholder={t('shareYourExperience')}
         />
       </div>
 
@@ -89,7 +91,7 @@ export default function ReviewForm({ entityType, entityId, reviewedId }: Props) 
         disabled={loading}
         className="w-full bg-brand-navy text-white font-semibold py-2.5 rounded-lg hover:bg-brand-navy-dark transition disabled:opacity-50 text-sm"
       >
-        {loading ? 'Envoi...' : 'Publier mon avis'}
+        {loading ? t('sending') : t('postMyReview')}
       </button>
     </form>
   );

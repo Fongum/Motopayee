@@ -1,3 +1,5 @@
+import { languageAlternates } from '@/i18n/server';
+import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Link from '@/i18n/Link';
 import Navbar from '../(components)/Navbar';
@@ -5,44 +7,46 @@ import Footer from '../(components)/Footer';
 import LeadCaptureForm from '../(components)/LeadCaptureForm';
 import { campaignNameFromSearch, leadSourceFromSearch, type AcquisitionSearchParams } from '@/lib/campaigns';
 
-export const metadata: Metadata = {
-  title: 'Enregistrer un véhicule en location',
-  description: 'Enregistrez votre voiture, SUV, van, bus, camion, véhicule avec chauffeur ou véhicule événementiel pour une location vérifiée via MotoPayee Cameroun.',
-  openGraph: {
-    title: 'Enregistrer un véhicule en location avec MotoPayee',
-    description: 'MotoPayee intègre des véhicules de location vérifiés partout au Cameroun.',
-    type: 'website',
-  },
-};
-
-const RENTAL_TYPES = [
-  'Voitures particulières et SUV',
-  'Véhicules avec chauffeur',
-  'Vans, bus et camions',
-  'Véhicules mariage et événementiel',
-  'Locations entreprise et voyage',
-];
-
-const REQUIREMENTS = [
-  'Propriétaire ou contact professionnel confirmé',
-  'Photos et localisation du véhicule fournies',
-  'Tarif journalier et caution confirmés',
-  'Statut d\'assurance et mode de location renseignés',
-  'Sans chauffeur, avec chauffeur ou les deux clairement indiqué',
-];
-
-const PROCESS = [
-  { step: '1', title: 'Envoyer les détails', text: 'Envoyez les coordonnées du propriétaire, le type de véhicule, la ville, les tarifs, la caution, la disponibilité et les photos.' },
-  { step: '2', title: 'Revue MotoPayee', text: 'Notre équipe vérifie le propriétaire, les informations du véhicule, les tarifs, les conditions de caution et les règles de location de base.' },
-  { step: '3', title: 'Publication de la location vérifiée', text: 'Les véhicules approuvés peuvent apparaître sur MotoPayee avec des conditions claires et une gestion des demandes de location.' },
-  { step: '4', title: 'Recevoir des réservations', text: 'Les paiements de réservation sont suivis via MotoPayee, avec une commission de lancement à partir de 10%.' },
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('RentalPartnersPage');
+  return {
+    alternates: await languageAlternates('/rental-partners'),
+    title: t('listAVehicleForRent'),
+    description: t('listYourCarSuvVan'),
+    openGraph: {
+      title: t('listAVehicleForRent2'),
+      description: t('motopayeeIsAddingVerifiedRental'),
+      type: 'website',
+    },
+  };
+}
 
 export default async function RentalPartnersPage(
   props: {
     searchParams?: Promise<AcquisitionSearchParams>;
   }
 ) {
+  const t = await getTranslations('RentalPartnersPage');
+  const RENTAL_TYPES = [
+    t('privateCarsAndSuvs'),
+    t('vehiclesWithADriver'),
+    t('vansBusesAndTrucks'),
+    t('weddingAndEventVehicles'),
+    t('businessAndTravelRentals'),
+  ];
+  const REQUIREMENTS = [
+    t('ownerOrBusinessContactConfirmed'),
+    t('vehiclePhotosAndLocationProvided'),
+    t('dailyRateAndDepositConfirmed'),
+    t('insuranceStatusAndRentalType'),
+    t('selfdriveWithDriverOrBoth'),
+  ];
+  const PROCESS = [
+    { step: '1', title: t('sendTheDetails'), text: t('sendTheOwnersContactDetails') },
+    { step: '2', title: t('motopayeeReview'), text: t('ourTeamChecksTheOwner') },
+    { step: '3', title: t('verifiedRentalPublished'), text: t('approvedVehiclesCanAppearOn') },
+    { step: '4', title: t('receiveBookings'), text: t('bookingPaymentsAreTrackedThrough') },
+  ];
   const searchParams = await props.searchParams;
   const campaignName = campaignNameFromSearch(searchParams, 'Rental partner page');
   const source = leadSourceFromSearch(searchParams);
@@ -55,35 +59,35 @@ export default async function RentalPartnersPage(
           <div className="mx-auto grid max-w-[76rem] gap-10 lg:grid-cols-[1fr_420px] lg:items-center">
             <div>
               <span className="inline-flex text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
-                Programme partenaire location
+                {t('rentalPartnerProgramme')}
               </span>
               <h1 className="mt-5 text-4xl font-semibold leading-[1.08] sm:text-5xl">
-                Rentabilisez votre véhicule avec la location vérifiée MotoPayee.
+                {t('earnFromYourVehicleWith')}
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                MotoPayee intègre des propriétaires, sociétés de location, véhicules avec chauffeur, vans, bus, camions et véhicules événementiels partout au Cameroun.
+                {t('motopayeeWelcomesOwnersRentalCompanies')}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a href="#rental-form" className="rounded-lg bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-brand-green-dark">
-                  Enregistrer un véhicule
+                  {t('listAVehicle')}
                 </a>
                 <Link href="/hire" className="rounded-lg border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10">
-                  Voir les locations
+                  {t('seeTheRentals')}
                 </Link>
               </div>
             </div>
 
             <div id="rental-form" className="rounded-xl border border-white/10 bg-white p-6 text-slate-900 shadow-panel">
-              <h2 className="text-xl font-bold text-brand-navy">Demander l&apos;intégration</h2>
+              <h2 className="text-xl font-bold text-brand-navy">{t('askToJoin')}</h2>
               <p className="mt-2 text-sm text-slate-500">
-                Laissez vos coordonnées et MotoPayee vous contactera pour les photos du véhicule, les tarifs, la caution, la disponibilité et la vérification.
+                {t('leaveYourDetailsAndMotopayee')}
               </p>
               <div className="mt-5">
                 <LeadCaptureForm
                   leadType="rental_owner"
                   source={source}
                   campaignName={campaignName}
-                  defaultInterest="Je veux enregistrer un véhicule en location sur MotoPayee."
+                  defaultInterest={t('iWouldLikeToList')}
                 />
               </div>
             </div>
@@ -94,8 +98,8 @@ export default async function RentalPartnersPage(
           <div className="mx-auto max-w-[76rem]">
             <div className="grid gap-8 lg:grid-cols-2">
               <div>
-                <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">Véhicules acceptés</span>
-                <h2 className="mt-3 text-3xl font-semibold text-brand-navy">Catégories de location que MotoPayee peut intégrer</h2>
+                <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">{t('vehiclesAccepted')}</span>
+                <h2 className="mt-3 text-3xl font-semibold text-brand-navy">{t('typesOfRentalMotopayeeCan')}</h2>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {RENTAL_TYPES.map((item) => (
                     <div key={item} className="rounded-lg border border-slate-200 bg-white p-4 text-sm font-semibold text-slate-800">
@@ -106,7 +110,7 @@ export default async function RentalPartnersPage(
               </div>
 
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-6">
-                <h2 className="text-xl font-bold text-brand-navy">Avant la mise en ligne d&apos;une location</h2>
+                <h2 className="text-xl font-bold text-brand-navy">{t('beforeARentalGoesLive')}</h2>
                 <div className="mt-5 space-y-3">
                   {REQUIREMENTS.map((item) => (
                     <div key={item} className="flex gap-3 rounded-lg bg-white p-3 text-sm text-slate-700">
@@ -123,8 +127,8 @@ export default async function RentalPartnersPage(
         <section className="bg-slate-50 px-4 py-14 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[76rem]">
             <div className="mb-8">
-              <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">Comment ça marche</span>
-              <h2 className="mt-3 text-3xl font-semibold text-brand-navy">Intégration simple, conditions de location claires</h2>
+              <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">{t('howItWorks')}</span>
+              <h2 className="mt-3 text-3xl font-semibold text-brand-navy">{t('simpleToJoinClearRental')}</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {PROCESS.map((item) => (
@@ -142,12 +146,12 @@ export default async function RentalPartnersPage(
 
         <section className="px-4 py-14 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
-            <h2 className="text-2xl font-semibold text-brand-navy">Conditions commerciales de lancement</h2>
+            <h2 className="text-2xl font-semibold text-brand-navy">{t('launchCommercialTerms')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-700">
-              La commission de réservation démarre à 10% de la valeur de la réservation. Le propriétaire du véhicule conserve la caution sauf accord distinct confirmé par MotoPayee.
+              {t('bookingCommissionStartsAt10')}
             </p>
             <a href="#rental-form" className="mt-6 inline-flex rounded-lg bg-brand-green px-6 py-3 text-sm font-bold text-white hover:bg-brand-green-dark">
-              Enregistrer maintenant
+              {t('listNow')}
             </a>
           </div>
         </section>

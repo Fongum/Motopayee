@@ -2,7 +2,7 @@ import Link from '@/i18n/Link';
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import { getTranslations } from 'next-intl/server';
-import { localePath } from '@/i18n/server';
+import { languageAlternates } from '@/i18n/server';
 import Navbar from './(components)/Navbar';
 import Footer from './(components)/Footer';
 import ListingCarousel from './(components)/ListingCarousel';
@@ -135,10 +135,7 @@ const PARTNERS = [
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
-    alternates: {
-      canonical: await localePath('/'),
-      languages: { fr: '/', en: '/en', 'x-default': '/' },
-    },
+    alternates: await languageAlternates('/'),
   };
 }
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Link from '@/i18n/Link';
 import { useSearchParams } from 'next/navigation';
@@ -8,6 +9,7 @@ import { useRouter } from '@/i18n/navigation';
 import { login } from '@/lib/auth/client';
 
 export default function LoginForm() {
+  const t = useTranslations('LoginForm');
   const router = useRouter();
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -24,7 +26,7 @@ export default function LoginForm() {
 
     const result = await login(email, password, locale);
     if (!result.success) {
-      setError(result.error ?? 'Connexion échouée.');
+      setError(result.error ?? t('loginFailed'));
       setLoading(false);
       return;
     }
@@ -49,32 +51,32 @@ export default function LoginForm() {
   return (
     <div className="w-full max-w-md">
       <div className="bg-white border border-slate-200 rounded-xl shadow-card p-8">
-        <h1 className="text-2xl font-bold text-brand-navy mb-2">Connexion</h1>
-        <p className="text-slate-500 text-sm mb-8">Connectez-vous à votre compte MotoPayee</p>
+        <h1 className="text-2xl font-bold text-brand-navy mb-2">{t('logIn')}</h1>
+        <p className="text-slate-500 text-sm mb-8">{t('logInToYourMotopayee')}</p>
 
         {justReset && (
           <div className="bg-green-50 border border-green-200 rounded-lg px-4 py-3 text-green-800 text-sm mb-5">
-            Mot de passe mis à jour. Connectez-vous avec votre nouveau mot de passe.
+            {t('passwordUpdatedLogInWith')}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('email')}</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
-              placeholder="votre@email.com"
+              placeholder={t('emailExample')}
             />
           </div>
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-sm font-medium text-slate-700">Mot de passe</label>
+              <label className="block text-sm font-medium text-slate-700">{t('password')}</label>
               <Link href="/forgot-password" className="text-xs font-semibold text-brand-navy hover:text-brand-green transition-colors">
-                Mot de passe oublié ?
+                {t('forgottenYourPassword')}
               </Link>
             </div>
             <input
@@ -98,14 +100,14 @@ export default function LoginForm() {
             disabled={loading}
             className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
           >
-            {loading ? 'Connexion...' : 'Se connecter'}
+            {loading ? t('loggingIn') : t('logIn2')}
           </button>
         </form>
 
         <p className="text-sm text-slate-500 text-center mt-6">
-          Pas encore de compte ?{' '}
+          {t('noAccountYet')}
           <Link href="/register" className="text-brand-navy hover:text-brand-green font-semibold transition-colors">
-            Créer un compte
+            {t('createAnAccount')}
           </Link>
         </p>
       </div>

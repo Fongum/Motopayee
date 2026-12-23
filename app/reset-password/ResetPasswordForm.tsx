@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import Link from '@/i18n/Link';
@@ -8,6 +9,7 @@ import { createBrowserClient } from '@/lib/supabase';
 type Status = 'verifying' | 'ready' | 'invalid' | 'submitting';
 
 export default function ResetPasswordForm() {
+  const t = useTranslations('PasswordForm');
   const router = useRouter();
   const [status, setStatus] = useState<Status>('verifying');
   const [password, setPassword] = useState('');
@@ -49,11 +51,11 @@ export default function ResetPasswordForm() {
     setError('');
 
     if (password.length < 8) {
-      setError('Le mot de passe doit contenir au moins 8 caractères.');
+      setError(t('yourPasswordMustBeAt'));
       return;
     }
     if (password !== confirm) {
-      setError('Les mots de passe ne correspondent pas.');
+      setError(t('thePasswordsDoNotMatch'));
       return;
     }
 
@@ -62,7 +64,7 @@ export default function ResetPasswordForm() {
     const { error: updateError } = await supabase.auth.updateUser({ password });
 
     if (updateError) {
-      setError(updateError.message || 'Impossible de mettre à jour le mot de passe.');
+      setError(updateError.message || t('weCouldNotUpdateYour'));
       setStatus('ready');
       return;
     }
@@ -77,32 +79,32 @@ export default function ResetPasswordForm() {
   return (
     <div className="w-full max-w-md">
       <div className="bg-white border border-slate-200 rounded-xl shadow-card p-8">
-        <h1 className="text-2xl font-bold text-brand-navy mb-2">Nouveau mot de passe</h1>
+        <h1 className="text-2xl font-bold text-brand-navy mb-2">{t('newPassword')}</h1>
 
         {status === 'verifying' && (
-          <p className="text-slate-500 text-sm">Vérification du lien...</p>
+          <p className="text-slate-500 text-sm">{t('checkingTheLink')}</p>
         )}
 
         {status === 'invalid' && (
           <div className="space-y-5">
             <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 text-red-700 text-sm">
-              Ce lien de réinitialisation est invalide ou a expiré.
+              {t('thisResetLinkIsInvalid')}
             </div>
             <Link
               href="/forgot-password"
               className="block w-full text-center bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark transition shadow-sm"
             >
-              Demander un nouveau lien
+              {t('requestANewLink')}
             </Link>
           </div>
         )}
 
         {(status === 'ready' || status === 'submitting') && (
           <>
-            <p className="text-slate-500 text-sm mb-8">Choisissez votre nouveau mot de passe.</p>
+            <p className="text-slate-500 text-sm mb-8">{t('chooseYourNewPassword')}</p>
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Nouveau mot de passe</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('newPassword')}</label>
                 <input
                   type="password"
                   value={password}
@@ -110,11 +112,11 @@ export default function ResetPasswordForm() {
                   required
                   minLength={8}
                   className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
-                  placeholder="Minimum 8 caractères"
+                  placeholder={t('atLeast8Characters')}
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Confirmer le mot de passe</label>
+                <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('confirmPassword')}</label>
                 <input
                   type="password"
                   value={confirm}
@@ -137,7 +139,7 @@ export default function ResetPasswordForm() {
                 disabled={status === 'submitting'}
                 className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
               >
-                {status === 'submitting' ? 'Mise à jour...' : 'Mettre à jour le mot de passe'}
+                {status === 'submitting' ? t('updating') : t('updatePassword')}
               </button>
             </form>
           </>

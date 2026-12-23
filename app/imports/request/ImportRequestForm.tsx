@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import type { ImportBodyType, FuelType, TransmissionType } from '@/lib/types';
@@ -24,34 +25,6 @@ type Props = {
   initialValues?: InitialValues;
 };
 
-const BODY_TYPES: Array<{ value: '' | ImportBodyType; label: string }> = [
-  { value: '', label: 'Tout type de carrosserie' },
-  { value: 'sedan', label: 'Berline' },
-  { value: 'suv', label: 'SUV' },
-  { value: 'pickup', label: 'Pick-up' },
-  { value: 'hatchback', label: 'Compacte' },
-  { value: 'van', label: 'Utilitaire' },
-  { value: 'coupe', label: 'Coupé' },
-  { value: 'wagon', label: 'Break' },
-  { value: 'other', label: 'Autre' },
-];
-
-const FUEL_TYPES: Array<{ value: '' | FuelType; label: string }> = [
-  { value: '', label: 'Tout carburant' },
-  { value: 'petrol', label: 'Essence' },
-  { value: 'diesel', label: 'Diesel' },
-  { value: 'hybrid', label: 'Hybride' },
-  { value: 'electric', label: 'Électrique' },
-  { value: 'other', label: 'Autre' },
-];
-
-const TRANSMISSIONS: Array<{ value: '' | TransmissionType; label: string }> = [
-  { value: '', label: 'Toute transmission' },
-  { value: 'automatic', label: 'Automatique' },
-  { value: 'manual', label: 'Manuelle' },
-  { value: 'other', label: 'Autre' },
-];
-
 const INITIAL_STATE: FormState = {
   offerId: '',
   make: '',
@@ -67,6 +40,32 @@ const INITIAL_STATE: FormState = {
 };
 
 export default function ImportRequestForm({ initialValues }: Props) {
+  const t = useTranslations('ImportsForm');
+  const BODY_TYPES: Array<{ value: '' | ImportBodyType; label: string }> = [
+    { value: '', label: t('anyBodyType') },
+    { value: 'sedan', label: t('saloon') },
+    { value: 'suv', label: 'SUV' },
+    { value: 'pickup', label: t('pickup') },
+    { value: 'hatchback', label: t('hatchback') },
+    { value: 'van', label: t('van') },
+    { value: 'coupe', label: t('coupe') },
+    { value: 'wagon', label: t('estate') },
+    { value: 'other', label: t('other') },
+  ];
+  const FUEL_TYPES: Array<{ value: '' | FuelType; label: string }> = [
+    { value: '', label: t('anyFuel') },
+    { value: 'petrol', label: t('petrol') },
+    { value: 'diesel', label: t('diesel') },
+    { value: 'hybrid', label: t('hybrid') },
+    { value: 'electric', label: t('electric') },
+    { value: 'other', label: t('other') },
+  ];
+  const TRANSMISSIONS: Array<{ value: '' | TransmissionType; label: string }> = [
+    { value: '', label: t('anyGearbox') },
+    { value: 'automatic', label: t('automatic') },
+    { value: 'manual', label: t('manual') },
+    { value: 'other', label: t('other') },
+  ];
   const router = useRouter();
   const [form, setForm] = useState<FormState>({ ...INITIAL_STATE, ...initialValues });
   const [submitting, setSubmitting] = useState(false);
@@ -105,7 +104,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
     const data = await response.json().catch(() => null);
     if (!response.ok) {
-      setError(data?.error ?? "Impossible d'envoyer votre demande d'import.");
+      setError(data?.error ?? t('weCouldNotSendYour'));
       setSubmitting(false);
       return;
     }
@@ -122,7 +121,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
         )}
         <div>
           <label htmlFor="make" className="block text-sm font-medium text-slate-700 mb-2">
-            Marque
+            {t('make')}
           </label>
           <input
             id="make"
@@ -136,7 +135,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
         <div>
           <label htmlFor="model" className="block text-sm font-medium text-slate-700 mb-2">
-            Modèle
+            {t('model')}
           </label>
           <input
             id="model"
@@ -149,7 +148,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
         <div>
           <label htmlFor="yearMin" className="block text-sm font-medium text-slate-700 mb-2">
-            Année minimum
+            {t('earliestYear')}
           </label>
           <input
             id="yearMin"
@@ -165,7 +164,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
         <div>
           <label htmlFor="yearMax" className="block text-sm font-medium text-slate-700 mb-2">
-            Année maximum
+            {t('latestYear')}
           </label>
           <input
             id="yearMax"
@@ -181,7 +180,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
         <div>
           <label htmlFor="budgetMaxXaf" className="block text-sm font-medium text-slate-700 mb-2">
-            Budget max (XAF)
+            {t('maximumBudgetXaf')}
           </label>
           <input
             id="budgetMaxXaf"
@@ -198,7 +197,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
         <div>
           <label htmlFor="bodyType" className="block text-sm font-medium text-slate-700 mb-2">
-            Type de carrosserie
+            {t('bodyType')}
           </label>
           <select
             id="bodyType"
@@ -216,7 +215,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
         <div>
           <label htmlFor="fuelType" className="block text-sm font-medium text-slate-700 mb-2">
-            Carburant
+            {t('fuel')}
           </label>
           <select
             id="fuelType"
@@ -234,7 +233,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
         <div>
           <label htmlFor="transmission" className="block text-sm font-medium text-slate-700 mb-2">
-            Transmission
+            {t('gearbox')}
           </label>
           <select
             id="transmission"
@@ -252,13 +251,13 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
         <div>
           <label htmlFor="colorPreferences" className="block text-sm font-medium text-slate-700 mb-2">
-            Préférences de couleur
+            {t('colourPreferences')}
           </label>
           <input
             id="colorPreferences"
             value={form.colorPreferences}
             onChange={(event) => update('colorPreferences', event.target.value)}
-            placeholder="Blanc, noir, argent"
+            placeholder={t('whiteBlackSilver')}
             className="w-full rounded-lg border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
           />
         </div>
@@ -266,14 +265,14 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
       <div>
         <label htmlFor="notes" className="block text-sm font-medium text-slate-700 mb-2">
-          Notes complémentaires
+          {t('additionalNotes')}
         </label>
         <textarea
           id="notes"
           value={form.notes}
           onChange={(event) => update('notes', event.target.value)}
           rows={5}
-          placeholder="Kilométrage souhaité, préférence de titre, enchères uniquement, délai d'arrivée, etc."
+          placeholder={t('preferredMileageTitlePreferenceAuctions')}
           className="w-full rounded-xl border border-slate-300 px-4 py-3 text-sm focus:border-brand-navy focus:outline-none"
         />
       </div>
@@ -286,9 +285,9 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
       <div className="flex items-center justify-between gap-4 rounded-xl border border-blue-100 bg-blue-50 px-5 py-4">
         <div>
-          <p className="text-sm font-semibold text-brand-navy">Demande d&apos;import USA</p>
+          <p className="text-sm font-semibold text-brand-navy">{t('usImportRequest')}</p>
           <p className="text-xs text-slate-600">
-            MotoPayee examinera vos critères et préparera un devis auprès de notre partenaire d&apos;approvisionnement américain de confiance.
+            {t('motopayeeWillLookAtYour')}
           </p>
         </div>
         <button
@@ -296,7 +295,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
           disabled={submitting}
           className="rounded-lg bg-brand-navy px-5 py-3 text-sm font-semibold text-white hover:bg-brand-navy-dark disabled:opacity-60"
         >
-          {submitting ? 'Envoi...' : 'Envoyer la demande'}
+          {submitting ? t('sending') : t('sendRequest')}
         </button>
       </div>
     </form>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { trackContact } from '@/lib/track-contact';
 
@@ -20,6 +21,7 @@ export default function VehicleCallbackForm({
   hireListingId?: string;
   defaultName?: string;
 }) {
+  const t = useTranslations('Shared');
   const [state, setState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [error, setError] = useState('');
 
@@ -36,7 +38,7 @@ export default function VehicleCallbackForm({
     const name = String(data.get('name') ?? '').trim();
 
     if (name.length < 2 || phone.length < 6) {
-      setError('Entrez votre nom et un numéro de téléphone valide.');
+      setError(t('enterYourNameAndA'));
       setState('error');
       return;
     }
@@ -59,7 +61,7 @@ export default function VehicleCallbackForm({
 
       if (!response.ok) {
         const body = await response.json().catch(() => ({}));
-        setError(body?.error ?? 'Envoi impossible. Réessayez.');
+        setError(body?.error ?? t('couldNotSendPleaseTry'));
         setState('error');
         return;
       }
@@ -73,7 +75,7 @@ export default function VehicleCallbackForm({
       form.reset();
       setState('success');
     } catch {
-      setError('Erreur réseau. Réessayez.');
+      setError(t('networkErrorPleaseTryAgain'));
       setState('error');
     }
   }
@@ -81,11 +83,11 @@ export default function VehicleCallbackForm({
   if (state === 'success') {
     return (
       <div className="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800">
-        <p className="font-semibold">Demande envoyée.</p>
+        <p className="font-semibold">{t('requestSent')}</p>
         <p className="mt-1 text-green-700">
           {isRental
-            ? 'MotoPayee vous rappelle pour confirmer les dates et les conditions.'
-            : 'MotoPayee vous rappelle au sujet de ce véhicule.'}
+            ? t('motopayeeWillCallYouBack')
+            : t('motopayeeWillCallYouBack2')}
         </p>
       </div>
     );
@@ -94,16 +96,16 @@ export default function VehicleCallbackForm({
   return (
     <form onSubmit={submit} className="rounded-lg border border-slate-200 bg-slate-50 p-4 space-y-3">
       <div>
-        <p className="text-sm font-semibold text-slate-800">Être rappelé</p>
+        <p className="text-sm font-semibold text-slate-800">{t('getACallBack')}</p>
         <p className="text-[11px] text-slate-500 mt-0.5">
-          Laissez votre numéro, MotoPayee vous rappelle au sujet de ce véhicule.
+          {t('leaveYourNumberAndMotopayee')}
         </p>
       </div>
 
       <input
         name="name"
         defaultValue={defaultName}
-        placeholder="Votre nom"
+        placeholder={t('yourName')}
         autoComplete="name"
         required
         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/10 focus:border-brand-navy"
@@ -111,7 +113,7 @@ export default function VehicleCallbackForm({
       <input
         name="phone"
         type="tel"
-        placeholder="Téléphone / WhatsApp"
+        placeholder={t('phoneWhatsapp')}
         autoComplete="tel"
         required
         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/10 focus:border-brand-navy"
@@ -119,7 +121,7 @@ export default function VehicleCallbackForm({
       <textarea
         name="message"
         rows={2}
-        placeholder="Message (optionnel)"
+        placeholder={t('messageOptional')}
         className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-navy/10 focus:border-brand-navy"
       />
 
@@ -130,7 +132,7 @@ export default function VehicleCallbackForm({
         disabled={state === 'submitting'}
         className="w-full rounded-lg bg-brand-navy px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-navy-dark disabled:opacity-60"
       >
-        {state === 'submitting' ? 'Envoi…' : 'Demander un rappel'}
+        {state === 'submitting' ? t('sending2') : t('requestACallBack')}
       </button>
     </form>
   );

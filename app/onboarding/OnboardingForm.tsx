@@ -1,16 +1,17 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 import { useUser } from '@/lib/auth/client';
 
-const CITIES: Record<string, string[]> = {
-  A: ['Douala', 'Yaoundé', 'Limbé', 'Kribi'],
-  B: ['Bafoussam', 'Bamenda', 'Ngaoundéré', 'Maroua', 'Bertoua', 'Ebolowa'],
-  C: ['Kumba', 'Loum', 'Mbouda', 'Foumban', 'Dschang', 'Autre'],
-};
-
 export default function OnboardingForm() {
+  const t = useTranslations('OnboardingForm');
+  const CITIES: Record<string, string[]> = {
+    A: ['Douala', 'Yaoundé', 'Limbé', 'Kribi'],
+    B: ['Bafoussam', 'Bamenda', 'Ngaoundéré', 'Maroua', 'Bertoua', 'Ebolowa'],
+    C: ['Kumba', 'Loum', 'Mbouda', 'Foumban', 'Dschang', t('other')],
+  };
   const router = useRouter();
   const { user, loading } = useUser();
   const [phone, setPhone] = useState('');
@@ -37,7 +38,7 @@ export default function OnboardingForm() {
 
     if (!res.ok) {
       const data = await res.json();
-      setError(data.error ?? 'Erreur lors de la mise à jour.');
+      setError(data.error ?? t('theUpdateFailed'));
       setSubmitting(false);
       return;
     }
@@ -54,14 +55,14 @@ export default function OnboardingForm() {
   return (
     <div className="w-full max-w-md">
       <div className="bg-white border border-slate-200 rounded-xl shadow-card p-8">
-        <h1 className="text-2xl font-bold text-brand-navy mb-2">Complétez votre profil</h1>
+        <h1 className="text-2xl font-bold text-brand-navy mb-2">{t('completeYourProfile')}</h1>
         <p className="text-slate-500 text-sm mb-8">
-          Quelques informations supplémentaires pour personnaliser votre expérience.
+          {t('aFewMoreDetailsSo')}
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Téléphone</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('phone')}</label>
             <input
               type="tel"
               value={phone}
@@ -71,7 +72,7 @@ export default function OnboardingForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Zone géographique</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('area')}</label>
             <select
               value={zone}
               onChange={(e) => {
@@ -80,19 +81,19 @@ export default function OnboardingForm() {
               }}
               className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
             >
-              <option value="A">Zone A — Douala / Yaoundé</option>
-              <option value="B">Zone B — Villes secondaires</option>
-              <option value="C">Zone C — Rural / Autre</option>
+              <option value="A">{t('zoneADoualaYaounde')}</option>
+              <option value="B">{t('zoneBSecondaryTowns')}</option>
+              <option value="C">{t('zoneCRuralOther')}</option>
             </select>
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Ville</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('city')}</label>
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
               className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
             >
-              <option value="">Sélectionner une ville</option>
+              <option value="">{t('chooseACity')}</option>
               {cities.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -110,7 +111,7 @@ export default function OnboardingForm() {
             disabled={submitting}
             className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
           >
-            {submitting ? 'Enregistrement...' : 'Continuer'}
+            {submitting ? t('saving') : t('continue')}
           </button>
 
           <button
@@ -118,7 +119,7 @@ export default function OnboardingForm() {
             onClick={() => router.push('/')}
             className="w-full text-sm text-slate-400 hover:text-slate-600 py-2"
           >
-            Passer cette étape
+            {t('skipThisStep')}
           </button>
         </form>
       </div>

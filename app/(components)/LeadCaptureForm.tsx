@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 type LeadType = 'seller' | 'dealer' | 'rental_owner' | 'buyer' | 'renter' | 'mfi' | 'inspection' | 'other';
@@ -17,6 +18,7 @@ export default function LeadCaptureForm({
   campaignName?: string;
   compact?: boolean;
 }) {
+  const t = useTranslations('Shared');
   const [state, setState] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [error, setError] = useState('');
 
@@ -25,7 +27,9 @@ export default function LeadCaptureForm({
     setState('submitting');
     setError('');
 
-    const form = new FormData(event.currentTarget);
+    // Kept now: React clears currentTarget once the handler awaits.
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const payload = {
       lead_type: leadType,
       source,
@@ -47,14 +51,14 @@ export default function LeadCaptureForm({
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(data?.error ?? "Envoi échoué.");
+        setError(data?.error ?? t('sendingFailed'));
         setState('error');
         return;
       }
-      event.currentTarget.reset();
+      formElement.reset();
       setState('success');
     } catch {
-      setError('Erreur réseau.');
+      setError(t('networkError'));
       setState('error');
     }
   }
@@ -63,7 +67,7 @@ export default function LeadCaptureForm({
     <form onSubmit={submit} className="space-y-4 text-left">
       {state === 'success' && (
         <div className="rounded-lg border border-green-100 bg-green-50 px-4 py-3 text-sm text-green-700">
-          Demande recue. MotoPayee vous contactera pour la suite.
+          {t('requestReceivedMotopayeeWillContact')}
         </div>
       )}
       {state === 'error' && (
@@ -74,12 +78,12 @@ export default function LeadCaptureForm({
 
       <div className={`grid gap-4 ${compact ? '' : 'md:grid-cols-2'}`}>
         <label className="block">
-          <span className="text-xs font-medium text-slate-600">Nom</span>
+          <span className="text-xs font-medium text-slate-600">{t('name')}</span>
           <input name="name" required className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </label>
         {!compact && (
           <label className="block">
-            <span className="text-xs font-medium text-slate-600">Entreprise</span>
+            <span className="text-xs font-medium text-slate-600">{t('company')}</span>
             <input name="business_name" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
           </label>
         )}
@@ -87,21 +91,21 @@ export default function LeadCaptureForm({
 
       <div className={`grid gap-4 ${compact ? '' : 'md:grid-cols-3'}`}>
         <label className="block">
-          <span className="text-xs font-medium text-slate-600">Téléphone</span>
+          <span className="text-xs font-medium text-slate-600">{t('phone')}</span>
           <input name="phone" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-slate-600">Email</span>
+          <span className="text-xs font-medium text-slate-600">{t('email')}</span>
           <input name="email" type="email" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </label>
         <label className="block">
-          <span className="text-xs font-medium text-slate-600">Ville</span>
-          <input name="city" placeholder="Ex: Yaounde" className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
+          <span className="text-xs font-medium text-slate-600">{t('city')}</span>
+          <input name="city" placeholder={t('egYaounde')} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
         </label>
       </div>
 
       <label className="block">
-        <span className="text-xs font-medium text-slate-600">Objectif</span>
+        <span className="text-xs font-medium text-slate-600">{t('whatYouNeed')}</span>
         <input
           name="interest"
           defaultValue={defaultInterest}
@@ -110,7 +114,7 @@ export default function LeadCaptureForm({
       </label>
 
       <label className="block">
-        <span className="text-xs font-medium text-slate-600">Notes</span>
+        <span className="text-xs font-medium text-slate-600">{t('notes')}</span>
         <textarea name="notes" rows={3} className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm" />
       </label>
 
@@ -119,7 +123,7 @@ export default function LeadCaptureForm({
         disabled={state === 'submitting'}
         className="w-full rounded-lg bg-brand-green px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark disabled:opacity-60"
       >
-        {state === 'submitting' ? 'Envoi...' : 'Envoyer'}
+        {state === 'submitting' ? t('sending') : t('send')}
       </button>
     </form>
   );

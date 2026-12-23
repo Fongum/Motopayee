@@ -1,3 +1,4 @@
+import { localizePath } from '@/i18n/routing';
 import type { MetadataRoute } from 'next';
 import { supabaseAdmin } from '@/lib/auth/server';
 import { SITE_URL } from '@/lib/site';
@@ -7,8 +8,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   // Static pages
   const staticPages: MetadataRoute.Sitemap = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0, alternates: { languages: { fr: baseUrl, en: `${baseUrl}/en` } } },
-    { url: `${baseUrl}/en`, lastModified: new Date(), changeFrequency: 'daily', priority: 0.9, alternates: { languages: { fr: baseUrl, en: `${baseUrl}/en` } } },
+    { url: `${baseUrl}/`, lastModified: new Date(), changeFrequency: 'daily', priority: 1.0 },
     { url: `${baseUrl}/listings`, lastModified: new Date(), changeFrequency: 'hourly', priority: 0.9 },
     { url: `${baseUrl}/hire`, lastModified: new Date(), changeFrequency: 'hourly', priority: 0.9 },
     { url: `${baseUrl}/rental-partners`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
@@ -16,9 +16,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: `${baseUrl}/inspection`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${baseUrl}/trust`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
     { url: `${baseUrl}/sell`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
+    { url: `${baseUrl}/dealers`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
+    { url: `${baseUrl}/finance-partners`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     { url: `${baseUrl}/apply`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.7 },
     { url: `${baseUrl}/calculator`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
-    { url: `${baseUrl}/compare`, lastModified: new Date(), changeFrequency: 'weekly', priority: 0.4 },
     { url: `${baseUrl}/register`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.6 },
     { url: `${baseUrl}/login`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.3 },
   ];
@@ -53,5 +54,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.7,
   }));
 
-  return [...staticPages, ...listingPages, ...hirePages];
+  // Every page is listed once per language, each entry pointing at both.
+  return [...staticPages, ...listingPages, ...hirePages].flatMap((page) => {
+    const path = page.url.slice(baseUrl.length);
+    const languages = { fr: path === '/' ? baseUrl : page.url, en: `${baseUrl}${localizePath(path, 'en')}` };
+    return [
+      { ...page, url: languages.fr, alternates: { languages } },
+      { ...page, url: languages.en, alternates: { languages } },
+    ];
+  });
 }

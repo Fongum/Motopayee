@@ -1,3 +1,6 @@
+import { languageAlternates } from '@/i18n/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatNumber } from '@/lib/format';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Navbar from '../(components)/Navbar';
@@ -22,38 +25,23 @@ import type { HireListing } from '@/lib/types';
 import LeadCaptureForm from '../(components)/LeadCaptureForm';
 import { campaignNameFromSearch, leadSourceFromSearch } from '@/lib/campaigns';
 
-export const metadata: Metadata = {
-  title: 'Véhicules à louer',
-  description: 'Louez un véhicule au Cameroun. Avec ou sans chauffeur, tarifs journaliers, hebdomadaires et mensuels. Véhicules vérifiés.',
-  openGraph: {
-    title: 'Location de véhicules au Cameroun — MotoPayee',
-    description: 'Trouvez le véhicule idéal à louer. Tarifs transparents, propriétaires vérifiés.',
-    type: 'website',
-  },
-};
+export async function generateMetadata(props: { searchParams: Promise<RawHireParams> }): Promise<Metadata> {
+  const t = await getTranslations('HirePage');
+  const filtered = Object.keys(await props.searchParams).length > 0;
+  return {
+    // Filtered and paginated addresses are not versions of the plain page.
+    ...(filtered ? {} : { alternates: await languageAlternates('/hire') }),
+    title: t('vehiclesForRent'),
+    description: t('rentAVehicleInCameroon'),
+    openGraph: {
+      title: t('vehicleRentalInCameroonMotopayee'),
+      description: t('findTheRightVehicleTo'),
+      type: 'website',
+    },
+  };
+}
 
 // ─── Filter chip labels ───────────────────────────────────────────────────────
-
-const FUEL_FR: Record<string, string> = {
-  petrol: 'Essence', diesel: 'Diesel', electric: 'Électrique', hybrid: 'Hybride', other: 'Autre',
-};
-const HIRE_TYPE_FR: Record<string, string> = {
-  self_drive: 'Sans chauffeur', with_driver: 'Avec chauffeur', both: 'Avec/Sans chauffeur',
-};
-const HIRE_SORT_FR: Record<string, string> = {
-  price_asc: 'Prix croissant', price_desc: 'Prix décroissant',
-};
-const CHIP_LABELS: Record<string, string | ((value: string) => string)> = {
-  city: (v) => `Ville : ${v}`,
-  make: (v) => `Marque : ${v}`,
-  zone: (v) => `Zone ${v}`,
-  hire_type: (v) => `Type : ${HIRE_TYPE_FR[v] ?? v}`,
-  max_price: (v) => `Prix max/jour : ${Number(v).toLocaleString('fr-FR')} XAF`,
-  fuel_type: (v) => `Carburant : ${FUEL_FR[v] ?? v}`,
-  min_seats: (v) => `Places min : ${v}+`,
-  sort: (v) => `Tri : ${HIRE_SORT_FR[v] ?? v}`,
-  available: () => 'Disponible uniquement',
-};
 
 async function getHireListings(params: HireSearchParams) {
   const [from, to] = hireRange(params.page);
@@ -77,6 +65,28 @@ async function getHireListings(params: HireSearchParams) {
 }
 
 export default async function HirePage(props: { searchParams: Promise<RawHireParams> }) {
+  const t = await getTranslations('HirePage');
+  const locale = await getLocale();
+  const FUEL_FR: Record<string, string> = {
+    petrol: t('petrol'), diesel: t('diesel'), electric: t('electric'), hybrid: t('hybrid'), other: t('other'),
+  };
+  const HIRE_TYPE_FR: Record<string, string> = {
+    self_drive: t('selfdrive'), with_driver: t('withDriver'), both: t('withOrWithoutDriver2'),
+  };
+  const HIRE_SORT_FR: Record<string, string> = {
+    price_asc: t('priceLowToHigh'), price_desc: t('priceHighToLow'),
+  };
+  const CHIP_LABELS: Record<string, string | ((value: string) => string)> = {
+    city: (v) => t('city', { v }),
+    make: (v) => t('make', { v }),
+    zone: (v) => t('zone2', { v }),
+    hire_type: (v) => t('type2', { v: HIRE_TYPE_FR[v] ?? v }),
+    max_price: (v) => t('maxPricedayXaf', { v: formatNumber(Number(v), locale) }),
+    fuel_type: (v) => t('fuel2', { v: FUEL_FR[v] ?? v }),
+    min_seats: (v) => t('minSeats', { v }),
+    sort: (v) => t('sort', { v: HIRE_SORT_FR[v] ?? v }),
+    available: () => t('availableOnly'),
+  };
   const searchParams = await props.searchParams;
   const params = parseHireSearch(searchParams);
   const page = params.page;
@@ -97,10 +107,10 @@ export default async function HirePage(props: { searchParams: Promise<RawHirePar
       <main className="bg-slate-50 min-h-screen">
         {/* Header */}
         <PageHeader
-          title="Véhicules à louer"
-          crumbs={[{ href: '/hire', label: 'Louer' }]}
-          description="À la journée, à la semaine ou au mois — avec ou sans chauffeur. Le statut de vérification du propriétaire est affiché sur chaque annonce."
-          actions={<Link href="#mettre-en-location" className="btn-secondary">Mettre un véhicule en location</Link>}
+          title={t('vehiclesForRent')}
+          crumbs={[{ href: '/hire', label: t('rent') }]}
+          description={t('byTheDayWeekOr')}
+          actions={<Link href="#mettre-en-location" className="btn-secondary">{t('putAVehicleUpFor')}</Link>}
         />
 
         <div className="container-page py-8">
@@ -119,14 +129,14 @@ export default async function HirePage(props: { searchParams: Promise<RawHirePar
             failed ? (
               <EmptyState
                 tone="error"
-                title="Recherche momentanément indisponible"
-                description="Un incident technique nous empêche de charger les véhicules. Réessayez dans un instant."
+                title={t('searchIsTemporarilyUnavailable')}
+                description={t('aTechnicalProblemIsStopping')}
               />
             ) : (
               <EmptyState
-                title="Aucun véhicule disponible pour ces critères"
-                description="De nouveaux véhicules sont ajoutés après vérification par notre équipe. Modifiez vos critères ou revenez bientôt."
-                action={{ href: '/hire', label: 'Voir toutes les locations' }}
+                title={t('noVehiclesMatchTheseCriteria')}
+                description={t('newVehiclesAreAddedOnce')}
+                action={{ href: '/hire', label: t('seeAllRentals') }}
               />
             )
           ) : (
@@ -148,7 +158,7 @@ export default async function HirePage(props: { searchParams: Promise<RawHirePar
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
-                  Précédent
+                  {t('previous')}
                 </a>
               )}
               <div className="flex gap-1">
@@ -175,7 +185,7 @@ export default async function HirePage(props: { searchParams: Promise<RawHirePar
                   href={pageHref(page + 1)}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white hover:bg-slate-50 hover:border-slate-400 transition flex items-center gap-2"
                 >
-                  Suivant
+                  {t('next')}
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
@@ -188,13 +198,13 @@ export default async function HirePage(props: { searchParams: Promise<RawHirePar
         <section id="mettre-en-location" className="scroll-mt-20 border-t border-slate-200 bg-white">
           <div className="container-page grid gap-10 py-16 lg:grid-cols-12">
             <div className="lg:col-span-6">
-              <p className="eyebrow">Propriétaires et loueurs</p>
-              <h2 className="mt-3 text-2xl font-semibold text-brand-navy sm:text-3xl">Vous avez un véhicule à mettre en location ?</h2>
+              <p className="eyebrow">{t('ownersAndRentalCompanies')}</p>
+              <h2 className="mt-3 text-2xl font-semibold text-brand-navy sm:text-3xl">{t('doYouHaveAVehicle')}</h2>
               <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-600">
-                Laissez vos coordonnées : notre équipe vous rappelle pour vérifier le véhicule, fixer les conditions et publier l’annonce.
+                {t('leaveYourDetailsOurTeam')}
               </p>
               <ul className="mt-6 space-y-2.5 text-sm text-slate-700">
-                {['Vérification par notre équipe avant publication', 'Réservations suivies sur la plateforme', 'Frais annoncés à l’avance'].map((t) => (
+                {[t('reviewedByOurTeamBefore'), t('bookingsTrackedOnThePlatform'), t('feesStatedUpFront')].map((t) => (
                   <li key={t} className="flex items-center gap-2.5">
                     <svg className="h-4 w-4 shrink-0 text-brand-green" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
@@ -204,7 +214,7 @@ export default async function HirePage(props: { searchParams: Promise<RawHirePar
                 ))}
               </ul>
               <Link href="/rental-partners" className="mt-6 inline-flex text-sm font-medium text-brand-green hover:text-brand-green-dark">
-                Découvrir le programme loueurs →
+                {t('seeTheRentalPartnerProgramme')}
               </Link>
             </div>
             <div className="card p-6 lg:col-span-6">
@@ -213,7 +223,7 @@ export default async function HirePage(props: { searchParams: Promise<RawHirePar
                 source={source}
                 compact
                 campaignName={campaignName}
-                defaultInterest="Je veux mettre mon véhicule en location sur MotoPayee."
+                defaultInterest={t('iWouldLikeToRent')}
               />
             </div>
           </div>

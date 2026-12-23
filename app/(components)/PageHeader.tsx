@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import Link from '@/i18n/Link';
 
 type Crumb = { href: string; label: string };
@@ -22,12 +23,13 @@ export default function PageHeader({
   actions?: React.ReactNode;
   children?: React.ReactNode;
 }) {
+  const t = useTranslations('Shared');
   return (
     <div className="border-b border-slate-200 bg-white">
       <div className="container-page py-8 sm:py-10">
         {crumbs && crumbs.length > 0 && (
-          <nav aria-label="Fil d’Ariane" className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-            <Link href="/" className="hover:text-brand-navy">Accueil</Link>
+          <nav aria-label={t('breadcrumb')} className="mb-4 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+            <Link href="/" className="hover:text-brand-navy">{t('home')}</Link>
             {crumbs.map((c) => (
               <span key={c.href} className="flex items-center gap-1.5">
                 <span aria-hidden className="text-slate-300">/</span>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export default function FavouriteButton({ listingId, initialSaved, isAuthenticated }: Props) {
+  const t = useTranslations('Shared');
   const [saved, setSaved] = useState(initialSaved);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
@@ -45,7 +47,7 @@ export default function FavouriteButton({ listingId, initialSaved, isAuthenticat
     <button
       onClick={toggle}
       disabled={loading}
-      title={saved ? 'Retirer des favoris' : 'Sauvegarder'}
+      title={saved ? t('removeFromFavourites') : t('save')}
       className={`flex items-center gap-1.5 px-3 py-2 rounded-lg border text-sm font-medium transition ${
         saved
           ? 'bg-red-50 border-red-200 text-red-600 hover:bg-red-100'
@@ -65,7 +67,7 @@ export default function FavouriteButton({ listingId, initialSaved, isAuthenticat
           d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"
         />
       </svg>
-      {saved ? 'Sauvegardé' : 'Sauvegarder'}
+      {saved ? t('saved') : t('save')}
     </button>
   );
 }

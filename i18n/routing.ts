@@ -44,8 +44,12 @@ export function localizePath(path: string, locale: AppLocale): string {
  * Pages whose English is finished. Any other /en page still shows some French,
  * so middleware marks it noindex. Add a path here when its text is translated.
  */
-const ENGLISH_READY = ['/'];
+const ENGLISH_READY = [
+  '/', '/listings', '/hire', '/imports', '/imports/request', '/sell', '/apply', '/calculator', '/compare',
+  '/inspection', '/dealers', '/rental-partners', '/finance-partners', '/trust', '/login', '/register', '/forgot-password',
+];
+const ENGLISH_READY_DETAIL = /^\/(listings|hire|imports\/offers)\/[^/]+$/;
 
 export function isEnglishReady(path: string): boolean {
-  return ENGLISH_READY.includes(path);
+  return ENGLISH_READY.includes(path) || ENGLISH_READY_DETAIL.test(path);
 }
