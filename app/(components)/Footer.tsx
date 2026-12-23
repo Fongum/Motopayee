@@ -2,6 +2,7 @@ import Link from '@/i18n/Link';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { buildSupportUrl } from '@/lib/whatsapp';
+import { LEGAL_READY } from '@/lib/legal/details';
 
 const COLUMNS = [
   {
@@ -81,6 +82,12 @@ export default function Footer() {
 
         <div className="flex flex-col gap-3 border-t border-white/10 py-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
           <p>{t('rights', { year: String(new Date().getFullYear()) })}</p>
+          {LEGAL_READY && (
+            <p className="flex gap-5 text-slate-300">
+              <Link href="/privacy" className="hover:text-white">{t('privacy')}</Link>
+              <Link href="/terms" className="hover:text-white">{t('terms')}</Link>
+            </p>
+          )}
           <p>{t('place')}</p>
         </div>
       </div>

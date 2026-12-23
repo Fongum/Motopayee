@@ -85,7 +85,9 @@
     "tagline": "Buy, sell, rent and finance a vehicle in Cameroon — with reviewed listings and explained prices.",
     "whatsapp": "Message us on WhatsApp",
     "rights": "© {year} MotoPayee. All rights reserved.",
-    "place": "Vehicle marketplace · Cameroon"
+    "place": "Vehicle marketplace · Cameroon",
+    "privacy": "Privacy",
+    "terms": "Terms of use"
   },
   "Search": {
     "label": "What would you like to do?",
@@ -1933,5 +1935,15 @@
     "sentTitle": "We have received your request",
     "sentText": "Our team will contact you on {phone}.",
     "sendAnother": "Make another request"
+  },
+  "Legal": {
+    "draft": "Draft for review by a lawyer. This page is not published on the site.",
+    "toFill": "to fill in:",
+    "contents": "On this page",
+    "note": {
+      "request": "By sending this form, you agree that we may use this information to answer you. See our <privacy>Privacy</privacy> page.",
+      "account": "By creating an account, you accept the <terms>terms of use</terms> and the use of your data described on the <privacy>Privacy</privacy> page.",
+      "documents": "By uploading a document, you agree that we may use it to assess your application. The <privacy>Privacy</privacy> page says who can open it."
+    }
   }
 }

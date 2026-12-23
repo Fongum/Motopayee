@@ -14,7 +14,7 @@ export default function WhatsAppFloatingSupport() {
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => trackContact({ surface: 'support', channel: 'whatsapp' })}
-      className="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-[#25D366] text-white rounded-full shadow-lg hover:bg-[#1da851] hover:shadow-xl transition-all group"
+      className="fixed bottom-5 right-5 z-50 flex print:hidden items-center gap-2 bg-[#25D366] text-white rounded-full shadow-lg hover:bg-[#1da851] hover:shadow-xl transition-all group"
       title={t('whatsappHelpTitle')}
     >
       <div className="w-14 h-14 flex items-center justify-center">

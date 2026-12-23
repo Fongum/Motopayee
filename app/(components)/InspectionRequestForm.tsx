@@ -3,6 +3,7 @@
 import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
+import LegalNote from './LegalNote';
 
 interface InspectionRequestFormProps {
   listingId: string;
@@ -132,6 +133,7 @@ export default function InspectionRequestForm({
       >
         {state === 'submitting' ? t('sending') : t('requestInspection')}
       </button>
+      <LegalNote className="mt-3" />
     </form>
   );
 }
