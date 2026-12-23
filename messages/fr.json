@@ -1534,7 +1534,7 @@
     "youHaveNoFinancingApplications": "Vous n’avez pas encore de demande de financement.",
     "browseVehiclesEligibleForFinancing": "Parcourir les véhicules finançables →",
     "vehicle": "Véhicule",
-    "zone": "· Zone",
+    "zone": "· Zone {zone}",
     "mfiOfferChosen": "Offre IMF retenue",
     "other2": "{total, plural, one {# offre IMF reçue} other {# offres IMF reçues}}",
     "financedOn": "Financé le {value}",

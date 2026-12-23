@@ -100,7 +100,7 @@ export default async function ApplicationsPage() {
                     {listing && (
                       <p className="text-sm text-gray-500 mt-0.5">
                         {formatXAF(listing.asking_price, locale)}
-                        {t('zone')}{listing.zone}
+                        {' '}{t('zone', { zone: listing.zone })}
                       </p>
                     )}
                     {offers && (
