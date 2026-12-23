@@ -4,6 +4,7 @@ import {
   PAYMENT_RULES,
   checkPayable,
   isBuyerPayableType,
+  buyerPaymentState,
 } from './import-payment-types';
 
 describe('what a buyer may pay', () => {
@@ -93,5 +94,32 @@ describe('amounts', () => {
 
   it('refuses a non-numeric amount rather than charging NaN', () => {
     expect(checkPayable('purchase_balance', { status: 'deposit_paid', purchase_amount_due: 'abc' }).ok).toBe(false);
+  });
+});
+
+describe('buyerPaymentState', () => {
+  const paid = (payment_type: string) => [{ payment_type, status: 'successful' }];
+
+  it('opens the balance once the deposit is paid', () => {
+    // The form once checked the deposit stages for both types, so the balance
+    // could never be paid.
+    const payments = paid('reservation_deposit');
+    expect(buyerPaymentState('purchase_balance', 'deposit_paid', payments)).toBe('payable');
+    expect(buyerPaymentState('purchase_balance', 'purchase_authorized', payments)).toBe('payable');
+  });
+
+  it('stops asking once the balance is received, before staff move the order on', () => {
+    expect(buyerPaymentState('purchase_balance', 'deposit_paid', paid('purchase_balance'))).toBe('paid');
+  });
+
+  it('lets a buyer try again after a failed payment', () => {
+    const failed = [{ payment_type: 'purchase_balance', status: 'failed' }];
+    expect(buyerPaymentState('purchase_balance', 'deposit_paid', failed)).toBe('payable');
+  });
+
+  it('keeps the deposit to its own stages', () => {
+    expect(buyerPaymentState('reservation_deposit', 'deposit_pending', [])).toBe('payable');
+    expect(buyerPaymentState('reservation_deposit', 'purchased', [])).toBe('unavailable');
+    expect(buyerPaymentState('purchase_balance', 'deposit_pending', [])).toBe('unavailable');
   });
 });

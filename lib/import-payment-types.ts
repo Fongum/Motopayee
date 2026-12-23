@@ -54,6 +54,21 @@ export function isBuyerPayableType(value: unknown): value is BuyerPayableType {
   return typeof value === 'string' && (BUYER_PAYABLE_TYPES as readonly string[]).includes(value);
 }
 
+/**
+ * What the buyer's payment form should show for one payment type.
+ *
+ * Paying the balance does not move the order on by itself (staff do that), so
+ * the order status alone would keep asking for money already received.
+ */
+export function buyerPaymentState(
+  type: BuyerPayableType,
+  orderStatus: string,
+  payments: readonly { payment_type: string; status: string }[]
+): 'payable' | 'paid' | 'unavailable' {
+  if (payments.some((p) => p.payment_type === type && p.status === 'successful')) return 'paid';
+  return PAYMENT_RULES[type].allowedStatuses.includes(orderStatus) ? 'payable' : 'unavailable';
+}
+
 export interface OrderAmounts {
   status: string;
   reservation_deposit_amount?: number | string | null;
