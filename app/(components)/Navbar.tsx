@@ -105,7 +105,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between gap-6">
+        <div className="flex h-16 items-center justify-between gap-2 sm:gap-6">
           {/* Logo */}
           <Link href="/" className="flex shrink-0 items-center" aria-label={t('homeLabel')}>
             <Image
