@@ -1,3 +1,5 @@
+import { securityHeaders } from './lib/security-headers.mjs';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
@@ -10,6 +12,7 @@ const nextConfig = {
   },
   async headers() {
     return [
+      { source: '/:path*', headers: securityHeaders() },
       {
         source: '/sw.js',
         headers: [

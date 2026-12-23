@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
-import { reportError } from '@/lib/error-reporting';
 import { authenticateRequest } from '@/lib/auth/middleware';
 import { supabaseAdmin } from '@/lib/auth/server';
-import { isStaffRole } from '@/lib/auth/roles';
+import { canOpenImportDocuments } from '@/lib/document-access';
+import { openPrivateFile } from '@/lib/private-files.server';
 
 interface RouteParams {
   params: { id: string };
@@ -16,7 +16,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 
   const { data: document } = await supabaseAdmin
     .from('import_documents')
-    .select('id, order_id, storage_path, bucket')
+    .select('id, order_id, storage_path, bucket, uploader_id')
     .eq('id', params.id)
     .single();
 
@@ -24,31 +24,17 @@ export async function GET(request: Request, { params }: RouteParams) {
     return NextResponse.json({ error: 'Import document not found.' }, { status: 404 });
   }
 
-  let canAccess = isStaffRole(auth.user.role);
+  const { data: order } = await supabaseAdmin
+    .from('import_orders')
+    .select('buyer_id')
+    .eq('id', document.order_id)
+    .maybeSingle();
 
-  if (!canAccess) {
-    const { data: order } = await supabaseAdmin
-      .from('import_orders')
-      .select('buyer_id')
-      .eq('id', document.order_id)
-      .maybeSingle();
-
-    canAccess = order?.buyer_id === auth.user.id;
-  }
-
-  if (!canAccess) {
-    return NextResponse.json({ error: 'Access denied.' }, { status: 403 });
-  }
-
-  const { data: signedData, error } = await supabaseAdmin
-    .storage
-    .from(document.bucket)
-    .createSignedUrl(document.storage_path, 300);
-
-  if (error || !signedData) {
-    reportError('Failed to generate signed URL.', { source: 'api/import-documents/signed-url', cause: error });
-    return NextResponse.json({ error: 'Failed to generate signed URL.' }, { status: 500 });
-  }
-
-  return NextResponse.redirect(signedData.signedUrl);
+  return openPrivateFile({
+    user: auth.user,
+    allowed: canOpenImportDocuments(auth.user, order),
+    file: document,
+    table: 'import_documents',
+    meta: { order_id: document.order_id },
+  });
 }
