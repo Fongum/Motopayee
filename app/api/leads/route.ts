@@ -5,6 +5,7 @@ import { recordLeadActivity } from '@/lib/launch-lead-activities';
 import { isInboundLead } from '@/lib/inbound-response';
 import { notifyOpsCallbackRequested } from '@/lib/notifications';
 import { logFailure } from '@/lib/logger';
+import { VEHICLE_REQUEST_CAMPAIGN, isCallablePhone } from '@/lib/vehicle-request';
 import { z } from 'zod';
 
 const schema = z.object({
@@ -21,7 +22,20 @@ const schema = z.object({
   /** The vehicle this enquiry is about, when it came from a listing page. */
   listing_id: z.string().uuid().optional(),
   hire_listing_id: z.string().uuid().optional(),
+}).refine((lead) => lead.campaign_name !== VEHICLE_REQUEST_CAMPAIGN || isCallablePhone(lead.phone), {
+  message: 'A vehicle request needs a phone number to answer.',
+  path: ['phone'],
 });
+
+/** Text the ops team. A failed SMS must not fail the request: the lead is already saved. */
+function alertOps(leadId: string, lead: z.infer<typeof schema>) {
+  return notifyOpsCallbackRequested({
+    name: lead.name,
+    phone: lead.phone ?? null,
+    leadType: lead.lead_type,
+    vehicle: lead.interest ?? null,
+  }).catch((err) => logFailure('lead.ops_alert_failed', { leadId, err }));
+}
 
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
@@ -47,7 +61,11 @@ export async function POST(request: Request) {
     status: 'new',
   };
 
-  const existingLead = await findMatchingLaunchLead({ phoneKey, emailKey });
+  const inbound = isInboundLead({ lead_type: parsed.data.lead_type, source: parsed.data.source, status: 'new' });
+  const match = await findMatchingLaunchLead({ phoneKey, emailKey });
+  // Someone who bought before and asks again is a new request. Folded into the
+  // finished lead, it would never show up in the callback queue.
+  const existingLead = match && inbound && ['converted', 'closed'].includes(match.status) ? null : match;
   if (existingLead) {
     const updates = {
       lead_type: parsed.data.lead_type,
@@ -85,8 +103,12 @@ export async function POST(request: Request) {
       actorId: null,
       action: 'duplicate_submission',
       summary: `New ${parsed.data.source} submission matched existing lead`,
-      meta: { lead_type: parsed.data.lead_type, phone_key: phoneKey, email_key: emailKey },
+      meta: { lead_type: parsed.data.lead_type, phone_key: phoneKey, email_key: emailKey, previous_interest: existingLead.interest ?? null },
     });
+
+    // Sending the same form twice should not text the team twice.
+    const alreadyWaiting = existingLead.status === 'new' && (existingLead.interest ?? null) === updates.interest;
+    if (inbound && !alreadyWaiting) await alertOps(existingLead.id, parsed.data);
 
     return NextResponse.json({ lead: data, duplicate: true });
   }
@@ -110,16 +132,8 @@ export async function POST(request: Request) {
   });
 
   // The callback form promises a call back, so the ops team is told now rather
-  // than whenever someone next opens the dashboard. A failed SMS must not fail
-  // the request — the lead is already saved and visible in /admin/ops.
-  if (isInboundLead({ lead_type: parsed.data.lead_type, source: parsed.data.source, status: 'new' })) {
-    await notifyOpsCallbackRequested({
-      name: parsed.data.name,
-      phone: parsed.data.phone ?? null,
-      leadType: parsed.data.lead_type,
-      vehicle: parsed.data.interest ?? null,
-    }).catch((err) => logFailure('lead.ops_alert_failed', { leadId: data.id, err }));
-  }
+  // than whenever someone next opens the dashboard.
+  if (inbound) await alertOps(data.id, parsed.data);
 
   return NextResponse.json({ lead: data }, { status: 201 });
 }

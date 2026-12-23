@@ -155,19 +155,10 @@
     "notFoundText": "Cette page n’existe pas ou n’est plus disponible."
   },
   "Home": {
-    "heroEyebrow": "Marketplace automobile · Cameroun",
-    "heroTitle": "Votre prochain véhicule, acheté en confiance.",
-    "heroText": "Achetez, louez, vendez ou importez sur une seule plateforme. Des annonces revues, des prix expliqués, et un financement étudié par des IMF partenaires.",
+    "heroTitle": "Achetez, louez ou importez votre voiture au Cameroun.",
+    "heroText": "Dites-nous quelle voiture vous cherchez et votre budget. Notre équipe vous rappelle.",
     "heroImageAlt": "Véhicule aux couleurs de MotoPayee",
-    "heroPoints": {
-      "reviewed": "Annonces revues avant publication",
-      "value": "Estimation de valeur de marché",
-      "hire": "Location avec ou sans chauffeur",
-      "imports": "Import assisté depuis les USA"
-    },
-    "servicesEyebrow": "Une plateforme, cinq services",
-    "servicesTitle": "Tout le parcours automobile, au même endroit",
-    "discover": "Découvrir",
+    "servicesTitle": "Que voulez-vous faire ?",
     "services": {
       "buy": {
         "title": "Acheter",
@@ -193,23 +184,16 @@
     "latest": "Dernières annonces",
     "availableHire": "Disponibles à la location",
     "financeable": "Éligibles au financement",
-    "launchEyebrow": "Lancement",
-    "launchTitle": "Les premières annonces sont en cours de vérification",
-    "launchText": "Chaque véhicule est revu par notre équipe avant d’apparaître ici. Vous vendez un véhicule ou gérez une flotte ? Publiez dès maintenant et soyez parmi les premiers vendeurs visibles.",
     "publishListing": "Publier une annonce",
-    "requestImport": "Demander un import",
     "browseByMake": "Parcourir par marque",
-    "allListings": "Toutes les annonces",
-    "howEyebrow": "Comment ça marche",
-    "howTitle": "Un parcours clair, du début à la fin",
-    "howText": "Que vous achetiez, louiez ou vendiez, chaque étape est expliquée et suivie par notre équipe.",
+    "howTitle": "Comment ça marche",
     "steps": {
       "buy": {
         "title": "Acheter",
         "cta": "Voir les véhicules",
         "s1": "Choisissez parmi des annonces revues",
         "s2": "Vérifiez votre éligibilité au financement",
-        "s3": "Déposez vos documents — réponse sous 72 h"
+        "s3": "Déposez votre demande et vos documents en ligne"
       },
       "hire": {
         "title": "Louer",
@@ -226,32 +210,10 @@
         "s3": "Notre équipe revoit l’annonce puis la publie"
       }
     },
-    "teamImageAlt": "L’équipe MotoPayee au travail",
-    "trustEyebrow": "Pourquoi MotoPayee",
-    "trustTitle": "La confiance se construit à chaque étape",
+    "trustTitle": "Sachez ce qui a été vérifié",
     "trustText": "Nous disons clairement ce qui a été vérifié et ce qui ne l’a pas été. L’inspection et la vérification des documents ne sont pas systématiques : elles sont affichées sur les annonces concernées.",
     "trustLink": "Comprendre nos labels de confiance",
-    "assurances": {
-      "reviewed": {
-        "title": "Chaque annonce est revue",
-        "desc": "Notre équipe contrôle chaque annonce avant sa mise en ligne."
-      },
-      "price": {
-        "title": "Un prix expliqué",
-        "desc": "Une estimation de valeur de marché (MVE) accompagne les annonces."
-      },
-      "status": {
-        "title": "Des statuts affichés",
-        "desc": "Inspection et vérification des documents sont indiquées annonce par annonce."
-      },
-      "contact": {
-        "title": "Un interlocuteur",
-        "desc": "Une équipe joignable sur WhatsApp, du premier contact à la remise des clés."
-      }
-    },
-    "partnersEyebrow": "Professionnels",
-    "partnersTitle": "Développez votre activité avec MotoPayee",
-    "learnMore": "En savoir plus",
+    "partnersTitle": "Vous êtes un professionnel ?",
     "partners": {
       "dealers": {
         "title": "Concessionnaires",
@@ -266,10 +228,15 @@
         "desc": "Recevez des demandes de crédit auto déjà documentées."
       }
     },
-    "ctaTitle": "Prêt à trouver votre véhicule ?",
-    "ctaText": "Créez un compte gratuit pour enregistrer vos recherches et suivre vos demandes.",
     "ctaVehicles": "Voir les véhicules",
-    "ctaRegister": "Créer un compte"
+    "heroTextStock": "Notre équipe revoit chaque annonce avant de la publier. Vous ne trouvez pas votre voiture ? Dites-nous ce que vous cherchez.",
+    "ctaRequest": "Demander une voiture",
+    "ctaSell": "Vendre ma voiture",
+    "labelAlways": "Sur chaque annonce",
+    "labelWhenShown": "Seulement si l’annonce l’indique",
+    "sellTitle": "Vous vendez une voiture ?",
+    "sellText": "Ajoutez vos photos et votre prix. Notre équipe revoit l’annonce, puis la met en ligne.",
+    "requestTitleStock": "Vous n’avez pas trouvé ? Dites-nous ce que vous cherchez"
   },
   "Shared": {
     "call": "Appeler",
@@ -1041,13 +1008,26 @@
     "aTechnicalProblemIsStopping": "Un incident technique nous empêche de charger les véhicules. Réessayez dans un instant.",
     "noVehiclesMatchTheseCriteria": "Aucun véhicule ne correspond à ces critères",
     "raiseYourBudgetOrRemove": "Élargissez votre budget ou retirez un filtre pour voir plus d’annonces.",
-    "theFirstListingsAreBeing": "Les premières annonces sont en cours de vérification",
-    "ourTeamReviewsEachVehicle": "Chaque véhicule est revu par notre équipe avant d’être publié. Revenez bientôt, ou demandez un import depuis les États-Unis.",
     "previous": "Précédent",
     "next": "Suivant",
     "clearFilters": "Effacer les filtres",
-    "requestAnImport": "Demander un import",
-    "sellerTextNote": "Texte rédigé par le vendeur."
+    "sellerTextNote": "Texte rédigé par le vendeur.",
+    "noStockText": "Aucun véhicule n’est en vente pour le moment. Dites-nous ce que vous cherchez et notre équipe vous rappelle.",
+    "askInstead": "Dites-nous ce que vous cherchez",
+    "instead": {
+      "hire": {
+        "title": "Louer une voiture",
+        "text": "À la journée, à la semaine ou au mois, avec ou sans chauffeur."
+      },
+      "import": {
+        "title": "Importer des États-Unis",
+        "text": "Demandez un devis avec le transport et le dédouanement."
+      },
+      "sell": {
+        "title": "Vendre votre voiture",
+        "text": "Publiez votre annonce. Notre équipe la revoit avant la mise en ligne."
+      }
+    }
   },
   "LoginForm": {
     "loginFailed": "Connexion échouée.",
@@ -1924,5 +1904,34 @@
     "rowZone": "Zone non reconnue (A, B ou C) : {value}",
     "documentRefused": "Fichier non accepté. Envoyez un PDF, JPG ou PNG de 20 Mo maximum.",
     "mediaRefused": "Fichier non accepté. Envoyez une photo JPG, PNG ou WebP, ou une vidéo MP4 ou MOV, de 50 Mo maximum."
+  },
+  "VehicleRequest": {
+    "title": "Dites-nous quelle voiture vous cherchez",
+    "text": "Décrivez-la avec vos mots. Vous n’avez pas besoin de créer un compte.",
+    "nextTitle": "Ce qui se passe ensuite",
+    "next1": "Notre équipe vous appelle pour préciser votre besoin.",
+    "next2": "Si une voiture correspond, nous vous la présentons.",
+    "next3": "Sinon, vous pouvez <link>demander un devis d’import</link> depuis les États-Unis.",
+    "vehicle": "Quelle voiture cherchez-vous ?",
+    "vehicleExample": "Ex. : Toyota RAV4, 2015 ou plus récente, automatique",
+    "vehicleMissing": "Indiquez au moins une marque ou un type de voiture.",
+    "budget": "Budget maximum",
+    "budgetUnknown": "Je ne sais pas encore",
+    "budgetUpTo": "Jusqu’à {amount}",
+    "city": "Ville (facultatif)",
+    "name": "Votre nom",
+    "nameMissing": "Indiquez votre nom.",
+    "phone": "Numéro de téléphone",
+    "phoneMissing": "Indiquez un numéro complet, par exemple 6 70 00 00 00.",
+    "phoneUse": "Nous utilisons ce numéro pour répondre à votre demande. Elle ne vous engage à rien.",
+    "financing": "Je souhaite un financement",
+    "financingNote": "Sous réserve de l’accord d’une institution de microfinance partenaire.",
+    "send": "Envoyer ma demande",
+    "sending": "Envoi en cours…",
+    "notSent": "Votre demande n’est pas partie. Réessayez.",
+    "offline": "Pas de connexion. Votre demande n’est pas partie : vérifiez votre réseau, puis réessayez.",
+    "sentTitle": "Nous avons bien reçu votre demande",
+    "sentText": "Notre équipe vous contactera au {phone}.",
+    "sendAnother": "Faire une autre demande"
   }
 }

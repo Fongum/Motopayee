@@ -155,19 +155,10 @@
     "notFoundText": "This page doesn’t exist or is no longer available."
   },
   "Home": {
-    "heroEyebrow": "Vehicle marketplace · Cameroon",
-    "heroTitle": "Buy your next vehicle with confidence.",
-    "heroText": "Buy, rent, sell or import on a single platform. Reviewed listings, explained prices, and financing assessed by partner microfinance institutions.",
+    "heroTitle": "Buy, rent or import your car in Cameroon.",
+    "heroText": "Tell us which car you want and your budget. Our team will call you back.",
     "heroImageAlt": "Vehicle in MotoPayee colours",
-    "heroPoints": {
-      "reviewed": "Listings reviewed before they go live",
-      "value": "Market value estimate",
-      "hire": "Rental with or without a driver",
-      "imports": "Assisted import from the USA"
-    },
-    "servicesEyebrow": "One platform, five services",
-    "servicesTitle": "Everything for your vehicle, in one place",
-    "discover": "Find out more",
+    "servicesTitle": "What would you like to do?",
     "services": {
       "buy": {
         "title": "Buy",
@@ -193,23 +184,16 @@
     "latest": "Latest listings",
     "availableHire": "Available to rent",
     "financeable": "Eligible for financing",
-    "launchEyebrow": "Launch",
-    "launchTitle": "The first listings are being checked",
-    "launchText": "Our team reviews each vehicle listing before it appears here. Selling a vehicle or running a fleet? List now and be among the first sellers buyers see.",
     "publishListing": "Post a listing",
-    "requestImport": "Request an import",
     "browseByMake": "Browse by make",
-    "allListings": "All listings",
-    "howEyebrow": "How it works",
-    "howTitle": "A clear process, from start to finish",
-    "howText": "Whether you are buying, renting or selling, our team explains and follows up on each step.",
+    "howTitle": "How it works",
     "steps": {
       "buy": {
         "title": "Buy",
         "cta": "See the vehicles",
         "s1": "Choose from reviewed listings",
         "s2": "Check whether you qualify for financing",
-        "s3": "Submit your documents — reply within 72 hours"
+        "s3": "Send your application and documents online"
       },
       "hire": {
         "title": "Rent",
@@ -226,32 +210,10 @@
         "s3": "Our team reviews the listing, then publishes it"
       }
     },
-    "teamImageAlt": "The MotoPayee team at work",
-    "trustEyebrow": "Why MotoPayee",
-    "trustTitle": "Trust is built at every step",
+    "trustTitle": "Know what has been checked",
     "trustText": "We say clearly what has been checked and what has not. Inspections and document checks are not automatic: where they have been done, the listing says so.",
     "trustLink": "Understand our trust labels",
-    "assurances": {
-      "reviewed": {
-        "title": "Every listing is reviewed",
-        "desc": "Our team checks every listing before it goes live."
-      },
-      "price": {
-        "title": "A price explained",
-        "desc": "Listings come with a market value estimate (MVE)."
-      },
-      "status": {
-        "title": "Status on display",
-        "desc": "Inspection and document checks are shown listing by listing."
-      },
-      "contact": {
-        "title": "Someone to talk to",
-        "desc": "A team you can reach on WhatsApp, from first contact to handing over the keys."
-      }
-    },
-    "partnersEyebrow": "For business",
-    "partnersTitle": "Grow your business with MotoPayee",
-    "learnMore": "Learn more",
+    "partnersTitle": "Are you a professional?",
     "partners": {
       "dealers": {
         "title": "Dealers",
@@ -266,10 +228,15 @@
         "desc": "Receive vehicle loan applications with the documents already attached."
       }
     },
-    "ctaTitle": "Ready to find your vehicle?",
-    "ctaText": "Create a free account to save your searches and track your applications.",
     "ctaVehicles": "See the vehicles",
-    "ctaRegister": "Create account"
+    "heroTextStock": "Our team reviews every listing before it goes live. Can’t find your car? Tell us what you are looking for.",
+    "ctaRequest": "Request a car",
+    "ctaSell": "Sell my car",
+    "labelAlways": "On every listing",
+    "labelWhenShown": "Only when the listing shows it",
+    "sellTitle": "Selling a car?",
+    "sellText": "Add your photos and your price. Our team reviews the listing, then puts it online.",
+    "requestTitleStock": "Can’t find it? Tell us what you are looking for"
   },
   "Shared": {
     "call": "Call",
@@ -1041,13 +1008,26 @@
     "aTechnicalProblemIsStopping": "A technical problem is stopping us from loading vehicles. Please try again in a moment.",
     "noVehiclesMatchTheseCriteria": "No vehicles match these criteria",
     "raiseYourBudgetOrRemove": "Raise your budget or remove a filter to see more listings.",
-    "theFirstListingsAreBeing": "The first listings are being checked",
-    "ourTeamReviewsEachVehicle": "Our team reviews each vehicle listing before it is published. Come back soon, or request an import from the United States.",
     "previous": "Previous",
     "next": "Next",
     "clearFilters": "Clear filters",
-    "requestAnImport": "Request an import",
-    "sellerTextNote": "Written by the seller, shown as typed. It may be in French."
+    "sellerTextNote": "Written by the seller, shown as typed. It may be in French.",
+    "noStockText": "There are no vehicles for sale right now. Tell us what you are looking for and our team will call you back.",
+    "askInstead": "Tell us what you are looking for",
+    "instead": {
+      "hire": {
+        "title": "Rent a car",
+        "text": "By the day, week or month, with or without a driver."
+      },
+      "import": {
+        "title": "Import from the United States",
+        "text": "Ask for a quote with shipping and customs clearance."
+      },
+      "sell": {
+        "title": "Sell your car",
+        "text": "Post your listing. Our team reviews it before it goes live."
+      }
+    }
   },
   "LoginForm": {
     "loginFailed": "Login failed.",
@@ -1924,5 +1904,34 @@
     "rowZone": "Zone not recognised (A, B or C): {value}",
     "documentRefused": "File not accepted. Please send a PDF, JPG or PNG of up to 20 MB.",
     "mediaRefused": "File not accepted. Please send a JPG, PNG or WebP photo, or an MP4 or MOV video, of up to 50 MB."
+  },
+  "VehicleRequest": {
+    "title": "Tell us which car you are looking for",
+    "text": "Describe it in your own words. You do not need an account.",
+    "nextTitle": "What happens next",
+    "next1": "Our team calls you to understand what you need.",
+    "next2": "If a car matches, we show it to you.",
+    "next3": "If not, you can <link>ask for an import quote</link> from the United States.",
+    "vehicle": "Which car are you looking for?",
+    "vehicleExample": "E.g. Toyota RAV4, 2015 or newer, automatic",
+    "vehicleMissing": "Give at least a make or a type of car.",
+    "budget": "Maximum budget",
+    "budgetUnknown": "I don’t know yet",
+    "budgetUpTo": "Up to {amount}",
+    "city": "City (optional)",
+    "name": "Your name",
+    "nameMissing": "Enter your name.",
+    "phone": "Phone number",
+    "phoneMissing": "Enter a full number, for example 6 70 00 00 00.",
+    "phoneUse": "We use this number to answer your request. You are not committing to anything.",
+    "financing": "I would like financing",
+    "financingNote": "Subject to approval by a partner microfinance institution.",
+    "send": "Send my request",
+    "sending": "Sending…",
+    "notSent": "Your request was not sent. Please try again.",
+    "offline": "No connection. Your request was not sent: check your network, then try again.",
+    "sentTitle": "We have received your request",
+    "sentText": "Our team will contact you on {phone}.",
+    "sendAnother": "Make another request"
   }
 }

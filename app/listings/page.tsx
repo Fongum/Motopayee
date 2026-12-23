@@ -10,6 +10,8 @@ import ListingCard from '../(components)/ListingCard';
 import FilterChips from '../(components)/FilterChips';
 import PageHeader from '../(components)/PageHeader';
 import EmptyState from '../(components)/EmptyState';
+import VehicleRequest from '../(components)/VehicleRequest';
+import { requestFromSearch } from '@/lib/vehicle-request';
 import SearchFilters from './SearchFilters';
 import { supabaseAdmin } from '@/lib/auth/server';
 import { reportError } from '@/lib/error-reporting';
@@ -102,6 +104,10 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
   const totalPages = Math.ceil(total / LISTINGS_PAGE_SIZE);
   const hasFilters = Object.keys(CHIP_LABELS).some((k) => k !== 'sort' && searchParams[k]);
 
+  // Nothing is for sale at all, so there is nothing to filter either.
+  const noStock = !failed && total === 0 && !hasFilters;
+  const noMatch = !failed && total === 0 && hasFilters;
+
   // Build pagination href
   function pageHref(p: number) {
     const sp = new URLSearchParams(searchParams as Record<string, string>);
@@ -119,11 +125,28 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
           description={
             total > 0
               ? t('resultSummary', { total })
-              : t('listingsReviewedByMotopayeeEach')
+              : noStock ? t('noStockText') : t('listingsReviewedByMotopayeeEach')
           }
           actions={<Link href="/sell" className="btn-secondary">{t('sellAVehicle')}</Link>}
         />
 
+        {noStock && (
+          <>
+            <VehicleRequest />
+            <div className="container-page grid gap-8 py-14 sm:grid-cols-3">
+              {([['/hire', 'hire'], ['/imports', 'import'], ['/sell', 'sell']] as const).map(([href, key]) => (
+                <div key={key}>
+                  <h2 className="text-lg font-semibold text-brand-navy">
+                    <Link href={href} className="underline decoration-slate-300 underline-offset-4 hover:decoration-brand-green">{t(`instead.${key}.title`)}</Link>
+                  </h2>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{t(`instead.${key}.text`)}</p>
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        {!noStock && (
         <div className="container-page py-8">
           {/* Filters — wrapped in Suspense because SearchFilters uses useSearchParams */}
           <Suspense fallback={<div className="h-24 bg-white rounded-lg border border-slate-200 mb-6" />}>
@@ -143,17 +166,12 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
                 title={t('searchIsTemporarilyUnavailable')}
                 description={t('aTechnicalProblemIsStopping')}
               />
-            ) : hasFilters ? (
+            ) : (
               <EmptyState
+                compact
                 title={t('noVehiclesMatchTheseCriteria')}
                 description={t('raiseYourBudgetOrRemove')}
                 action={{ href: '/listings', label: t('clearFilters') }}
-              />
-            ) : (
-              <EmptyState
-                title={t('theFirstListingsAreBeing')}
-                description={t('ourTeamReviewsEachVehicle')}
-                action={{ href: '/imports/request', label: t('requestAnImport') }}
               />
             )
           ) : (
@@ -211,6 +229,10 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
             </div>
           )}
         </div>
+        )}
+
+        {/* A search that finds nothing becomes a request, already filled in. */}
+        {noMatch && <VehicleRequest key={JSON.stringify(searchParams)} title={t('askInstead')} request={requestFromSearch(params)} />}
       </main>
       <Footer />
     </>
