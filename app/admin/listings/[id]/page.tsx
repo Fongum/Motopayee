@@ -5,6 +5,7 @@ import { isAdminRole } from '@/lib/auth/roles';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import type { Inspection, Listing } from '@/lib/types';
+import { canOpenListingDocuments } from '@/lib/document-access';
 import { fetchDocumentsFor } from '@/lib/documents.server';
 import { DOCUMENT_STAFF_COLUMNS } from '@/lib/documents';
 
@@ -44,6 +45,7 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
 
   // Fetched separately: documents is polymorphic and cannot be embedded.
   listing.documents = await fetchDocumentsFor('listing', params.id, DOCUMENT_STAFF_COLUMNS) as unknown as typeof listing.documents;
+  const canOpenDocuments = canOpenListingDocuments(user, listing);
   const v = listing.vehicle;
   const latestInspection = (listing.inspections ?? []).length > 0
     ? [...(listing.inspections ?? [])].sort((a, b) => (
@@ -179,11 +181,13 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
                   )}
                 </div>
                 <div className="flex items-center gap-2">
-                  <SignedUrlButton docId={doc.id} />
+                  {canOpenDocuments
+                    ? <SignedUrlButton docId={doc.id} />
+                    : <span className="text-xs text-gray-400">Réservé aux personnes assignées</span>}
                   {/* documents.verified existed since migration 003 with nothing
                       to write it, so the policy's "Documents Checked" label could
                       never be earned. */}
-                  {!doc.verified && (
+                  {canOpenDocuments && !doc.verified && (
                     <form method="POST" action={`/api/admin/documents/${doc.id}/verify`}>
                       <button
                         type="submit"

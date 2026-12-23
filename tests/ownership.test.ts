@@ -245,7 +245,7 @@ describe('POST /api/applications/[id]/docs', () => {
   const load = () => import('@/app/api/applications/[id]/docs/route');
   const docBody = {
     doc_type: 'income_proof',
-    storage_path: 'docs/payslip.pdf',
+    storage_path: 'user-self/payslip.pdf',
     filename: 'payslip.pdf',
     content_type: 'application/pdf',
   };
