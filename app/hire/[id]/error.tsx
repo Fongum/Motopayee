@@ -5,7 +5,6 @@ import { useLocale } from 'next-intl';
 import { localizePath } from '@/i18n/routing';
 
 export default function HireError({
-  error,
   reset,
 }: {
   error: Error & { digest?: string };
@@ -23,7 +22,7 @@ export default function HireError({
         </div>
         <h1 className="text-xl font-bold text-slate-900 mb-2">{t('weCouldNotLoadThis')}</h1>
         <p className="text-sm text-slate-500 mb-6">
-          {error.message || t('somethingWentWrong')}
+          {t('somethingWentWrong')}
         </p>
         <div className="flex gap-3 justify-center">
           <button onClick={reset} className="bg-brand-navy text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-brand-navy-dark transition text-sm">

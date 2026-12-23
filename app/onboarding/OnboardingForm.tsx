@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -7,6 +8,7 @@ import { useUser } from '@/lib/auth/client';
 
 export default function OnboardingForm() {
   const t = useTranslations('OnboardingForm');
+  const apiError = useApiError();
   const CITIES: Record<string, string[]> = {
     A: ['Douala', 'Yaoundé', 'Limbé', 'Kribi'],
     B: ['Bafoussam', 'Bamenda', 'Ngaoundéré', 'Maroua', 'Bertoua', 'Ebolowa'],
@@ -38,7 +40,7 @@ export default function OnboardingForm() {
 
     if (!res.ok) {
       const data = await res.json();
-      setError(data.error ?? t('theUpdateFailed'));
+      setError(apiError(data.error, t('theUpdateFailed')));
       setSubmitting(false);
       return;
     }

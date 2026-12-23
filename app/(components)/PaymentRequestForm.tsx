@@ -1,5 +1,7 @@
 'use client';
 
+import { statusLabel } from '@/lib/status-label';
+import { useApiError } from '@/i18n/useApiError';
 import { useLocale, useTranslations } from 'next-intl';
 import { formatXAF } from '@/lib/format';
 import { useState } from 'react';
@@ -36,6 +38,8 @@ export default function PaymentRequestForm({
   existingPayments = [],
 }: Props) {
   const t = useTranslations('Shared');
+  const status = useTranslations('Status');
+  const apiError = useApiError();
   const locale = useLocale();
   const [provider, setProvider] = useState<'mtn_momo' | 'orange_money'>('mtn_momo');
   const [phone, setPhone] = useState(buyerPhone ?? '');
@@ -68,12 +72,14 @@ export default function PaymentRequestForm({
       });
       const data = await res.json();
       if (!res.ok) {
-        setMessage({ type: 'error', text: data.error ?? t('theRequestFailed') });
+        setMessage({ type: 'error', text: apiError(data.error, t('theRequestFailed')) });
       } else {
-        const instructions = data.payment?.meta?.instructions as string | undefined;
+        const reference = data.payment?.meta?.reference as string | undefined;
         setMessage({
           type: 'success',
-          text: instructions ?? t('requestSentReference', { id: data.payment?.id ?? '' }),
+          text: reference
+            ? t('orangeInstructions', { amount: formatXAF(data.payment.amount, locale), reference })
+            : t('requestSentReference', { id: data.payment?.id ?? '' }),
         });
         if (data.payment) setPayments(prev => [data.payment, ...prev]);
       }
@@ -118,7 +124,7 @@ export default function PaymentRequestForm({
                   </span>
                   <span className="text-slate-500 ml-2">{formatXAF(p.amount, locale)}</span>
                   <span className="text-slate-400 ml-2">
-                    · {p.payment_type.replace(/_/g, ' ')}
+                    · {statusLabel(status, 'paymentType', p.payment_type)}
                   </span>
                   <span className="text-slate-400 ml-2">· {p.phone}</span>
                 </div>
@@ -126,7 +132,7 @@ export default function PaymentRequestForm({
                   <span
                     className={`text-xs px-2 py-0.5 rounded-full ${STATUS_COLORS[p.status] ?? 'bg-slate-100 text-slate-600'}`}
                   >
-                    {p.status}
+                    {statusLabel(status, 'payment', p.status)}
                   </span>
                   {p.status === 'pending' && (
                     <button

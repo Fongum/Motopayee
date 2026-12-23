@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
@@ -41,6 +42,7 @@ const INITIAL_STATE: FormState = {
 
 export default function ImportRequestForm({ initialValues }: Props) {
   const t = useTranslations('ImportsForm');
+  const apiError = useApiError();
   const BODY_TYPES: Array<{ value: '' | ImportBodyType; label: string }> = [
     { value: '', label: t('anyBodyType') },
     { value: 'sedan', label: t('saloon') },
@@ -104,7 +106,7 @@ export default function ImportRequestForm({ initialValues }: Props) {
 
     const data = await response.json().catch(() => null);
     if (!response.ok) {
-      setError(data?.error ?? t('weCouldNotSendYour'));
+      setError(apiError(data?.error, t('weCouldNotSendYour')));
       setSubmitting(false);
       return;
     }

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 
@@ -9,6 +10,7 @@ interface Props {
 }
 
 export default function SavedSearchActions({ searchId, active }: Props) {
+  const t = useTranslations('AccountForm');
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -24,7 +26,7 @@ export default function SavedSearchActions({ searchId, active }: Props) {
   }
 
   async function remove() {
-    if (!confirm('Supprimer cette recherche ?')) return;
+    if (!confirm(t('deleteThisSearch'))) return;
     setLoading(true);
     await fetch(`/api/saved-searches/${searchId}`, { method: 'DELETE' });
     setLoading(false);
@@ -38,14 +40,14 @@ export default function SavedSearchActions({ searchId, active }: Props) {
         disabled={loading}
         className={`text-xs font-medium ${active ? 'text-amber-600' : 'text-green-600'} hover:underline disabled:opacity-50`}
       >
-        {active ? 'Désactiver' : 'Activer'}
+        {active ? t('turnOff') : t('turnOn')}
       </button>
       <button
         onClick={remove}
         disabled={loading}
         className="text-xs text-red-500 hover:underline disabled:opacity-50"
       >
-        Supprimer
+        {t('delete')}
       </button>
     </div>
   );

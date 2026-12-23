@@ -1,5 +1,8 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatXAF } from '@/lib/format';
 import { useState, useEffect } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
@@ -8,6 +11,9 @@ import type { Listing } from '@/lib/types';
 import Link from '@/i18n/Link';
 
 export default function NewApplicationPage() {
+  const t = useTranslations('AccountForm');
+  const apiError = useApiError();
+  const locale = useLocale();
   const router = useRouter();
   const searchParams = useSearchParams();
   const listingId = searchParams.get('listing');
@@ -45,7 +51,7 @@ export default function NewApplicationPage() {
 
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error ?? 'Erreur lors de la création.');
+      setError(apiError(data.error, t('weCouldNotCreateIt')));
       setSubmitting(false);
       return;
     }
@@ -53,35 +59,35 @@ export default function NewApplicationPage() {
     router.push(`/me/applications/${data.application.id}`);
   }
 
-  if (loading) return <div className="p-8 text-center text-gray-500">Chargement...</div>;
+  if (loading) return <div className="p-8 text-center text-gray-500">{t('loading')}</div>;
 
   return (
     <>
       <Navbar />
       <main className="max-w-2xl mx-auto px-4 py-12">
-        <h1 className="text-2xl font-bold text-gray-900 mb-6">Demander un financement</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-6">{t('applyForFinancing')}</h1>
 
         {!listingId ? (
           <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-red-700">
-            Aucun véhicule sélectionné. <Link href="/listings" className="underline">Choisir un véhicule</Link>
+            {t('noVehicleSelected')} <Link href="/listings" className="underline">{t('chooseAVehicle')}</Link>
           </div>
         ) : !listing ? (
           <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-red-700">
-            Ce véhicule n&apos;est plus disponible.
+            {t('thisVehicleIsNoLonger')}
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="bg-white border border-gray-200 rounded-2xl p-6">
-              <p className="text-sm text-gray-500 mb-1">Véhicule sélectionné</p>
+              <p className="text-sm text-gray-500 mb-1">{t('selectedVehicle')}</p>
               <p className="font-semibold text-gray-900">
-                {listing.vehicle ? `${listing.vehicle.year} ${listing.vehicle.make} ${listing.vehicle.model}` : 'Véhicule'}
+                {listing.vehicle ? `${listing.vehicle.year} ${listing.vehicle.make} ${listing.vehicle.model}` : t('vehicle')}
               </p>
               <p className="text-[#1a3a6b] font-bold mt-1">
-                {new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(listing.asking_price)}
+                {formatXAF(listing.asking_price, locale)}
               </p>
               {!listing.financeable && (
                 <div className="mt-3 text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-lg p-3">
-                  Ce véhicule n&apos;est pas marqué comme finançable. La demande sera soumise à examen manuel.
+                  {t('thisVehicleIsNotMarked')}
                 </div>
               )}
             </div>
@@ -95,7 +101,7 @@ export default function NewApplicationPage() {
               disabled={submitting}
               className="w-full bg-[#3d9e3d] text-white font-semibold py-3 rounded-xl hover:bg-[#2d8a2d] disabled:opacity-50 transition shadow-sm"
             >
-              {submitting ? 'Création...' : 'Créer ma demande'}
+              {submitting ? t('creating') : t('createMyApplication')}
             </button>
           </form>
         )}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 interface UploadResult {
@@ -10,6 +12,8 @@ interface UploadResult {
 }
 
 export default function BulkUploadForm() {
+  const t = useTranslations('AccountForm');
+  const apiError = useApiError();
   const [csv, setCsv] = useState('');
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<UploadResult | null>(null);
@@ -29,12 +33,12 @@ export default function BulkUploadForm() {
       });
       const data = await res.json();
       if (!res.ok) {
-        setError(data.error ?? 'Erreur lors du téléversement.');
+        setError(apiError(data.error, t('theUploadFailed')));
       } else {
         setResult(data);
       }
     } catch {
-      setError('Erreur réseau.');
+      setError(t('networkError2'));
     } finally {
       setLoading(false);
     }
@@ -44,7 +48,7 @@ export default function BulkUploadForm() {
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
         <label className="block text-sm font-medium text-slate-700 mb-2">
-          Données CSV
+          {t('csvData')}
         </label>
         <textarea
           value={csv}
@@ -67,28 +71,27 @@ export default function BulkUploadForm() {
         <div className="space-y-3">
           <div className="flex flex-wrap gap-3 text-sm">
             <span className="bg-green-50 text-green-700 font-semibold px-3 py-1.5 rounded-lg">
-              ✓ {result.created} annonce{result.created !== 1 ? 's' : ''} créée{result.created !== 1 ? 's' : ''}
+              {t('other3', { created: result.created })}
             </span>
             {result.errors.length > 0 && (
               <span className="bg-red-50 text-red-700 font-semibold px-3 py-1.5 rounded-lg">
-                {result.errors.length} erreur{result.errors.length !== 1 ? 's' : ''}
+                {t('other4', { errors: result.errors.length })}
               </span>
             )}
           </div>
           {result.errors.length > 0 && (
             <div className="bg-red-50 border border-red-100 rounded-lg p-4 space-y-1">
-              <p className="text-xs font-semibold text-red-700 mb-2">Lignes en erreur :</p>
+              <p className="text-xs font-semibold text-red-700 mb-2">{t('rowsWithErrors')}</p>
               {result.errors.map(err => (
                 <p key={err.row} className="text-xs text-red-600">
-                  Ligne {err.row} : {err.reason}
+                  {t('row', { row: err.row, reason: apiError(err.reason, t('theUploadFailed')) })}
                 </p>
               ))}
             </div>
           )}
           {result.created > 0 && (
             <p className="text-xs text-slate-500">
-              Les annonces créées ont le statut <em>brouillon</em>. Soumettez les documents de
-              propriété pour chaque annonce depuis votre tableau de bord.
+              {t('yourNewListingsAreSaved')} <em>{t('drafts2')}</em>{t('submitTheOwnershipDocumentsFor')}
             </p>
           )}
         </div>
@@ -99,7 +102,7 @@ export default function BulkUploadForm() {
         disabled={loading || !csv.trim()}
         className="w-full bg-brand-navy text-white text-sm font-semibold py-3 rounded-lg hover:bg-brand-navy-dark disabled:opacity-50"
       >
-        {loading ? 'Téléversement...' : 'Importer les annonces'}
+        {loading ? t('uploading') : t('uploadListings')}
       </button>
     </form>
   );

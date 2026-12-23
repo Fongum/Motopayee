@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { rowOrNull } from '@/lib/query-result';
 import { redirect, notFound } from 'next/navigation';
@@ -7,6 +8,7 @@ import ApplicationDetail from './ApplicationDetail';
 import type { FinancingApplication, MFIApplicationOffer } from '@/lib/types';
 
 export default async function ApplicationDetailPage(props: { params: Promise<{ id: string }> }) {
+  const t = await getTranslations('AccountPage');
   const params = await props.params;
   const user = await getCurrentUser();
   if (!user || user.role !== 'buyer') redirect(await localePath('/login'));
@@ -62,7 +64,7 @@ export default async function ApplicationDetailPage(props: { params: Promise<{ i
   return (
     <div>
       <Link href="/me/applications" className="text-sm font-medium text-[#1a3a6b] hover:text-[#3d9e3d] transition-colors mb-6 inline-block">
-        ← Retour aux demandes
+        {t('backToApplications')}
       </Link>
       <ApplicationDetail application={application} />
     </div>

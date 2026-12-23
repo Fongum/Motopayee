@@ -23,3 +23,7 @@ export function formatXAFShort(amount: number, locale: AppLocale): string {
 export function formatDate(value: string | Date, locale: AppLocale, options?: Intl.DateTimeFormatOptions): string {
   return new Date(value).toLocaleDateString(TAG[locale], { timeZone: 'Africa/Douala', ...options });
 }
+
+export function formatTime(value: string | Date, locale: AppLocale): string {
+  return new Date(value).toLocaleTimeString(TAG[locale], { timeZone: 'Africa/Douala', hour: '2-digit', minute: '2-digit' });
+}

@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
+import { formatDate, formatTime } from '@/lib/format';
 import { useState, useEffect, useRef } from 'react';
 
 interface Conversation {
@@ -20,6 +22,8 @@ interface Message {
 }
 
 export default function InboxClient({ conversations, currentUserId }: { conversations: Conversation[]; currentUserId: string }) {
+  const t = useTranslations('AccountForm');
+  const locale = useLocale();
   const [selected, setSelected] = useState<string | null>(conversations[0]?.id ?? null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [loading, setLoading] = useState(false);
@@ -73,10 +77,10 @@ export default function InboxClient({ conversations, currentUserId }: { conversa
       {/* Conversation list */}
       <div className="w-72 border-r border-gray-200 flex-shrink-0 overflow-y-auto">
         <div className="p-4 border-b border-gray-100">
-          <h1 className="font-bold text-gray-900">Messages</h1>
+          <h1 className="font-bold text-gray-900">{t('messages')}</h1>
         </div>
         {conversations.length === 0 ? (
-          <p className="text-sm text-gray-400 p-4">Aucune conversation.</p>
+          <p className="text-sm text-gray-400 p-4">{t('noConversations')}</p>
         ) : (
           conversations.map((c) => (
             <button
@@ -96,7 +100,7 @@ export default function InboxClient({ conversations, currentUserId }: { conversa
                 )}
               </div>
               <p className="text-[10px] text-gray-300 mt-1">
-                {new Date(c.last_message_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                {formatDate(c.last_message_at, locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}
               </p>
             </button>
           ))
@@ -107,16 +111,16 @@ export default function InboxClient({ conversations, currentUserId }: { conversa
       <div className="flex-1 flex flex-col">
         {!selected ? (
           <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
-            Sélectionnez une conversation
+            {t('chooseAConversation')}
           </div>
         ) : (
           <>
             {/* Messages */}
             <div className="flex-1 overflow-y-auto p-4 space-y-3">
               {loading ? (
-                <p className="text-sm text-gray-400 text-center">Chargement...</p>
+                <p className="text-sm text-gray-400 text-center">{t('loading')}</p>
               ) : messages.length === 0 ? (
-                <p className="text-sm text-gray-400 text-center">Aucun message. Commencez la conversation !</p>
+                <p className="text-sm text-gray-400 text-center">{t('noMessagesYetStartThe')}</p>
               ) : (
                 messages.map((m) => {
                   const isMine = m.sender_id === currentUserId;
@@ -128,7 +132,7 @@ export default function InboxClient({ conversations, currentUserId }: { conversa
                         )}
                         <p className="text-sm">{m.body}</p>
                         <p className={`text-[10px] mt-1 ${isMine ? 'text-white/50' : 'text-gray-400'}`}>
-                          {new Date(m.created_at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}
+                          {formatTime(m.created_at, locale)}
                         </p>
                       </div>
                     </div>
@@ -145,7 +149,7 @@ export default function InboxClient({ conversations, currentUserId }: { conversa
                 value={newMsg}
                 onChange={(e) => setNewMsg(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && send()}
-                placeholder="Écrivez un message..."
+                placeholder={t('writeAMessage')}
                 className="flex-1 border border-gray-300 rounded-xl px-4 py-2.5 text-sm focus:outline-none focus:border-[#3d9e3d]"
               />
               <button
@@ -153,7 +157,7 @@ export default function InboxClient({ conversations, currentUserId }: { conversa
                 disabled={sending || !newMsg.trim()}
                 className="bg-[#1a3a6b] text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-[#15305a] transition disabled:opacity-50 text-sm"
               >
-                Envoyer
+                {t('send')}
               </button>
             </div>
           </>

@@ -1,12 +1,17 @@
+import { getTranslations } from 'next-intl/server';
 import { redirect } from 'next/navigation';
 import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { Metadata } from 'next';
 import ReviewCard from '../../(components)/ReviewCard';
 
-export const metadata: Metadata = { title: 'Mes avis' };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('AccountPage');
+  return { title: t('myReviews') };
+}
 
 export default async function MyReviewsPage() {
+  const t = await getTranslations('AccountPage');
   const user = await getCurrentUser();
   if (!user) redirect(await localePath('/login'));
 
@@ -37,15 +42,15 @@ export default async function MyReviewsPage() {
 
   return (
     <div>
-      <h1 className="text-xl font-bold text-gray-900 mb-6">Mes avis</h1>
+      <h1 className="text-xl font-bold text-gray-900 mb-6">{t('myReviews')}</h1>
 
       {/* Reviews received */}
       <section className="mb-10">
         <h2 className="text-sm font-bold text-gray-500 uppercase mb-4">
-          Avis reçus ({receivedReviews.length})
+          {t('reviewsReceived', { receivedReviews: receivedReviews.length })}
         </h2>
         {receivedReviews.length === 0 ? (
-          <p className="text-sm text-gray-400">Aucun avis reçu.</p>
+          <p className="text-sm text-gray-400">{t('noReviewsReceived')}</p>
         ) : (
           <div className="space-y-3">
             {receivedReviews.map((r: Record<string, unknown>) => (
@@ -63,10 +68,10 @@ export default async function MyReviewsPage() {
       {/* Reviews given */}
       <section>
         <h2 className="text-sm font-bold text-gray-500 uppercase mb-4">
-          Avis donnés ({givenReviews.length})
+          {t('reviewsGiven', { givenReviews: givenReviews.length })}
         </h2>
         {givenReviews.length === 0 ? (
-          <p className="text-sm text-gray-400">Vous n&apos;avez pas encore laissé d&apos;avis.</p>
+          <p className="text-sm text-gray-400">{t('youHaveNotLeftAny')}</p>
         ) : (
           <div className="space-y-3">
             {givenReviews.map((r: Record<string, unknown>) => (

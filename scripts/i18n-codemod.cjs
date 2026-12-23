@@ -53,6 +53,8 @@ function processFile(file, ns) {
   const topOf = (n) => { while (n.parent !== sf) n = n.parent; return n; };
   const want = (node, what) => { const top = topOf(node); if (!need.has(top)) need.set(top, new Set()); need.get(top).add(what); };
   const where = (n) => `${file}:${sf.getLineAndCharacterOfPosition(n.getStart()).line + 1}`;
+  // Messages are trimmed, so " · Zone" after a price would lose its space.
+  const warnSpace = (n, text) => { if (/^\s+\S/.test(text)) manual.push(`${where(n)} starts with a space the message loses: "${text.trim().slice(0, 40)}"`); };
 
   const message = (node, text, args) => {
     if (!found.has(text)) found.set(text, where(node));
@@ -123,6 +125,7 @@ function processFile(file, ns) {
           else { const name = argName(c.expression, taken); args.push([name, c.expression]); raw += `{${name}}`; }
         }
         // A line break next to an expression is not a space in JSX.
+        if (literalOf(run[0]) !== null) warnSpace(run[0], raw.replace(/\u0001/g, ''));
         const text = decode(raw.replace(/\u0001/g, '')).replace(/[ \t]+/g, ' ').trim();
         if (looksLikeText(text.replace(/\{\w+\}/g, '').trim()) || LETTER.test(text.replace(/\{\w+\}/g, ''))) {
           const m = message(run[0], text, args.map(([n, e]) => [n, plan.text[text] ? render(e) : '']));
@@ -142,12 +145,12 @@ function processFile(file, ns) {
 
   function skipped(node) {
     for (let p = node.parent, c = node; p; c = p, p = p.parent) {
-      if (ts.isJsxAttribute(p)) return SKIP_ATTR.has(p.name.getText(sf)) || p.name.getText(sf).startsWith('data-');
+      if (ts.isJsxAttribute(p)) return (SKIP_ATTR.has(p.name.getText(sf)) && !(p.name.getText(sf) === 'action' && c !== node && node.parent !== c)) || p.name.getText(sf).startsWith('data-');
       if (ts.isPropertyAssignment(p)) { if (p.name === c) return true; if (SKIP_PROP.has(p.name.getText(sf).replace(/['"]/g, ''))) return true; }
       if (ts.isImportDeclaration(p) || ts.isExportDeclaration(p) || ts.isTypeNode(p) || ts.isLiteralTypeNode(p) || ts.isCaseClause(p) || ts.isExternalModuleReference(p)) return true;
       if (ts.isElementAccessExpression(p) && p.argumentExpression === c) return true;
       if (ts.isBinaryExpression(p) && /^[!=<>]=/.test(p.operatorToken.getText(sf)) ) return true;
-      if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && p.expression !== c) { const f = p.expression; const n = ts.isPropertyAccessExpression(f) ? f.name.text : f.getText(sf); if (SKIP_CALL.has(n)) return true; }
+      if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && p.expression !== c) { const f = p.expression; const n = ts.isPropertyAccessExpression(f) ? f.name.text : f.getText(sf); if (SKIP_CALL.has(n) && !(n === 'push' && c !== node)) return true; }
       if (ts.isExpressionStatement(p) && p.parent === sf) return true;
       if (ts.isJsxElement(p) || ts.isJsxExpression(p) && !ts.isJsxAttribute(p.parent)) return false;
       if (ts.isFunctionLike(p) || ts.isVariableStatement(p)) return false;
@@ -158,6 +161,7 @@ function processFile(file, ns) {
   function rewrite(node) {
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       if (!looksLikeText(node.text) || looksLikeClasses(node.text) || skipped(node)) return src.slice(node.getStart(sf), node.end);
+      warnSpace(node, node.text);
       const m = message(node, squash(node.text), []);
       if (!m) return src.slice(node.getStart(sf), node.end);
       return ts.isJsxAttribute(node.parent) ? `{${m}}` : m;
@@ -165,6 +169,7 @@ function processFile(file, ns) {
     if (ts.isTemplateExpression(node)) {
       const lit = [node.head.text, ...node.templateSpans.map((s) => s.literal.text)].join(' ');
       if (!skipped(node) && looksLikeText(lit.trim()) && !looksLikeClasses(lit) && !/^\s*\/|https?:|[?&]\w+=/.test(node.head.text)) {
+        warnSpace(node, node.head.text);
         const taken = new Set(), args = []; let text = node.head.text;
         for (const s of node.templateSpans) { const n = argName(s.expression, taken); args.push([n, s.expression]); text += `{${n}}${s.literal.text}`; }
         text = squash(text);
@@ -179,9 +184,13 @@ function processFile(file, ns) {
       const isDate = /new Date|[dD]ate|_at\b/.test(obj.getText(sf));
       if (ts.isNewExpression(obj) && obj.arguments?.length === 1) obj = obj.arguments[0];
       if (ts.isParenthesizedExpression(obj)) obj = obj.expression;
+      if (fn === 'toLocaleTimeString') { want(node, 'locale'); want(node, 'formatTime'); return `formatTime(${render(obj)}, locale)`; }
       if (fn === 'toLocaleDateString') { want(node, 'locale'); want(node, 'formatDate'); return `formatDate(${render(obj)}, locale${rest})`; }
       if (fn === 'toLocaleString' && !isDate) { want(node, 'locale'); want(node, 'formatNumber'); return `formatNumber(${render(obj)}, locale${rest})`; }
       manual.push(`${where(node)} ${node.getText(sf).slice(0, 80)}`);
+    }
+    if (ts.isCallExpression(node) && ts.isPropertyAccessExpression(node.expression) && node.expression.name.text === 'format' && /^new Intl\.NumberFormat\('fr-\w+',[\s\S]*'XAF'/.test(node.expression.expression.getText(sf))) {
+      want(node, 'locale'); want(node, 'formatXAF'); return `formatXAF(${render(node.arguments[0])}, locale)`;
     }
     if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'formatXAF' && node.arguments.length === 1 && localFormat) {
       want(node, 'locale'); want(node, 'formatXAF'); return `formatXAF(${render(node.arguments[0])}, locale)`;
@@ -213,7 +222,7 @@ function processFile(file, ns) {
     for (let grew = true; grew;) { grew = false; for (const m of moving) if (!mine.includes(m) && refs(text, nameOf(m.s))) { mine.push(m); text += m.code; grew = true; } }
     const wants = new Set([...(need.get(p.s) ?? []), ...mine.flatMap((m) => [...(need.get(m.s) ?? [])])]);
     if (!wants.size) continue;
-    ['formatDate', 'formatNumber', 'formatXAF'].forEach((f) => wants.has(f) && imports.add(f));
+    ['formatDate', 'formatNumber', 'formatTime', 'formatXAF'].forEach((f) => wants.has(f) && imports.add(f));
     if (isMeta(p) && wants.has('t')) {
       const init = p.code.replace(/^export const metadata(: Metadata)? = /, '').replace(/;\s*$/, '');
       imports.add('getTranslations');
@@ -245,9 +254,9 @@ function processFile(file, ns) {
   }
   out += src.slice(stmts[stmts.length - 1].end);
   const add = [];
-  const have = (n) => new RegExp(`import[^;]*\\b${n}\\b[^;]*;`).test(out);
+  const have = (n) => new RegExp(`^import[^;]*\\b${n}\\b[^;]*;`, 'm').test(out);
   const pick = (names) => names.filter((n) => imports.has(n) && !have(n));
-  const c1 = pick(['useLocale', 'useTranslations']), c2 = pick(['getLocale', 'getTranslations']), c3 = pick(['formatDate', 'formatNumber', 'formatXAF']);
+  const c1 = pick(['useLocale', 'useTranslations']), c2 = pick(['getLocale', 'getTranslations']), c3 = pick(['formatDate', 'formatNumber', 'formatTime', 'formatXAF']);
   if (c1.length) add.push(`import { ${c1.join(', ')} } from 'next-intl';`);
   if (c2.length) add.push(`import { ${c2.join(', ')} } from 'next-intl/server';`);
   if (c3.length) add.push(`import { ${c3.join(', ')} } from '@/lib/format';`);

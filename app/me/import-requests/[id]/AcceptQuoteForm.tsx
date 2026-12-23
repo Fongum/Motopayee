@@ -1,5 +1,8 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatXAF } from '@/lib/format';
 import { useState } from 'react';
 import { useRouter } from '@/i18n/navigation';
 
@@ -8,15 +11,10 @@ type Props = {
   reservationDepositAmount: number;
 };
 
-function formatXAF(value: number) {
-  return new Intl.NumberFormat('fr-CM', {
-    style: 'currency',
-    currency: 'XAF',
-    maximumFractionDigits: 0,
-  }).format(value);
-}
-
 export default function AcceptQuoteForm({ quoteId, reservationDepositAmount }: Props) {
+  const t = useTranslations('AccountForm');
+  const apiError = useApiError();
+  const locale = useLocale();
   const router = useRouter();
   const [clearingMode, setClearingMode] = useState<'self_clear' | 'broker_assist'>('self_clear');
   const [destinationPort, setDestinationPort] = useState('Douala');
@@ -44,7 +42,7 @@ export default function AcceptQuoteForm({ quoteId, reservationDepositAmount }: P
 
     const data = await response.json().catch(() => null);
     if (!response.ok) {
-      setError(data?.error ?? 'Unable to accept quote.');
+      setError(apiError(data?.error, t('weCouldNotAcceptThe')));
       setSubmitting(false);
       return;
     }
@@ -56,13 +54,13 @@ export default function AcceptQuoteForm({ quoteId, reservationDepositAmount }: P
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="rounded-2xl border border-blue-100 bg-blue-50 px-5 py-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">Reservation deposit</p>
-        <p className="mt-1 text-2xl font-bold text-[#1a3a6b]">{formatXAF(reservationDepositAmount)}</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-blue-700">{t('reservationDeposit')}</p>
+        <p className="mt-1 text-2xl font-bold text-[#1a3a6b]">{formatXAF(reservationDepositAmount, locale)}</p>
       </div>
 
       <div>
         <label htmlFor="clearingMode" className="mb-2 block text-sm font-medium text-gray-700">
-          Clearing mode
+          {t('customsClearance')}
         </label>
         <select
           id="clearingMode"
@@ -70,15 +68,15 @@ export default function AcceptQuoteForm({ quoteId, reservationDepositAmount }: P
           onChange={(event) => setClearingMode(event.target.value as 'self_clear' | 'broker_assist')}
           className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-[#1a3a6b] focus:outline-none"
         >
-          <option value="self_clear">Buyer handles clearing</option>
-          <option value="broker_assist">Broker assist</option>
+          <option value="self_clear">{t('iWillHandleCustomsClearance')}</option>
+          <option value="broker_assist">{t('withHelpFromAClearing')}</option>
         </select>
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
         <div>
           <label htmlFor="destinationPort" className="mb-2 block text-sm font-medium text-gray-700">
-            Destination port
+            {t('destinationPort')}
           </label>
           <input
             id="destinationPort"
@@ -89,13 +87,13 @@ export default function AcceptQuoteForm({ quoteId, reservationDepositAmount }: P
         </div>
         <div>
           <label htmlFor="destinationCity" className="mb-2 block text-sm font-medium text-gray-700">
-            Destination city
+            {t('destinationCity')}
           </label>
           <input
             id="destinationCity"
             value={destinationCity}
             onChange={(event) => setDestinationCity(event.target.value)}
-            placeholder="Douala / Yaounde / Bafoussam"
+            placeholder={t('doualaYaoundeBafoussam')}
             className="w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-[#1a3a6b] focus:outline-none"
           />
         </div>
@@ -109,7 +107,7 @@ export default function AcceptQuoteForm({ quoteId, reservationDepositAmount }: P
           className="mt-1"
         />
         <span className="text-sm leading-6 text-gray-600">
-          I understand that MotoPayee will only proceed after the reservation deposit is confirmed and that customs and port charges remain estimates until final processing.
+          {t('iUnderstandThatMotopayeeWill')}
         </span>
       </label>
 
@@ -124,7 +122,7 @@ export default function AcceptQuoteForm({ quoteId, reservationDepositAmount }: P
         disabled={submitting || !acknowledgeTerms}
         className="inline-flex rounded-xl bg-[#1a3a6b] px-5 py-3 text-sm font-semibold text-white hover:bg-[#132b50] disabled:opacity-60"
       >
-        {submitting ? 'Accepting...' : 'Accept quote'}
+        {submitting ? t('accepting') : t('acceptQuote')}
       </button>
     </form>
   );

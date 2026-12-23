@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Link from '@/i18n/Link';
@@ -12,6 +13,7 @@ const ROLE_VALUES = ['buyer', 'seller_individual', 'seller_dealer', 'mfi_partner
 
 export default function RegisterForm() {
   const t = useTranslations('RegisterForm');
+  const apiError = useApiError();
   const ROLES: { value: Role; label: string }[] = [
     { value: 'buyer', label: t('buyerIWantToFinance') },
     { value: 'seller_individual', label: t('privateSellerIWantTo') },
@@ -51,7 +53,7 @@ export default function RegisterForm() {
 
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error ?? t('signupFailed'));
+      setError(apiError(data.error, t('signupFailed')));
       setLoading(false);
       return;
     }

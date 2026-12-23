@@ -1,5 +1,6 @@
 'use client';
 
+import { useApiError } from '@/i18n/useApiError';
 import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import StarInput from './StarInput';
@@ -12,6 +13,7 @@ interface Props {
 
 export default function ReviewForm({ entityType, entityId, reviewedId }: Props) {
   const t = useTranslations('Shared');
+  const apiError = useApiError();
   const [rating, setRating] = useState(0);
   const [title, setTitle] = useState('');
   const [comment, setComment] = useState('');
@@ -38,7 +40,7 @@ export default function ReviewForm({ entityType, entityId, reviewedId }: Props) 
       setSuccess(true);
     } else {
       const data = await res.json().catch(() => ({}));
-      setError(data.error ?? t('somethingWentWrong'));
+      setError(apiError(data.error, t('somethingWentWrong')));
     }
     setLoading(false);
   }
