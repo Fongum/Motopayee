@@ -1,0 +1,210 @@
+{
+  "Meta": {
+    "title": "MotoPayee — Buy, sell and finance your vehicle in Cameroon",
+    "description": "Cameroon's vehicle marketplace. Listings reviewed by MotoPayee, clear prices, and financing subject to approval by our partner microfinance institutions.",
+    "ogTitle": "MotoPayee — Cameroon's vehicle marketplace",
+    "ogDescription": "Buy, sell and finance your vehicle in Cameroon: reviewed listings, explained prices, and financing subject to approval by our partner microfinance institutions."
+  },
+  "Common": {
+    "zone": "Zone {zone}",
+    "vehicle": "Vehicle",
+    "seeAll": "See all",
+    "previous": "Previous",
+    "next": "Next",
+    "retry": "Try again",
+    "home": "Home",
+    "close": "Close",
+    "reference": "Reference: {reference}",
+    "whatsappHelp": "WhatsApp help",
+    "whatsappHelpTitle": "Get help on WhatsApp",
+    "whatsappMessage": "Hello MotoPayee, I need some help."
+  },
+  "Nav": {
+    "homeLabel": "MotoPayee — home",
+    "mainLabel": "Main navigation",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "language": "Language",
+    "buy": "Buy",
+    "hire": "Rent",
+    "sell": "Sell",
+    "finance": "Financing",
+    "imports": "US imports",
+    "services": "Services",
+    "messages": "Messages",
+    "login": "Log in",
+    "logout": "Log out",
+    "register": "Create account",
+    "myApplications": "My applications",
+    "myListings": "My listings",
+    "mfiApplications": "MFI applications",
+    "myInspections": "My inspections",
+    "dashboard": "Dashboard",
+    "more": {
+      "calculator": { "label": "Price estimator", "desc": "Estimate what a vehicle is worth" },
+      "inspection": { "label": "Inspection", "desc": "Have it inspected before you buy" },
+      "trust": { "label": "Trust labels", "desc": "What our badges mean" },
+      "dealers": { "label": "Dealers", "desc": "Our programme for professional sellers" },
+      "rentalPartners": { "label": "Rental companies", "desc": "Put your fleet up for rent" },
+      "financePartners": { "label": "Partner MFIs", "desc": "Vehicle financing" }
+    }
+  },
+  "Footer": {
+    "marketplace": "Marketplace",
+    "services": "Services",
+    "professionals": "For business",
+    "buy": "Buy a vehicle",
+    "hire": "Rent a vehicle",
+    "sell": "Sell a vehicle",
+    "imports": "Import from the United States",
+    "finance": "Financing",
+    "calculator": "Price estimator",
+    "inspection": "Inspection",
+    "trust": "Trust labels",
+    "dealers": "Dealers",
+    "rentalPartners": "Rental companies",
+    "financePartners": "Partner MFIs",
+    "tagline": "Buy, sell, rent and finance a vehicle in Cameroon — with reviewed listings and explained prices.",
+    "whatsapp": "Message us on WhatsApp",
+    "rights": "© {year} MotoPayee. All rights reserved.",
+    "place": "Vehicle marketplace · Cameroon"
+  },
+  "Search": {
+    "label": "What would you like to do?",
+    "tabs": { "buy": "Buy", "hire": "Rent", "finance": "Finance", "import": "Import", "sell": "Sell" },
+    "make": "Make",
+    "allMakes": "All makes",
+    "zone": "Zone",
+    "allZones": "All zones",
+    "zoneA": "Zone A — Major cities",
+    "zoneB": "Zone B — Secondary towns",
+    "zoneC": "Zone C — Rural",
+    "budget": "Budget",
+    "budgetPerDay": "Budget per day",
+    "noLimit": "No limit",
+    "upTo": "Up to {amount}",
+    "submit": "Search",
+    "city": "City",
+    "cityPlaceholder": "e.g. Douala",
+    "hireType": "Rental type",
+    "anyDriver": "With or without a driver",
+    "selfDrive": "Self-drive",
+    "withDriver": "With a driver",
+    "financeText": "Estimate your monthly payment, then send your application to our partner microfinance institutions. The financing decision is theirs.",
+    "financeApply": "Apply for financing",
+    "financeSimulate": "Estimate a monthly payment",
+    "importText": "Assisted import from US auctions: detailed quote, shipment tracking and customs clearance.",
+    "importQuote": "Request a quote",
+    "importOffers": "See the offers",
+    "sellText": "List your vehicle with a price estimate, or put it up for rent.",
+    "sellVehicle": "Sell my vehicle",
+    "sellHire": "Rent it out"
+  },
+  "Carousel": {
+    "forYou": "For you",
+    "recommendations": "Recommendations",
+    "financeable": "Eligible for financing",
+    "available": "Available",
+    "perDay": "/day",
+    "hireType": { "self_drive": "Self-drive", "with_driver": "With driver", "both": "Both" }
+  },
+  "Compare": {
+    "clear": "Clear",
+    "compare": "Compare ({count})",
+    "remove": "Remove {vehicle}"
+  },
+  "Install": {
+    "title": "Install MotoPayee",
+    "text": "Quick access from your home screen",
+    "action": "Install"
+  },
+  "Errors": {
+    "title": "Something went wrong",
+    "text": "That didn’t go as planned. Try again, or contact us if the problem continues.",
+    "offlineTitle": "You’re offline",
+    "offlineText": "Check your internet connection and try again.",
+    "notFoundTitle": "Page not found",
+    "notFoundText": "This page doesn’t exist or is no longer available."
+  },
+  "Home": {
+    "heroEyebrow": "Vehicle marketplace · Cameroon",
+    "heroTitle": "Buy your next vehicle with confidence.",
+    "heroText": "Buy, rent, sell or import on a single platform. Reviewed listings, explained prices, and financing assessed by partner microfinance institutions.",
+    "heroImageAlt": "Vehicle in MotoPayee colours",
+    "heroPoints": {
+      "reviewed": "Listings reviewed before they go live",
+      "value": "Market value estimate",
+      "hire": "Rental with or without a driver",
+      "imports": "Assisted import from the USA"
+    },
+    "servicesEyebrow": "One platform, five services",
+    "servicesTitle": "Everything for your vehicle, in one place",
+    "discover": "Find out more",
+    "services": {
+      "buy": { "title": "Buy", "desc": "Listings reviewed before they go live, with a price estimate." },
+      "hire": { "title": "Rent", "desc": "By the day, week or month — with or without a driver." },
+      "sell": { "title": "Sell", "desc": "List your vehicle with an estimated market value." },
+      "finance": { "title": "Finance", "desc": "Estimate a monthly payment and apply to partner microfinance institutions." },
+      "imports": { "title": "Import", "desc": "Assisted import from the United States: quote, shipping, customs clearance." }
+    },
+    "latest": "Latest listings",
+    "availableHire": "Available to rent",
+    "financeable": "Eligible for financing",
+    "launchEyebrow": "Launch",
+    "launchTitle": "The first listings are being checked",
+    "launchText": "Our team reviews each vehicle listing before it appears here. Selling a vehicle or running a fleet? List now and be among the first sellers buyers see.",
+    "publishListing": "Post a listing",
+    "requestImport": "Request an import",
+    "browseByMake": "Browse by make",
+    "allListings": "All listings",
+    "howEyebrow": "How it works",
+    "howTitle": "A clear process, from start to finish",
+    "howText": "Whether you are buying, renting or selling, our team explains and follows up on each step.",
+    "steps": {
+      "buy": {
+        "title": "Buy",
+        "cta": "See the vehicles",
+        "s1": "Choose from reviewed listings",
+        "s2": "Check whether you qualify for financing",
+        "s3": "Submit your documents — reply within 72 hours"
+      },
+      "hire": {
+        "title": "Rent",
+        "cta": "See the rentals",
+        "s1": "Find a vehicle available in your city",
+        "s2": "Choose your dates, with or without a driver",
+        "s3": "Book online and collect the vehicle"
+      },
+      "sell": {
+        "title": "Sell",
+        "cta": "Post a listing",
+        "s1": "Describe your vehicle and add photos",
+        "s2": "Get a market value estimate",
+        "s3": "Our team reviews the listing, then publishes it"
+      }
+    },
+    "teamImageAlt": "The MotoPayee team at work",
+    "trustEyebrow": "Why MotoPayee",
+    "trustTitle": "Trust is built at every step",
+    "trustText": "We say clearly what has been checked and what has not. Inspections and document checks are not automatic: where they have been done, the listing says so.",
+    "trustLink": "Understand our trust labels",
+    "assurances": {
+      "reviewed": { "title": "Every listing is reviewed", "desc": "Our team checks every listing before it goes live." },
+      "price": { "title": "A price explained", "desc": "Listings come with a market value estimate (MVE)." },
+      "status": { "title": "Status on display", "desc": "Inspection and document checks are shown listing by listing." },
+      "contact": { "title": "Someone to talk to", "desc": "A team you can reach on WhatsApp, from first contact to handing over the keys." }
+    },
+    "partnersEyebrow": "For business",
+    "partnersTitle": "Grow your business with MotoPayee",
+    "learnMore": "Learn more",
+    "partners": {
+      "dealers": { "title": "Dealers", "desc": "List your stock and receive enquiries that our team follows up." },
+      "rental": { "title": "Rental companies", "desc": "Put your fleet up for rent and manage bookings online." },
+      "finance": { "title": "Microfinance institutions", "desc": "Receive vehicle loan applications with the documents already attached." }
+    },
+    "ctaTitle": "Ready to find your vehicle?",
+    "ctaText": "Create a free account to save your searches and track your applications.",
+    "ctaVehicles": "See the vehicles",
+    "ctaRegister": "Create account"
+  }
+}

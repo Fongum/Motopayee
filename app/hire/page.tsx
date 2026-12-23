@@ -6,7 +6,7 @@ import HireCard from '../(components)/HireCard';
 import FilterChips from '../(components)/FilterChips';
 import PageHeader from '../(components)/PageHeader';
 import EmptyState from '../(components)/EmptyState';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import HireSearchFilters from './SearchFilters';
 import { supabaseAdmin } from '@/lib/auth/server';
 import { reportError } from '@/lib/error-reporting';

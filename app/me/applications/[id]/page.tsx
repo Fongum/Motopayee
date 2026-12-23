@@ -1,14 +1,15 @@
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { rowOrNull } from '@/lib/query-result';
 import { redirect, notFound } from 'next/navigation';
-import Link from 'next/link';
+import { localePath } from '@/i18n/server';
+import Link from '@/i18n/Link';
 import ApplicationDetail from './ApplicationDetail';
 import type { FinancingApplication, MFIApplicationOffer } from '@/lib/types';
 
 export default async function ApplicationDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const user = await getCurrentUser();
-  if (!user || user.role !== 'buyer') redirect('/login');
+  if (!user || user.role !== 'buyer') redirect(await localePath('/login'));
 
   const [appResult, { data: documentsData }, { data: offersData }] = await Promise.all([
     // ApplicationDetail is a client component, so every column selected here is

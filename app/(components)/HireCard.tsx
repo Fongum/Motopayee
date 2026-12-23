@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { SITE_URL } from '@/lib/site';
 import type { HireListing } from '@/lib/types';
 import WhatsAppShareButton from './WhatsAppShareButton';

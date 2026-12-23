@@ -1,5 +1,6 @@
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
+import { localePath } from '@/i18n/server';
+import Link from '@/i18n/Link';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { shapeHireMedia } from '@/lib/hire-query';
 import type { HireQuery } from '@/lib/hire-query';
@@ -27,7 +28,7 @@ const AVAIL_FR: Record<string, string> = {
 
 export default async function MyHireListingsPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) redirect(await localePath('/login'));
 
   const query = supabaseAdmin
     .from('hire_listings')

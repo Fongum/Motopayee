@@ -1,10 +1,12 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { buildSupportUrl } from '@/lib/whatsapp';
 import { trackContact } from '@/lib/track-contact';
 
 export default function WhatsAppFloatingSupport() {
-  const url = buildSupportUrl();
+  const t = useTranslations('Common');
+  const url = buildSupportUrl(t('whatsappMessage'));
 
   return (
     <a
@@ -13,7 +15,7 @@ export default function WhatsAppFloatingSupport() {
       rel="noopener noreferrer"
       onClick={() => trackContact({ surface: 'support', channel: 'whatsapp' })}
       className="fixed bottom-5 right-5 z-50 flex items-center gap-2 bg-[#25D366] text-white rounded-full shadow-lg hover:bg-[#1da851] hover:shadow-xl transition-all group"
-      title="Aide via WhatsApp"
+      title={t('whatsappHelpTitle')}
     >
       <div className="w-14 h-14 flex items-center justify-center">
         <svg className="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
@@ -21,7 +23,7 @@ export default function WhatsAppFloatingSupport() {
         </svg>
       </div>
       <span className="hidden group-hover:inline-block pr-4 text-sm font-semibold whitespace-nowrap">
-        Aide WhatsApp
+        {t('whatsappHelp')}
       </span>
     </a>
   );

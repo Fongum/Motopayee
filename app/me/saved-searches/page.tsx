@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { Metadata } from 'next';
 import SavedSearchActions from './SavedSearchActions';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 
 export const metadata: Metadata = { title: 'Recherches sauvées' };
 
@@ -14,7 +15,7 @@ const NOTIFY_FR: Record<string, string> = {
 
 export default async function SavedSearchesPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) redirect(await localePath('/login'));
 
   const { data } = await supabaseAdmin
     .from('saved_searches')

@@ -1,5 +1,6 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { ImportOrder, ImportQuote, ImportRequest } from '@/lib/types';
 
@@ -29,7 +30,7 @@ export default async function MyImportRequestsPage(
   const searchParams = await props.searchParams;
   const user = await getCurrentUser();
   if (!user || user.role !== 'buyer') {
-    redirect('/login');
+    redirect(await localePath('/login'));
   }
 
   const { data: requestData } = await supabaseAdmin

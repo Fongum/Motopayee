@@ -6,6 +6,8 @@ export interface AuthUser {
   name: string | undefined;
   role: Role;
   status: 'active' | 'inactive' | 'suspended';
+  /** Null until they choose one; treat as French. */
+  language: 'fr' | 'en' | null;
 }
 
 export interface Session {

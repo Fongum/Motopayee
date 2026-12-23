@@ -1,29 +1,33 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import Image from 'next/image';
 import { useState, useEffect, useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import { logout, useUser } from '@/lib/auth/client';
-import { useRouter, usePathname } from 'next/navigation';
+import { useRouter, usePathname } from '@/i18n/navigation';
+import { isStaffPath } from '@/i18n/routing';
+import LanguageSwitch from './LanguageSwitch';
 
 const PRIMARY_LINKS = [
-  { href: '/listings', label: 'Acheter' },
-  { href: '/hire', label: 'Louer' },
-  { href: '/sell', label: 'Vendre' },
-  { href: '/apply', label: 'Financement' },
-  { href: '/imports', label: 'Import US' },
-];
+  { href: '/listings', key: 'buy' },
+  { href: '/hire', key: 'hire' },
+  { href: '/sell', key: 'sell' },
+  { href: '/apply', key: 'finance' },
+  { href: '/imports', key: 'imports' },
+] as const;
 
 const MORE_LINKS = [
-  { href: '/calculator', label: 'Simulateur de prix', desc: 'Estimez la valeur d’un véhicule' },
-  { href: '/inspection', label: 'Inspection', desc: 'Faites inspecter avant d’acheter' },
-  { href: '/trust', label: 'Labels de confiance', desc: 'Ce que signifient nos badges' },
-  { href: '/dealers', label: 'Concessionnaires', desc: 'Programme vendeurs professionnels' },
-  { href: '/rental-partners', label: 'Loueurs', desc: 'Mettez votre flotte en location' },
-  { href: '/finance-partners', label: 'IMF partenaires', desc: 'Financement automobile' },
-];
+  { href: '/calculator', key: 'calculator' },
+  { href: '/inspection', key: 'inspection' },
+  { href: '/trust', key: 'trust' },
+  { href: '/dealers', key: 'dealers' },
+  { href: '/rental-partners', key: 'rentalPartners' },
+  { href: '/finance-partners', key: 'financePartners' },
+] as const;
 
 export default function Navbar() {
+  const t = useTranslations('Nav');
   const { user, loading } = useUser();
   const [menuOpen, setMenuOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
@@ -77,15 +81,17 @@ export default function Navbar() {
 
   function getPortalLink() {
     if (!user) return null;
-    if (user.role === 'buyer') return { href: '/me/applications', label: 'Mes demandes' };
-    if (user.role === 'seller_individual' || user.role === 'seller_dealer') return { href: '/me/listings', label: 'Mes annonces' };
-    if (user.role === 'mfi_partner') return { href: '/mfi/applications', label: 'Demandes IMF' };
-    if (user.role === 'inspector') return { href: '/inspector', label: 'Mes inspections' };
-    if (['field_agent', 'verifier', 'admin'].includes(user.role)) return { href: '/admin/dashboard', label: 'Tableau de bord' };
+    if (user.role === 'buyer') return { href: '/me/applications', label: t('myApplications') };
+    if (user.role === 'seller_individual' || user.role === 'seller_dealer') return { href: '/me/listings', label: t('myListings') };
+    if (user.role === 'mfi_partner') return { href: '/mfi/applications', label: t('mfiApplications') };
+    if (user.role === 'inspector') return { href: '/inspector', label: t('myInspections') };
+    if (['field_agent', 'verifier', 'admin'].includes(user.role)) return { href: '/admin/dashboard', label: t('dashboard') };
     return null;
   }
 
   const portalLink = getPortalLink();
+  // Staff screens use the worker's language, not this page's, so load them fresh.
+  const PortalAnchor = portalLink && isStaffPath(portalLink.href) ? 'a' : Link;
   const isActive = (href: string) => pathname === href || pathname?.startsWith(`${href}/`);
   const moreActive = MORE_LINKS.some((l) => isActive(l.href));
 
@@ -101,7 +107,7 @@ export default function Navbar() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between gap-6">
           {/* Logo */}
-          <Link href="/" className="flex shrink-0 items-center" aria-label="MotoPayee — accueil">
+          <Link href="/" className="flex shrink-0 items-center" aria-label={t('homeLabel')}>
             <Image
               src="/brand/logo-horizontal.webp"
               alt="MotoPayee"
@@ -113,10 +119,10 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden flex-1 items-center gap-7 lg:flex" aria-label="Navigation principale">
+          <nav className="hidden flex-1 items-center gap-7 lg:flex" aria-label={t('mainLabel')}>
             {PRIMARY_LINKS.map((link) => (
               <Link key={link.href} href={link.href} className={linkCls(!!isActive(link.href))}>
-                {link.label}
+                {t(link.key)}
               </Link>
             ))}
 
@@ -127,7 +133,7 @@ export default function Navbar() {
                 aria-expanded={moreOpen}
                 aria-haspopup="true"
               >
-                Services
+                {t('services')}
                 <svg className={`h-3.5 w-3.5 transition-transform ${moreOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                 </svg>
@@ -145,8 +151,8 @@ export default function Navbar() {
                           isActive(link.href) ? 'bg-slate-50' : 'hover:bg-slate-50'
                         }`}
                       >
-                        <span className="block text-sm font-medium text-brand-navy">{link.label}</span>
-                        <span className="mt-0.5 block text-xs text-slate-500">{link.desc}</span>
+                        <span className="block text-sm font-medium text-brand-navy">{t(`more.${link.key}.label`)}</span>
+                        <span className="mt-0.5 block text-xs text-slate-500">{t(`more.${link.key}.desc`)}</span>
                       </Link>
                     ))}
                   </div>
@@ -157,10 +163,11 @@ export default function Navbar() {
 
           {/* Desktop account */}
           <div className="hidden items-center gap-5 lg:flex">
+            <LanguageSwitch signedIn={!!user} />
             {!loading && (
               user ? (
                 <>
-                  <Link href="/me/inbox" className="relative text-slate-600 transition-colors hover:text-brand-navy" aria-label="Messages">
+                  <Link href="/me/inbox" className="relative text-slate-600 transition-colors hover:text-brand-navy" aria-label={t('messages')}>
                     <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
                     </svg>
@@ -171,38 +178,40 @@ export default function Navbar() {
                     )}
                   </Link>
                   {portalLink && (
-                    <Link href={portalLink.href} className="text-[13.5px] font-medium text-brand-navy hover:text-brand-green">
+                    <PortalAnchor href={portalLink.href} className="text-[13.5px] font-medium text-brand-navy hover:text-brand-green">
                       {portalLink.label}
-                    </Link>
+                    </PortalAnchor>
                   )}
                   <button
                     onClick={handleLogout}
                     className="rounded-lg border border-slate-300 px-3.5 py-2 text-[13px] font-medium text-slate-600 transition hover:border-slate-400 hover:text-slate-900"
                   >
-                    Déconnexion
+                    {t('logout')}
                   </button>
                 </>
               ) : (
                 <>
                   <Link href="/login" className="text-[13.5px] font-medium text-slate-600 hover:text-brand-navy">
-                    Connexion
+                    {t('login')}
                   </Link>
                   <Link
                     href="/register"
                     className="rounded-lg bg-brand-navy px-4 py-2.5 text-[13px] font-semibold text-white transition hover:bg-brand-navy-dark"
                   >
-                    Créer un compte
+                    {t('register')}
                   </Link>
                 </>
               )
             )}
           </div>
 
-          {/* Mobile toggle */}
+          {/* Mobile: language, then menu */}
+          <div className="flex items-center gap-2 lg:hidden">
+          <LanguageSwitch signedIn={!!user} />
           <button
             className="-mr-2 rounded-md p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 lg:hidden"
             onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+            aria-label={menuOpen ? t('closeMenu') : t('openMenu')}
             aria-expanded={menuOpen}
           >
             {menuOpen ? (
@@ -215,6 +224,7 @@ export default function Navbar() {
               </svg>
             )}
           </button>
+          </div>
         </div>
       </div>
 
@@ -228,14 +238,14 @@ export default function Navbar() {
                 href={link.href}
                 className={`flex items-center justify-between py-3.5 text-[15px] font-medium ${isActive(link.href) ? 'text-brand-navy' : 'text-slate-700'}`}
               >
-                {link.label}
+                {t(link.key)}
                 <svg className="h-4 w-4 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                 </svg>
               </Link>
             ))}
           </div>
-          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">Services</p>
+          <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.12em] text-slate-400">{t('services')}</p>
           <div className="mt-2 grid grid-cols-2 gap-x-4">
             {MORE_LINKS.map((link) => (
               <Link
@@ -243,7 +253,7 @@ export default function Navbar() {
                 href={link.href}
                 className={`py-2 text-sm ${isActive(link.href) ? 'font-medium text-brand-navy' : 'text-slate-600'}`}
               >
-                {link.label}
+                {t(`more.${link.key}.label`)}
               </Link>
             ))}
           </div>
@@ -251,23 +261,23 @@ export default function Navbar() {
             {user ? (
               <div className="space-y-1">
                 <Link href="/me/inbox" className="flex items-center gap-2 py-2 text-sm font-medium text-slate-700">
-                  Messages
+                  {t('messages')}
                   {unreadCount > 0 && (
                     <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-brand-green px-1 text-[9px] font-semibold text-white">{unreadCount > 9 ? '9+' : unreadCount}</span>
                   )}
                 </Link>
                 {portalLink && (
-                  <Link href={portalLink.href} className="block py-2 text-sm font-semibold text-brand-navy">{portalLink.label}</Link>
+                  <PortalAnchor href={portalLink.href} className="block py-2 text-sm font-semibold text-brand-navy">{portalLink.label}</PortalAnchor>
                 )}
-                <button onClick={handleLogout} className="block py-2 text-sm text-slate-500">Déconnexion</button>
+                <button onClick={handleLogout} className="block py-2 text-sm text-slate-500">{t('logout')}</button>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-3">
                 <Link href="/login" className="rounded-lg border border-slate-300 py-3 text-center text-sm font-medium text-slate-700">
-                  Connexion
+                  {t('login')}
                 </Link>
                 <Link href="/register" className="rounded-lg bg-brand-navy py-3 text-center text-sm font-semibold text-white">
-                  Créer un compte
+                  {t('register')}
                 </Link>
               </div>
             )}

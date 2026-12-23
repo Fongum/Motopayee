@@ -1,6 +1,7 @@
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
+import { localePath } from '@/i18n/server';
+import Link from '@/i18n/Link';
 import type { Listing } from '@/lib/types';
 import TruncationNotice from '../../(components)/TruncationNotice';
 import { PORTAL_LIST_LIMIT } from '@/lib/portal-lists';
@@ -33,7 +34,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default async function SellerListingsPage() {
   const user = await getCurrentUser();
-  if (!user || !['seller_individual', 'seller_dealer'].includes(user.role)) redirect('/login');
+  if (!user || !['seller_individual', 'seller_dealer'].includes(user.role)) redirect(await localePath('/login'));
 
   // A dealer's inventory is the one portal list that realistically grows past
   // the point where an unbounded select stops returning everything.

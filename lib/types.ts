@@ -32,6 +32,7 @@ export interface Profile {
   avg_rating: number | null;
   total_reviews: number;
   last_login_at: string | null;
+  preferred_language: 'fr' | 'en' | null;
   created_at: string;
   updated_at: string;
 }

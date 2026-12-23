@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { fetchUnreadCounts } from '@/lib/unread-messages.server';
 import { unreadFor } from '@/lib/unread-messages';
@@ -10,7 +11,7 @@ export const metadata: Metadata = { title: 'Messages' };
 
 export default async function InboxPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) redirect(await localePath('/login'));
 
   const { data } = await supabaseAdmin
     .from('conversations')

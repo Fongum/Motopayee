@@ -1,8 +1,9 @@
 import { redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { HireBooking } from '@/lib/types';
 import BookingActions from './BookingActions';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 
 function formatXAF(amount: number): string {
   return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(amount);
@@ -19,7 +20,7 @@ const STATUS_FR: Record<string, { label: string; cls: string }> = {
 
 export default async function MyHireBookingsPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) redirect(await localePath('/login'));
 
   // Fetch bookings where user is renter
   const { data: renterBookings } = await supabaseAdmin

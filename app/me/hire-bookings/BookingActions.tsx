@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import type { HireBooking } from '@/lib/types';
 
 export default function BookingActions({ booking, isOwner }: { booking: HireBooking; isOwner: boolean }) {

@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatNumber, formatXAF } from '@/lib/format';
 import { useUser } from '@/lib/auth/client';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 
 interface RecommendedListing {
   id: string;
@@ -13,11 +15,10 @@ interface RecommendedListing {
   media: { id: string }[];
 }
 
-function formatXAF(amount: number): string {
-  return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(amount);
-}
-
 export default function RecommendationCarousel() {
+  const t = useTranslations('Carousel');
+  const common = useTranslations('Common');
+  const locale = useLocale();
   const { user } = useUser();
   const [listings, setListings] = useState<RecommendedListing[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -39,11 +40,11 @@ export default function RecommendationCarousel() {
     <div className="mt-14">
       <div className="flex items-center justify-between mb-6">
         <div>
-          <span className="eyebrow">Pour vous</span>
-          <h2 className="text-2xl font-extrabold text-brand-navy mt-1">Recommandations</h2>
+          <span className="eyebrow">{t('forYou')}</span>
+          <h2 className="text-2xl font-extrabold text-brand-navy mt-1">{t('recommendations')}</h2>
         </div>
         <Link href="/listings" className="text-sm font-semibold text-brand-green flex items-center gap-1 hover:gap-2 transition-all">
-          Tout voir
+          {common('seeAll')}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
@@ -73,12 +74,12 @@ export default function RecommendationCarousel() {
             </div>
             <div className="p-3">
               <p className="text-sm font-bold text-slate-900 truncate">
-                {l.vehicle ? `${l.vehicle.year} ${l.vehicle.make} ${l.vehicle.model}` : 'Véhicule'}
+                {l.vehicle ? `${l.vehicle.year} ${l.vehicle.make} ${l.vehicle.model}` : common('vehicle')}
               </p>
               <p className="text-xs text-slate-400 mt-0.5">
-                {l.vehicle ? `${l.vehicle.mileage_km.toLocaleString()} km` : ''}
+                {l.vehicle ? `${formatNumber(l.vehicle.mileage_km, locale)} km` : ''}
               </p>
-              <p className="text-sm font-extrabold text-brand-navy mt-2">{formatXAF(l.asking_price)}</p>
+              <p className="text-sm font-extrabold text-brand-navy mt-2">{formatXAF(l.asking_price, locale)}</p>
             </div>
           </Link>
         ))}

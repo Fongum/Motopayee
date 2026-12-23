@@ -1,6 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
+import { localizePath } from '@/i18n/routing';
 
 export default function RouteError({
   error,
@@ -9,6 +11,9 @@ export default function RouteError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const t = useTranslations('Errors');
+  const common = useTranslations('Common');
+  const locale = useLocale();
   const [reference, setReference] = useState<string | null>(error.digest ?? null);
 
   useEffect(() => {
@@ -44,30 +49,30 @@ export default function RouteError({
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L4.082 16.5c-.77.833.192 2.5 1.732 2.5z" />
           </svg>
         </div>
-        <h1 className="text-xl font-bold text-gray-900 mb-2">Une erreur est survenue</h1>
+        <h1 className="text-xl font-bold text-gray-900 mb-2">{t('title')}</h1>
         {/* The raw message used to be printed here. It is written for
             developers, not customers, and can name internals — the reference
             below is what support actually needs. */}
         <p className="text-sm text-gray-500 mb-6">
-          Quelque chose ne s&apos;est pas passé comme prévu. Réessayez, ou contactez-nous si le problème persiste.
+          {t('text')}
         </p>
         <div className="flex gap-3 justify-center">
           <button
             onClick={reset}
             className="bg-brand-navy text-white font-semibold px-5 py-2.5 rounded-xl hover:bg-brand-navy-dark transition text-sm"
           >
-            Réessayer
+            {common('retry')}
           </button>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load clears whatever state broke the app */}
+          {/* Not a <Link>: a full page load clears whatever state broke the app */}
           <a
-            href="/"
+            href={localizePath('/', locale)}
             className="border border-gray-300 text-gray-700 font-medium px-5 py-2.5 rounded-xl hover:bg-gray-50 transition text-sm"
           >
-            Accueil
+            {common('home')}
           </a>
         </div>
         {reference && (
-          <p className="text-xs text-gray-400 mt-6">Référence: {reference}</p>
+          <p className="text-xs text-gray-400 mt-6">{common('reference', { reference })}</p>
         )}
       </div>
     </div>

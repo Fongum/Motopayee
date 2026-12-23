@@ -1,3 +1,4 @@
+import Link from '@/i18n/Link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import Navbar from '../(components)/Navbar';
@@ -51,9 +52,9 @@ export default async function ComparePage(
                   <th className="text-left p-3 bg-slate-50 rounded-tl-lg w-40"></th>
                   {listings.map((l) => (
                     <th key={l.id} className="p-3 bg-slate-50 text-center min-w-[200px]">
-                      <a href={`/hire/${l.id}`} className="text-brand-navy hover:text-brand-green font-bold">
+                      <Link href={`/hire/${l.id}`} className="text-brand-navy hover:text-brand-green font-bold">
                         {l.year} {l.make} {l.model}
-                      </a>
+                      </Link>
                       {l.media && l.media.length > 0 && (
                         /* eslint-disable-next-line @next/next/no-img-element */
                         <img
@@ -126,9 +127,9 @@ export default async function ComparePage(
                 <th className="text-left p-3 bg-slate-50 rounded-tl-lg w-40"></th>
                 {listings.map((l) => (
                   <th key={l.id} className="p-3 bg-slate-50 text-center min-w-[200px]">
-                    <a href={`/listings/${l.id}`} className="text-brand-navy hover:text-brand-green font-bold">
+                    <Link href={`/listings/${l.id}`} className="text-brand-navy hover:text-brand-green font-bold">
                       {l.vehicle ? `${l.vehicle.year} ${l.vehicle.make} ${l.vehicle.model}` : 'Véhicule'}
-                    </a>
+                    </Link>
                     {l.media && l.media.length > 0 && (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img

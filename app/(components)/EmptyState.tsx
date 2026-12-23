@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 
 /** Neutral empty / error state: an outline icon, one line, one optional action. */
 export default function EmptyState({

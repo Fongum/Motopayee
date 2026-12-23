@@ -1,8 +1,8 @@
 'use client';
 
 import { useState, use } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useRouter } from '@/i18n/navigation';
+import Link from '@/i18n/Link';
 
 type SearchParams = Record<string, string | string[] | undefined>;
 

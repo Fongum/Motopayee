@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { rowOrNull } from '@/lib/query-result';
 import { IMPORT_OFFER_PUBLIC_COLUMNS } from '@/lib/import-offer-public';
 import { notFound } from 'next/navigation';

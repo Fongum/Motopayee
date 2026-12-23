@@ -1,10 +1,13 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
+import Link from '@/i18n/Link';
 import { getItems, removeItem, clearAll } from '@/lib/comparison';
 import type { CompareItem } from '@/lib/comparison';
 
 export default function ComparisonBar() {
+  const t = useTranslations('Compare');
   const [items, setItems] = useState<CompareItem[]>([]);
 
   useEffect(() => {
@@ -31,6 +34,7 @@ export default function ComparisonBar() {
               <span className="text-xs font-medium text-slate-700 max-w-[120px] truncate">{item.label}</span>
               <button
                 onClick={() => removeItem(item.id)}
+                aria-label={t('remove', { vehicle: item.label })}
                 className="text-slate-400 hover:text-red-500 transition"
               >
                 <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -46,14 +50,14 @@ export default function ComparisonBar() {
             onClick={clearAll}
             className="text-xs text-slate-400 hover:text-red-500 transition"
           >
-            Vider
+            {t('clear')}
           </button>
-          <a
+          <Link
             href={compareUrl}
             className="bg-brand-navy text-white font-bold text-sm px-4 py-2 rounded-lg hover:bg-brand-navy-dark transition"
           >
-            Comparer ({items.length})
-          </a>
+            {t('compare', { count: items.length })}
+          </Link>
         </div>
       </div>
     </div>

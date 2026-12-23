@@ -1,6 +1,7 @@
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
+import { localePath } from '@/i18n/server';
+import Link from '@/i18n/Link';
 import type { Metadata } from 'next';
 import ListingCard from '../../(components)/ListingCard';
 import { LISTING_CARD_SELECT, shapeListingMedia } from '@/lib/listing-query';
@@ -13,7 +14,7 @@ export const metadata: Metadata = {
 
 export default async function FavouritesPage() {
   const user = await getCurrentUser();
-  if (!user || user.role !== 'buyer') redirect('/login');
+  if (!user || user.role !== 'buyer') redirect(await localePath('/login'));
 
   // Same card shape as /listings, so the thumbnail here is the same primary
   // photo the buyer saw when they saved the vehicle.
