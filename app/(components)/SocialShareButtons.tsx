@@ -7,6 +7,7 @@ interface Props {
 }
 
 export default function SocialShareButtons({ url, title, compact }: Props) {
+  const t = useTranslations('Shared');
   const encodedUrl = encodeURIComponent(url);
   const encodedTitle = encodeURIComponent(title);
 
@@ -43,7 +44,7 @@ export default function SocialShareButtons({ url, title, compact }: Props) {
             target="_blank"
             rel="noopener noreferrer"
             className={`${b.color} text-white w-8 h-8 rounded-lg flex items-center justify-center transition`}
-            title={`Partager sur ${b.label}`}
+            title={t('shareOn', { label: b.label })}
           >
             {b.icon}
           </a>
@@ -68,4 +69,5 @@ export default function SocialShareButtons({ url, title, compact }: Props) {
       ))}
     </div>
   );
-}
+}import { useTranslations } from 'next-intl';
+

@@ -1,11 +1,13 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useRouter } from '@/i18n/navigation';
 import { useCallback } from 'react';
 import SaveSearchButton from '../(components)/SaveSearchButton';
 
 export default function HireSearchFilters({ total }: { total: number }) {
+  const t = useTranslations('HireForm');
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -21,10 +23,10 @@ export default function HireSearchFilters({ total }: { total: number }) {
     <div className="bg-white rounded-xl border border-slate-200 p-4">
       <div className="grid grid-cols-2 items-end gap-3 sm:grid-cols-4 lg:grid-cols-8">
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Ville</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t('city')}</label>
           <input
             type="text"
-            placeholder="Ex: Douala"
+            placeholder={t('egDouala')}
             defaultValue={searchParams.get('city') ?? ''}
             onBlur={(e) => update('city', e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && update('city', (e.target as HTMLInputElement).value)}
@@ -33,10 +35,10 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Marque</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t('make')}</label>
           <input
             type="text"
-            placeholder="Ex: Toyota"
+            placeholder={t('egToyota')}
             defaultValue={searchParams.get('make') ?? ''}
             onBlur={(e) => update('make', e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && update('make', (e.target as HTMLInputElement).value)}
@@ -45,34 +47,34 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Zone</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t('zone')}</label>
           <select
             defaultValue={searchParams.get('zone') ?? ''}
             onChange={(e) => update('zone', e.target.value)}
             className="field"
           >
-            <option value="">Toutes</option>
-            <option value="A">Zone A</option>
-            <option value="B">Zone B</option>
-            <option value="C">Zone C</option>
+            <option value="">{t('all')}</option>
+            <option value="A">{t('zoneA')}</option>
+            <option value="B">{t('zoneB')}</option>
+            <option value="C">{t('zoneC')}</option>
           </select>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Type</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t('type')}</label>
           <select
             defaultValue={searchParams.get('hire_type') ?? ''}
             onChange={(e) => update('hire_type', e.target.value)}
             className="field"
           >
-            <option value="">Tous</option>
-            <option value="self_drive">Sans chauffeur</option>
-            <option value="with_driver">Avec chauffeur</option>
+            <option value="">{t('all2')}</option>
+            <option value="self_drive">{t('selfdrive')}</option>
+            <option value="with_driver">{t('withDriver')}</option>
           </select>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Prix max/jour</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t('maxPriceday')}</label>
           <input
             type="number"
             placeholder="XAF"
@@ -84,28 +86,28 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Carburant</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t('fuel')}</label>
           <select
             defaultValue={searchParams.get('fuel_type') ?? ''}
             onChange={(e) => update('fuel_type', e.target.value)}
             className="field"
           >
-            <option value="">Tous</option>
-            <option value="petrol">Essence</option>
-            <option value="diesel">Diesel</option>
-            <option value="electric">Électrique</option>
-            <option value="hybrid">Hybride</option>
+            <option value="">{t('all2')}</option>
+            <option value="petrol">{t('petrol')}</option>
+            <option value="diesel">{t('diesel')}</option>
+            <option value="electric">{t('electric')}</option>
+            <option value="hybrid">{t('hybrid')}</option>
           </select>
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Places min.</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t('minSeats')}</label>
           <select
             defaultValue={searchParams.get('min_seats') ?? ''}
             onChange={(e) => update('min_seats', e.target.value)}
             className="field"
           >
-            <option value="">Toutes</option>
+            <option value="">{t('all')}</option>
             <option value="4">4+</option>
             <option value="5">5+</option>
             <option value="7">7+</option>
@@ -114,15 +116,15 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </div>
 
         <div>
-          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">Tri</label>
+          <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">{t('sort')}</label>
           <select
             defaultValue={searchParams.get('sort') ?? ''}
             onChange={(e) => update('sort', e.target.value)}
             className="field"
           >
-            <option value="">Plus récent</option>
-            <option value="price_asc">Prix croissant</option>
-            <option value="price_desc">Prix décroissant</option>
+            <option value="">{t('newest')}</option>
+            <option value="price_asc">{t('priceLowToHigh')}</option>
+            <option value="price_desc">{t('priceHighToLow')}</option>
           </select>
         </div>
 
@@ -138,12 +140,12 @@ export default function HireSearchFilters({ total }: { total: number }) {
             onChange={(e) => update('available', e.target.checked ? 'true' : '')}
             className="w-4 h-4 rounded border-slate-300 text-brand-green focus:ring-brand-green"
           />
-          <span className="text-sm text-slate-700 font-medium">Disponible uniquement</span>
+          <span className="text-sm text-slate-700 font-medium">{t('availableOnly')}</span>
         </label>
 
         <SaveSearchButton searchType="hire" />
         <div className="ml-auto text-sm text-slate-500 font-medium tabular">
-          {total} véhicule{total !== 1 ? 's' : ''}
+          {t('vehicleCount', { total })}
         </div>
       </div>
     </div>

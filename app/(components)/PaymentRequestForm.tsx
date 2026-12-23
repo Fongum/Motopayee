@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
+import { formatXAF } from '@/lib/format';
 import { useState } from 'react';
 import type { Payment } from '@/lib/types';
 
@@ -26,12 +28,6 @@ const STATUS_COLORS: Record<string, string> = {
   cancelled: 'bg-slate-100 text-slate-600',
 };
 
-function formatXAF(n: number) {
-  return new Intl.NumberFormat('fr-CM', {
-    style: 'currency', currency: 'XAF', maximumFractionDigits: 0,
-  }).format(n);
-}
-
 export default function PaymentRequestForm({
   applicationId,
   applicationStatus,
@@ -39,6 +35,8 @@ export default function PaymentRequestForm({
   buyerPhone,
   existingPayments = [],
 }: Props) {
+  const t = useTranslations('Shared');
+  const locale = useLocale();
   const [provider, setProvider] = useState<'mtn_momo' | 'orange_money'>('mtn_momo');
   const [phone, setPhone] = useState(buyerPhone ?? '');
   const [amount, setAmount] = useState(askingPrice);
@@ -70,17 +68,17 @@ export default function PaymentRequestForm({
       });
       const data = await res.json();
       if (!res.ok) {
-        setMessage({ type: 'error', text: data.error ?? 'Erreur lors de la demande.' });
+        setMessage({ type: 'error', text: data.error ?? t('theRequestFailed') });
       } else {
         const instructions = data.payment?.meta?.instructions as string | undefined;
         setMessage({
           type: 'success',
-          text: instructions ?? `Demande envoyée. ID: ${data.payment?.id ?? ''}`,
+          text: instructions ?? t('requestSentReference', { id: data.payment?.id ?? '' }),
         });
         if (data.payment) setPayments(prev => [data.payment, ...prev]);
       }
     } catch {
-      setMessage({ type: 'error', text: 'Erreur réseau.' });
+      setMessage({ type: 'error', text: t('networkError') });
     } finally {
       setLoading(false);
     }
@@ -106,7 +104,7 @@ export default function PaymentRequestForm({
       {payments.length > 0 && (
         <div>
           <h3 className="text-sm font-semibold text-slate-700 mb-2">
-            Paiements ({payments.length})
+            {t('payments', { payments: payments.length })}
           </h3>
           <div className="space-y-2">
             {payments.map(p => (
@@ -118,7 +116,7 @@ export default function PaymentRequestForm({
                   <span className="font-medium text-slate-800">
                     {PROVIDER_LABELS[p.provider] ?? p.provider}
                   </span>
-                  <span className="text-slate-500 ml-2">{formatXAF(p.amount)}</span>
+                  <span className="text-slate-500 ml-2">{formatXAF(p.amount, locale)}</span>
                   <span className="text-slate-400 ml-2">
                     · {p.payment_type.replace(/_/g, ' ')}
                   </span>
@@ -136,7 +134,7 @@ export default function PaymentRequestForm({
                       disabled={checkingId === p.id}
                       className="text-xs text-brand-navy hover:text-brand-green font-medium disabled:opacity-50"
                     >
-                      {checkingId === p.id ? '...' : 'Vérifier'}
+                      {checkingId === p.id ? '...' : t('check')}
                     </button>
                   )}
                 </div>
@@ -149,11 +147,11 @@ export default function PaymentRequestForm({
       {canRequest ? (
         <form onSubmit={handleSubmit} className="space-y-3 border border-slate-200 rounded-lg p-4">
           <h3 className="text-sm font-semibold text-slate-700">
-            Nouvelle demande de paiement
+            {t('newPaymentRequest')}
           </h3>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-slate-500 mb-1">Opérateur</label>
+              <label className="block text-xs text-slate-500 mb-1">{t('operator')}</label>
               <select
                 value={provider}
                 onChange={e => setProvider(e.target.value as 'mtn_momo' | 'orange_money')}
@@ -164,21 +162,21 @@ export default function PaymentRequestForm({
               </select>
             </div>
             <div>
-              <label className="block text-xs text-slate-500 mb-1">Type</label>
+              <label className="block text-xs text-slate-500 mb-1">{t('type')}</label>
               <select
                 value={paymentType}
                 onChange={e => setPaymentType(e.target.value as PaymentType)}
                 className="w-full text-sm border border-slate-200 rounded-lg px-3 py-2"
               >
-                <option value="down_payment">Apport initial</option>
-                <option value="monthly">Mensualité</option>
-                <option value="fee">Frais</option>
+                <option value="down_payment">{t('downPayment')}</option>
+                <option value="monthly">{t('monthlyPayment')}</option>
+                <option value="fee">{t('fees')}</option>
               </select>
             </div>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs text-slate-500 mb-1">Téléphone</label>
+              <label className="block text-xs text-slate-500 mb-1">{t('phone')}</label>
               <input
                 type="tel"
                 value={phone}
@@ -189,7 +187,7 @@ export default function PaymentRequestForm({
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-500 mb-1">Montant (XAF)</label>
+              <label className="block text-xs text-slate-500 mb-1">{t('amountXaf')}</label>
               <input
                 type="number"
                 value={amount}
@@ -216,12 +214,12 @@ export default function PaymentRequestForm({
             disabled={loading}
             className="w-full bg-brand-navy text-white text-sm font-semibold py-2.5 rounded-lg hover:bg-brand-navy-dark disabled:opacity-50"
           >
-            {loading ? 'Envoi...' : 'Envoyer la demande de paiement'}
+            {loading ? t('sending') : t('sendPaymentRequest')}
           </button>
         </form>
       ) : (
         <p className="text-xs text-slate-400">
-          Les paiements ne peuvent être initiés que pour les demandes au statut &quot;Approuvé&quot;.
+          {t('paymentsCanOnlyBeStarted')}
         </p>
       )}
     </div>

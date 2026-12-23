@@ -1,61 +1,64 @@
+import { languageAlternates } from '@/i18n/server';
+import { getTranslations } from 'next-intl/server';
 import type { Metadata } from 'next';
 import Navbar from '../(components)/Navbar';
 import Footer from '../(components)/Footer';
 import LeadCaptureForm from '../(components)/LeadCaptureForm';
 import { campaignNameFromSearch, leadSourceFromSearch, type AcquisitionSearchParams } from '@/lib/campaigns';
 
-export const metadata: Metadata = {
-  title: 'Pilote partenaires financiers',
-  description: 'MotoPayee redirige des demandes de financement véhicule structurées vers des IMF, coopératives d\'épargne et partenaires de financement sélectionnés au Cameroun.',
-};
-
-const PARTNER_TYPES = [
-  'Institutions de microfinance',
-  'Coopératives d\'épargne et de crédit',
-  'Partenaires de financement concessionnaire',
-  'Équipes de crédit automobile',
-];
-
-const VALUE_PROPS = [
-  {
-    title: 'Demandes structurées',
-    text: 'Recevez les informations de l\'acheteur, le contexte du véhicule, l\'apport initial et le statut des documents dans un seul flux.',
-  },
-  {
-    title: 'Véhicules éligibles au financement',
-    text: 'MotoPayee ne marque un véhicule finançable que lorsque la revue, la confiance, le prix et l\'état sont jugés acceptables.',
-  },
-  {
-    title: 'Décision de crédit maîtrisée par le partenaire',
-    text: 'Votre institution garde la décision finale d\'approbation, le taux, la durée, les garanties et les règles de caution.',
-  },
-  {
-    title: 'Modèle de commission au succès',
-    text: 'Le pilote de lancement peut démarrer sans frais mensuel partenaire ; la commission est discutée après décaissement réussi.',
-  },
-];
-
-const CRITERIA = [
-  'Documents requis pour l\'emprunteur',
-  'Fourchette d\'apport initial',
-  'Durée et structure des taux/frais',
-  'Exigences de garantie ou de caution',
-  'Limites d\'âge, d\'état et de prix du véhicule',
-  'Délai de réponse attendu',
-];
-
-const CLARIFICATIONS = [
-  'MotoPayee n\'est pas un prêteur.',
-  'Le financement reste toujours soumis à la revue et à l\'approbation du partenaire.',
-  'MotoPayee ne garantit aucun financement aux acheteurs.',
-  'Le classement des partenaires doit tenir compte de l\'adéquation avec l\'acheteur, de la rapidité de réponse, du coût et de la fiabilité.',
-];
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('FinancePartnersPage');
+  return {
+    alternates: await languageAlternates('/finance-partners'),
+    title: t('financialPartnerPilot'),
+    description: t('motopayeeSendsOrganisedVehicleFinancing'),
+  };
+}
 
 export default async function FinancePartnersPage(
   props: {
     searchParams?: Promise<AcquisitionSearchParams>;
   }
 ) {
+  const t = await getTranslations('FinancePartnersPage');
+  const PARTNER_TYPES = [
+    t('microfinanceInstitutions'),
+    t('savingsAndCreditCooperatives'),
+    t('dealerFinancingPartners'),
+    t('vehicleLoanTeams'),
+  ];
+  const VALUE_PROPS = [
+    {
+      title: t('organisedApplications'),
+      text: t('getBuyerInformationVehicleBackground'),
+    },
+    {
+      title: t('vehiclesEligibleForFinancing'),
+      text: t('motopayeeMarksAVehicleAs'),
+    },
+    {
+      title: t('youStayInControlOf'),
+      text: t('yourInstitutionKeepsTheFinal'),
+    },
+    {
+      title: t('successbasedCommission'),
+      text: t('theLaunchPilotCanStart'),
+    },
+  ];
+  const CRITERIA = [
+    t('documentsRequiredFromTheBorrower'),
+    t('downPaymentRange'),
+    t('termAndRatefeeStructure'),
+    t('collateralOrGuarantorRequirements'),
+    t('limitsOnVehicleAgeCondition'),
+    t('expectedResponseTime'),
+  ];
+  const CLARIFICATIONS = [
+    t('motopayeeIsNotALender'),
+    t('financingIsAlwaysSubjectTo'),
+    t('motopayeeDoesNotPromiseFinancing'),
+    t('partnerRankingMustTakeInto'),
+  ];
   const searchParams = await props.searchParams;
   const campaignName = campaignNameFromSearch(searchParams, 'Finance partner page');
   const source = leadSourceFromSearch(searchParams);
@@ -68,13 +71,13 @@ export default async function FinancePartnersPage(
           <div className="mx-auto grid max-w-[76rem] gap-10 lg:grid-cols-[1fr_420px] lg:items-center">
             <div>
               <span className="inline-flex text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
-                Pilote partenaires financiers
+                {t('financialPartnerPilot')}
               </span>
               <h1 className="mt-5 text-4xl font-semibold leading-[1.08] sm:text-5xl">
-                Recevez des demandes de financement véhicule structurées de MotoPayee.
+                {t('receiveOrganisedVehicleFinancingApplications')}
               </h1>
               <p className="mt-5 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                MotoPayee travaille avec des IMF, coopératives d&apos;épargne et partenaires de financement concessionnaire sélectionnés pour rediriger des demandes organisées, rattachées à des véhicules revus et éligibles au financement.
+                {t('motopayeeWorksWithSelectedMfis')}
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
                 {PARTNER_TYPES.map((item) => (
@@ -86,16 +89,16 @@ export default async function FinancePartnersPage(
             </div>
 
             <div className="rounded-xl border border-white/10 bg-white p-6 text-slate-900 shadow-panel">
-              <h2 className="text-xl font-bold text-brand-navy">Demander un échange pilote</h2>
+              <h2 className="text-xl font-bold text-brand-navy">{t('requestAPilotDiscussion')}</h2>
               <p className="mt-2 text-sm text-slate-500">
-                Laissez les coordonnées de votre institution. MotoPayee vous contactera pour discuter des critères, documents, délais de réponse et conditions commerciales.
+                {t('leaveYourInstitutionsDetailsMotopayee')}
               </p>
               <div className="mt-5">
                 <LeadCaptureForm
                   leadType="mfi"
                   source={source}
                   campaignName={campaignName}
-                  defaultInterest="Notre institution souhaite discuter d'un pilote de financement véhicule MotoPayee."
+                  defaultInterest={t('ourInstitutionWouldLikeTo')}
                 />
               </div>
             </div>
@@ -105,8 +108,8 @@ export default async function FinancePartnersPage(
         <section className="px-4 py-14 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[76rem]">
             <div className="mb-8">
-              <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">Valeur partenaire</span>
-              <h2 className="mt-3 text-3xl font-semibold text-brand-navy">Ce que le pilote est conçu pour tester</h2>
+              <span className="text-xs font-bold uppercase tracking-[0.22em] text-brand-green">{t('valueForPartners')}</span>
+              <h2 className="mt-3 text-3xl font-semibold text-brand-navy">{t('whatThePilotIsDesigned')}</h2>
             </div>
             <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
               {VALUE_PROPS.map((item) => (
@@ -122,7 +125,7 @@ export default async function FinancePartnersPage(
         <section className="bg-slate-50 px-4 py-14 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-[76rem] gap-8 lg:grid-cols-2">
             <div className="rounded-xl border border-slate-200 bg-white p-6">
-              <h2 className="text-xl font-bold text-brand-navy">Critères collectés par MotoPayee</h2>
+              <h2 className="text-xl font-bold text-brand-navy">{t('criteriaMotopayeeCollects')}</h2>
               <div className="mt-5 space-y-3">
                 {CRITERIA.map((item) => (
                   <div key={item} className="flex gap-3 rounded-lg bg-slate-50 p-3 text-sm text-slate-700">
@@ -134,7 +137,7 @@ export default async function FinancePartnersPage(
             </div>
 
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-6">
-              <h2 className="text-xl font-bold text-amber-950">Précisions importantes</h2>
+              <h2 className="text-xl font-bold text-amber-950">{t('importantPoints')}</h2>
               <div className="mt-5 space-y-3">
                 {CLARIFICATIONS.map((item) => (
                   <div key={item} className="flex gap-3 rounded-lg bg-white p-3 text-sm text-amber-900">
@@ -149,9 +152,9 @@ export default async function FinancePartnersPage(
 
         <section className="px-4 py-14 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-4xl rounded-xl border border-slate-200 bg-slate-50 p-8 text-center">
-            <h2 className="text-2xl font-semibold text-brand-navy">Modèle commercial de lancement</h2>
+            <h2 className="text-2xl font-semibold text-brand-navy">{t('launchCommercialModel')}</h2>
             <p className="mt-3 text-sm leading-7 text-slate-700">
-              Le pilote peut démarrer sans abonnement mensuel partenaire. MotoPayee et le partenaire peuvent convenir d&apos;une commission au succès après décaissement confirmé.
+              {t('thePilotCanStartWith')}
             </p>
           </div>
         </section>

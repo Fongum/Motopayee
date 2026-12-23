@@ -78,7 +78,10 @@ describe('a trust label never defaults to true', () => {
 
   it('does not claim MotoPayee holds the rental deposit', () => {
     // The policy forbids it unless MotoPayee actually holds it, and it does not.
-    expect(BADGES).not.toMatch(/caution.*(protég|garanti)/i);
+    for (const l of ['fr', 'en']) {
+      const text = JSON.stringify(JSON.parse(read('messages', `${l}.json`)).TrustBadges);
+      expect(text).not.toMatch(/(caution|deposit)[^"]*(protég|garanti|protect|guarant)/i);
+    }
   });
 });
 
@@ -95,7 +98,7 @@ describe('documents checked', () => {
     // ownership_verified, so keying off status would make this universal — the
     // blanket-claim trap the price band fell into.
     expect(badges).toMatch(/listing\.documents\?\.some\(\(doc\) => doc\.verified\)/);
-    expect(badges).toContain('Documents revus');
+    expect(badges).toMatch(/doc\.verified\)\) \{\s*badges\.push\(\{\s*id: 'documentsReviewed'/);
   });
 
   it('has something that can write documents.verified', () => {

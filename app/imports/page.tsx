@@ -1,24 +1,13 @@
+import type { Metadata } from 'next';
+import { languageAlternates } from '@/i18n/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatNumber, formatXAF } from '@/lib/format';
 import Link from '@/i18n/Link';
 import { IMPORT_OFFER_PUBLIC_COLUMNS } from '@/lib/import-offer-public';
 import Navbar from '@/app/(components)/Navbar';
 import Footer from '@/app/(components)/Footer';
 import { supabaseAdmin } from '@/lib/auth/server';
 import type { ImportOffer } from '@/lib/types';
-
-const FEATURES = [
-  "Partenaire d'approvisionnement fiable aux USA",
-  'Devis structuré avant achat',
-  "Suivi de l'expédition et des documents",
-  "Dédouanement possible seul ou avec l'appui d'un transitaire",
-];
-
-function formatXAF(value: number | string) {
-  return new Intl.NumberFormat('fr-CM', {
-    style: 'currency',
-    currency: 'XAF',
-    maximumFractionDigits: 0,
-  }).format(Number(value));
-}
 
 function getOfferImage(offer: ImportOffer) {
   if (offer.cover_image_url) return offer.cover_image_url;
@@ -27,7 +16,25 @@ function getOfferImage(offer: ImportOffer) {
   return first?.url ?? null;
 }
 
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('ImportsPage');
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    alternates: await languageAlternates('/imports'),
+  };
+}
+
 export default async function ImportsLandingPage() {
+  const t = await getTranslations('ImportsPage');
+  const locale = await getLocale();
+  const known = (value: string | null) => (value && t.has(`enum_${value}` as 'enum_petrol') ? t(`enum_${value}` as 'enum_petrol') : value);
+  const FEATURES = [
+    t('reliableSourcingPartnerInThe'),
+    t('detailedQuoteBeforeYouBuy'),
+    t('shipmentAndDocumentTracking'),
+    t('clearCustomsYourselfOrWith'),
+  ];
   const { data } = await supabaseAdmin
     .from('import_offers')
     .select(IMPORT_OFFER_PUBLIC_COLUMNS)
@@ -46,34 +53,33 @@ export default async function ImportsLandingPage() {
           <div className="relative mx-auto flex max-w-7xl flex-col gap-12 px-4 sm:px-6 lg:px-8 lg:flex-row lg:items-center lg:justify-between lg:px-8">
             <div className="max-w-2xl">
               <span className="inline-flex text-[11px] font-semibold uppercase tracking-[0.16em] text-emerald-300/90">
-                Import assisté MotoPayee
+                {t('motopayeeAssistedImport')}
               </span>
               <h1 className="mt-5 text-4xl font-bold leading-tight sm:text-5xl">
-                Trouvez des véhicules aux enchères ou chez des concessionnaires américains grâce à un parcours encadré par MotoPayee.
+                {t('findVehiclesAtUsAuctions')}
               </h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                Commencez par une demande, recevez un devis transparent, puis décidez avant tout achat de véhicule. Le processus
-                d&apos;import reste ainsi structuré plutôt que de devenir un marché ouvert risqué.
+                {t('startWithARequestGet')}
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   href="/imports/request"
                   className="rounded-lg bg-brand-green px-6 py-3 text-sm font-semibold text-white hover:bg-brand-green-dark"
                 >
-                  Demander un véhicule
+                  {t('requestAVehicle')}
                 </Link>
                 <Link
                   href="/me/import-requests"
                   className="rounded-lg border border-white/20 px-6 py-3 text-sm font-semibold text-white hover:bg-white/10"
                 >
-                  Suivre mes demandes
+                  {t('trackMyRequests')}
                 </Link>
               </div>
             </div>
 
             <div className="w-full max-w-md rounded-xl border border-white/10 bg-white/10 p-6 shadow-panel backdrop-blur">
-              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-slate-300">Phase 1</p>
-              <p className="mt-3 text-2xl font-bold">USA vers Cameroun uniquement</p>
+              <p className="text-sm font-semibold uppercase tracking-[0.25em] text-slate-300">{t('phase1')}</p>
+              <p className="mt-3 text-2xl font-bold">{t('usaToCameroonOnly')}</p>
               <ul className="mt-6 space-y-3 text-sm text-slate-300">
                 {FEATURES.map((feature) => (
                   <li key={feature} className="flex items-start gap-3">
@@ -90,25 +96,25 @@ export default async function ImportsLandingPage() {
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <span className="text-xs font-bold uppercase tracking-[0.25em] text-brand-green">Offres sélectionnées</span>
-                <h2 className="mt-2 text-3xl font-bold text-brand-navy">Disponibles dès maintenant chez notre partenaire américain</h2>
+                <span className="text-xs font-bold uppercase tracking-[0.25em] text-brand-green">{t('selectedOffers')}</span>
+                <h2 className="mt-2 text-3xl font-bold text-brand-navy">{t('availableNowFromOurUs')}</h2>
                 <p className="mt-2 max-w-2xl text-sm leading-7 text-slate-600">
-                  Ce sont des opportunités d&apos;approvisionnement encadrées, pas un stock local immédiat. Chaque offre passe par un devis et une étape de confirmation avant achat.
+                  {t('theseAreVehiclesWeCan')}
                 </p>
               </div>
               <Link
                 href="/imports/request"
                 className="inline-flex rounded-lg border border-brand-navy px-5 py-3 text-sm font-semibold text-brand-navy hover:bg-brand-navy hover:text-white"
               >
-                Besoin d&apos;un autre véhicule ?
+                {t('needADifferentVehicle')}
               </Link>
             </div>
 
             {offers.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                <p className="text-lg font-semibold text-slate-900">Aucune offre active pour le moment</p>
+                <p className="text-lg font-semibold text-slate-900">{t('noActiveOffersRightNow')}</p>
                 <p className="mt-2 text-sm text-slate-500">
-                  Commencez par une demande d&apos;import personnalisée et l&apos;équipe MotoPayee recherchera un véhicule adapté.
+                  {t('startWithACustomImport')}
                 </p>
               </div>
             ) : (
@@ -128,7 +134,7 @@ export default async function ImportsLandingPage() {
                       <div className="space-y-4 p-6">
                         <div className="flex items-start justify-between gap-3">
                           <div>
-                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-green">{offer.source_type}</p>
+                            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brand-green">{known(offer.source_type)}</p>
                             <h3 className="mt-2 text-xl font-bold text-brand-navy group-hover:text-brand-green">{offer.headline}</h3>
                           </div>
                           <span className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700">
@@ -138,23 +144,23 @@ export default async function ImportsLandingPage() {
 
                         <div className="grid grid-cols-2 gap-3 text-sm text-slate-600">
                           <div>
-                            <p className="text-xs uppercase tracking-wide text-slate-400">Véhicule</p>
+                            <p className="text-xs uppercase tracking-wide text-slate-400">{t('vehicle')}</p>
                             <p className="mt-1 font-medium text-slate-900">
                               {offer.year} {offer.make} {offer.model}
                             </p>
                           </div>
                           <div>
-                            <p className="text-xs uppercase tracking-wide text-slate-400">Kilométrage</p>
+                            <p className="text-xs uppercase tracking-wide text-slate-400">{t('mileage')}</p>
                             <p className="mt-1 font-medium text-slate-900">
-                              {offer.mileage_km ? `${offer.mileage_km.toLocaleString('fr-FR')} km` : 'Non renseigné'}
+                              {offer.mileage_km ? `${formatNumber(offer.mileage_km, locale)} km` : t('notGiven')}
                             </p>
                           </div>
                         </div>
 
                         <div className="rounded-xl bg-slate-50 p-4">
-                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">Total estimé à la livraison</p>
-                          <p className="mt-1 text-2xl font-bold text-brand-navy">{formatXAF(offer.total_estimated_xaf)}</p>
-                          <p className="mt-1 text-xs text-slate-500">Inclut le transport, les frais MotoPayee et une estimation des douanes.</p>
+                          <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{t('estimatedTotalOnDelivery')}</p>
+                          <p className="mt-1 text-2xl font-bold text-brand-navy">{formatXAF(offer.total_estimated_xaf, locale)}</p>
+                          <p className="mt-1 text-xs text-slate-500">{t('includesShippingTheMotopayeeFee')}</p>
                         </div>
                       </div>
                     </Link>

@@ -21,7 +21,10 @@ describe('English addresses', () => {
   });
 
   it('are hidden from search engines until the page is translated', () => {
-    expect(run('/en').headers.get('x-robots-tag')).toBeNull();
+    for (const path of ['/en', '/en/listings', '/en/listings/abc', '/en/trust']) {
+      expect(run(path).headers.get('x-robots-tag')).toBeNull();
+    }
+    expect(run('/en/me/orders').headers.get('x-robots-tag')).toBe('noindex');
     expect(run('/en/some-untranslated-page').headers.get('x-robots-tag')).toBe('noindex');
   });
 

@@ -1,3 +1,7 @@
+import { languageAlternates } from '@/i18n/server';
+import { localizePath } from '@/i18n/routing';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatXAF } from '@/lib/format';
 import { notFound } from 'next/navigation';
 import { rowOrNull } from '@/lib/query-result';
 import type { Metadata } from 'next';
@@ -69,30 +73,29 @@ async function getReviews(ownerId: string): Promise<ReviewData[]> {
 }
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
+  const t = await getTranslations('HirePage');
+  const locale = await getLocale();
   const params = await props.params;
   const listing = await getListing(params.id);
-  if (!listing) return { title: 'Non trouvé' };
+  if (!listing) return { title: t('notFound') };
   return {
-    title: `${listing.year} ${listing.make} ${listing.model} à louer`,
-    description: `Louez ${listing.year} ${listing.make} ${listing.model} à ${listing.city}. ${formatXAF(listing.daily_rate)}/jour.`,
+    alternates: await languageAlternates(`/hire/${listing.id}`),
+    title: t('forRent', { year: listing.year, make: listing.make, model: listing.model }),
+    description: t('forRentInDay', { year: listing.year, make: listing.make, model: listing.model, city: listing.city, dailyrate: formatXAF(listing.daily_rate, locale) }),
   };
 }
 
-function formatXAF(amount: number): string {
-  return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(amount);
-}
-
-const FUEL_FR: Record<string, string> = {
-  petrol: 'Essence', diesel: 'Diesel', electric: 'Électrique', hybrid: 'Hybride', other: 'Autre',
-};
-
-const HIRE_TYPE_FR: Record<string, string> = {
-  self_drive: 'Sans chauffeur',
-  with_driver: 'Avec chauffeur',
-  both: 'Avec ou sans chauffeur',
-};
-
 export default async function HireDetailPage(props: Props) {
+  const t = await getTranslations('HirePage');
+  const locale = await getLocale();
+  const FUEL_FR: Record<string, string> = {
+    petrol: t('petrol'), diesel: t('diesel'), electric: t('electric'), hybrid: t('hybrid'), other: t('other'),
+  };
+  const HIRE_TYPE_FR: Record<string, string> = {
+    self_drive: t('selfdrive'),
+    with_driver: t('withDriver'),
+    both: t('withOrWithoutDriver'),
+  };
   const params = await props.params;
   const [listing, user] = await Promise.all([
     getListing(params.id),
@@ -109,8 +112,8 @@ export default async function HireDetailPage(props: Props) {
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'Product',
-        name: `${listing.year} ${listing.make} ${listing.model} — Location`,
-        description: listing.description ?? `Louez ${listing.year} ${listing.make} ${listing.model} à ${listing.city}`,
+        name: t('rental', { year: listing.year, make: listing.make, model: listing.model }),
+        description: listing.description ?? t('forRentIn', { year: listing.year, make: listing.make, model: listing.model, city: listing.city }),
         brand: { '@type': 'Brand', name: listing.make },
         offers: {
           '@type': 'Offer',
@@ -125,8 +128,8 @@ export default async function HireDetailPage(props: Props) {
       <main className="bg-slate-50 min-h-screen">
         <div className="container-page py-8">
           {/* Breadcrumb */}
-          <nav aria-label="Fil d’Ariane" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-            <Link href="/" className="hover:text-brand-navy">Accueil</Link><span aria-hidden className="text-slate-300">/</span><Link href="/hire" className="hover:text-brand-navy">Louer</Link>
+          <nav aria-label={t('breadcrumb')} className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+            <Link href="/" className="hover:text-brand-navy">{t('home')}</Link><span aria-hidden className="text-slate-300">/</span><Link href="/hire" className="hover:text-brand-navy">{t('rent')}</Link>
             <span aria-hidden className="text-slate-300">/</span>
             <span className="text-slate-600">{listing.year} {listing.make} {listing.model}</span>
           </nav>
@@ -154,7 +157,7 @@ export default async function HireDetailPage(props: Props) {
                   <div className="flex items-center gap-2 flex-shrink-0">
                     <CompareButton item={{ id: listing.id, type: 'hire', label: `${listing.year} ${listing.make} ${listing.model}` }} />
                     <WhatsAppShareButton
-                      text={`Louez ce ${listing.year} ${listing.make} ${listing.model} sur MotoPayee ! ${SITE_URL}/hire/${listing.id}`}
+                      text={t('rentThisOnMotopayeeEnhire', { year: listing.year, make: listing.make, model: listing.model, url: `${SITE_URL}${localizePath(`/hire/${listing.id}`, locale)}` })}
                       compact
                     />
                   </div>
@@ -164,7 +167,7 @@ export default async function HireDetailPage(props: Props) {
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                   </svg>
-                  {listing.address ? `${listing.address}, ` : ''}{listing.city} — Zone {listing.zone}
+                  {t('zone', { part: listing.address ? `${listing.address}, ` : '', city: listing.city, zone: listing.zone })}
                 </p>
 
                 <HireTrustBadges listing={listing} />
@@ -172,30 +175,30 @@ export default async function HireDetailPage(props: Props) {
                 {/* Specs grid */}
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-4 my-6">
                   <div className="bg-slate-50 rounded-lg p-3 text-center">
-                    <p className="text-[10px] text-slate-400 uppercase font-semibold">Carburant</p>
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold">{t('fuel')}</p>
                     <p className="text-sm font-bold text-slate-800">{FUEL_FR[listing.fuel_type]}</p>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-3 text-center">
-                    <p className="text-[10px] text-slate-400 uppercase font-semibold">Boîte</p>
-                    <p className="text-sm font-bold text-slate-800">{listing.transmission === 'automatic' ? 'Automatique' : 'Manuelle'}</p>
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold">{t('gearbox')}</p>
+                    <p className="text-sm font-bold text-slate-800">{listing.transmission === 'automatic' ? t('automatic') : t('manual')}</p>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-3 text-center">
-                    <p className="text-[10px] text-slate-400 uppercase font-semibold">Places</p>
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold">{t('seats')}</p>
                     <p className="text-sm font-bold text-slate-800">{listing.seats}</p>
                   </div>
                   <div className="bg-slate-50 rounded-lg p-3 text-center">
-                    <p className="text-[10px] text-slate-400 uppercase font-semibold">Type</p>
+                    <p className="text-[10px] text-slate-400 uppercase font-semibold">{t('type')}</p>
                     <p className="text-sm font-bold text-slate-800">{HIRE_TYPE_FR[listing.hire_type]}</p>
                   </div>
                   {listing.engine_cc && (
                     <div className="bg-slate-50 rounded-lg p-3 text-center">
-                      <p className="text-[10px] text-slate-400 uppercase font-semibold">Moteur</p>
-                      <p className="text-sm font-bold text-slate-800">{listing.engine_cc} cc</p>
+                      <p className="text-[10px] text-slate-400 uppercase font-semibold">{t('engine')}</p>
+                      <p className="text-sm font-bold text-slate-800">{t('cc', { enginecc: listing.engine_cc })}</p>
                     </div>
                   )}
                   {listing.color && (
                     <div className="bg-slate-50 rounded-lg p-3 text-center">
-                      <p className="text-[10px] text-slate-400 uppercase font-semibold">Couleur</p>
+                      <p className="text-[10px] text-slate-400 uppercase font-semibold">{t('colour')}</p>
                       <p className="text-sm font-bold text-slate-800">{listing.color}</p>
                     </div>
                   )}
@@ -204,15 +207,16 @@ export default async function HireDetailPage(props: Props) {
                 {/* Description */}
                 {listing.description && (
                   <div className="mb-6">
-                    <h2 className="text-sm font-bold text-slate-800 mb-2">Description</h2>
+                    <h2 className="text-sm font-bold text-slate-800 mb-2">{t('description')}</h2>
                     <p className="text-sm text-slate-600 whitespace-pre-line">{listing.description}</p>
+                    {locale === 'en' && <p className="mt-2 text-xs text-slate-400">{t('sellerTextNote')}</p>}
                   </div>
                 )}
 
                 {/* Features */}
                 {features.length > 0 && (
                   <div className="mb-6">
-                    <h2 className="text-sm font-bold text-slate-800 mb-2">Équipements</h2>
+                    <h2 className="text-sm font-bold text-slate-800 mb-2">{t('features')}</h2>
                     <div className="flex flex-wrap gap-2">
                       {features.map((f, i) => (
                         <span key={i} className="bg-blue-50 text-blue-700 text-xs font-medium px-3 py-1 rounded-full">
@@ -226,22 +230,23 @@ export default async function HireDetailPage(props: Props) {
                 {/* Conditions */}
                 {listing.conditions && (
                   <div>
-                    <h2 className="text-sm font-bold text-slate-800 mb-2">Conditions de location</h2>
+                    <h2 className="text-sm font-bold text-slate-800 mb-2">{t('rentalTerms')}</h2>
                     <p className="text-sm text-slate-600 whitespace-pre-line">{listing.conditions}</p>
+                    {locale === 'en' && <p className="mt-2 text-xs text-slate-400">{t('sellerTextNote')}</p>}
                   </div>
                 )}
               </div>
 
               {/* Owner info */}
               <div className="bg-white rounded-xl border border-slate-200 p-6">
-                <h2 className="text-sm font-bold text-slate-800 mb-3">Propriétaire</h2>
+                <h2 className="text-sm font-bold text-slate-800 mb-3">{t('owner')}</h2>
                 <div className="flex items-center gap-3 mb-3">
                   <div className="w-10 h-10 bg-brand-navy rounded-full flex items-center justify-center text-white font-bold">
                     {listing.owner?.full_name?.[0] ?? '?'}
                   </div>
                   <div>
                     <p className="font-semibold text-slate-800">
-                      {listing.owner?.full_name ?? 'Propriétaire'}
+                      {listing.owner?.full_name ?? t('owner')}
                     </p>
                     <SellerTrustBadge
                       isVerified={listing.owner?.is_verified ?? false}
@@ -254,7 +259,7 @@ export default async function HireDetailPage(props: Props) {
                   <div className="flex gap-2">
                     <WhatsAppContactButton
                       phone={listing.owner.phone}
-                      message={`Bonjour, je suis intéressé par la location de votre ${listing.year} ${listing.make} ${listing.model} sur MotoPayee.`}
+                      message={t('helloIWouldLikeTo', { year: listing.year, make: listing.make, model: listing.model })}
                       label="WhatsApp"
                       surface="hire"
                       hireListingId={listing.id}
@@ -278,7 +283,7 @@ export default async function HireDetailPage(props: Props) {
                 <div className="mt-3">
                   <ChatWidget
                     otherUserId={listing.owner_id}
-                    otherUserName={listing.owner?.full_name ?? 'Propriétaire'}
+                    otherUserName={listing.owner?.full_name ?? t('owner')}
                     hireListingId={listing.id}
                   />
                 </div>
@@ -286,7 +291,7 @@ export default async function HireDetailPage(props: Props) {
 
               {/* Reviews section */}
               <div className="bg-white rounded-xl border border-slate-200 p-6">
-                <h2 className="text-sm font-bold text-slate-800 mb-3">Avis ({reviews.length})</h2>
+                <h2 className="text-sm font-bold text-slate-800 mb-3">{t('reviews', { reviews: reviews.length })}</h2>
                 {reviews.length > 0 ? (
                   <div className="space-y-3 mb-4">
                     {reviews.map((r) => (
@@ -294,7 +299,7 @@ export default async function HireDetailPage(props: Props) {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-xs text-slate-400 mb-4">Aucun avis.</p>
+                  <p className="text-xs text-slate-400 mb-4">{t('noReviewsYet')}</p>
                 )}
                 {user && user.id !== listing.owner_id && (
                   <ReviewForm entityType="hire_listing" entityId={listing.id} reviewedId={listing.owner_id} />
@@ -307,32 +312,32 @@ export default async function HireDetailPage(props: Props) {
               {/* Pricing card */}
               <div className="bg-white rounded-xl border border-slate-200 p-6 sticky top-20">
                 <div className="mb-4">
-                  <p className="text-3xl font-extrabold text-slate-900">{formatXAF(listing.daily_rate)}<span className="text-sm font-normal text-slate-400">/jour</span></p>
+                  <p className="text-3xl font-extrabold text-slate-900">{formatXAF(listing.daily_rate, locale)}<span className="text-sm font-normal text-slate-400">{t('day')}</span></p>
                 </div>
 
                 <div className="space-y-2 mb-4">
                   {listing.weekly_rate && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Tarif hebdomadaire</span>
-                      <span className="font-semibold">{formatXAF(listing.weekly_rate)}</span>
+                      <span className="text-slate-500">{t('weeklyRate')}</span>
+                      <span className="font-semibold">{formatXAF(listing.weekly_rate, locale)}</span>
                     </div>
                   )}
                   {listing.monthly_rate && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Tarif mensuel</span>
-                      <span className="font-semibold">{formatXAF(listing.monthly_rate)}</span>
+                      <span className="text-slate-500">{t('monthlyRate')}</span>
+                      <span className="font-semibold">{formatXAF(listing.monthly_rate, locale)}</span>
                     </div>
                   )}
                   {listing.deposit_amount > 0 && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Caution (versée au propriétaire)</span>
-                      <span className="font-semibold">{formatXAF(listing.deposit_amount)}</span>
+                      <span className="text-slate-500">{t('depositPaidToTheOwner')}</span>
+                      <span className="font-semibold">{formatXAF(listing.deposit_amount, locale)}</span>
                     </div>
                   )}
                   {listing.driver_daily_rate && (
                     <div className="flex justify-between text-sm">
-                      <span className="text-slate-500">Chauffeur/jour</span>
-                      <span className="font-semibold">+{formatXAF(listing.driver_daily_rate)}</span>
+                      <span className="text-slate-500">{t('driverPerDay')}</span>
+                      <span className="font-semibold">+{formatXAF(listing.driver_daily_rate, locale)}</span>
                     </div>
                   )}
                 </div>
@@ -340,16 +345,14 @@ export default async function HireDetailPage(props: Props) {
                 <div className="border-t border-slate-100 pt-4 mb-4 space-y-1">
                   {listing.mileage_limit_per_day_km && (
                     <p className="text-xs text-slate-400">
-                      Limite: {listing.mileage_limit_per_day_km} km/jour
-                      {listing.extra_km_charge ? ` (${formatXAF(listing.extra_km_charge)}/km suppl.)` : ''}
+                      {t('limitKmday', { mileagelimitperdaykm: listing.mileage_limit_per_day_km, part: listing.extra_km_charge ? t('perExtraKm', { extrakmcharge: formatXAF(listing.extra_km_charge, locale) }) : '' })}
                     </p>
                   )}
                   <p className="text-xs text-slate-400">
-                    Durée min: {listing.min_hire_days} jour{listing.min_hire_days > 1 ? 's' : ''}
-                    {listing.max_hire_days ? ` — max: ${listing.max_hire_days} jours` : ''}
+                    {t('minimumRental', { minhiredays: listing.min_hire_days, part: listing.max_hire_days ? t('maximumDays', { maxhiredays: listing.max_hire_days }) : '' })}
                   </p>
                   {listing.insurance_included && (
-                    <p className="text-xs text-green-600 font-semibold">Assurance incluse</p>
+                    <p className="text-xs text-green-600 font-semibold">{t('insuranceIncluded')}</p>
                   )}
                 </div>
 

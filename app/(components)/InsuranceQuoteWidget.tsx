@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
+import { formatNumber } from '@/lib/format';
 import { useState, useEffect } from 'react';
 import { useUser } from '@/lib/auth/client';
 
@@ -18,6 +20,8 @@ interface Props {
 }
 
 export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireListingId }: Props) {
+  const t = useTranslations('Shared');
+  const locale = useLocale();
   const { user } = useUser();
   const [partners, setPartners] = useState<Partner[]>([]);
   const [selectedPartner, setSelectedPartner] = useState<string>('');
@@ -58,7 +62,7 @@ export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireL
     if (res.ok) {
       setQuote(data);
     } else {
-      setError(data.error ?? 'Erreur');
+      setError(data.error ?? t('error'));
     }
     setLoading(false);
   }
@@ -66,9 +70,9 @@ export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireL
   if (partners.length === 0) return null;
 
   const PRODUCT_LABELS: Record<string, string> = {
-    third_party: 'Responsabilité civile',
-    comprehensive: 'Tous risques',
-    hire_coverage: 'Couverture location',
+    third_party: t('thirdpartyLiability'),
+    comprehensive: t('comprehensive'),
+    hire_coverage: t('rentalCover'),
   };
 
   return (
@@ -77,12 +81,12 @@ export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireL
         <svg className="w-5 h-5 text-brand-navy" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
         </svg>
-        <h3 className="text-sm font-bold text-brand-navy">Assurance véhicule</h3>
+        <h3 className="text-sm font-bold text-brand-navy">{t('vehicleInsurance')}</h3>
       </div>
 
       <div className="space-y-3">
         <div>
-          <label className="text-xs text-slate-500 mb-1 block">Assureur</label>
+          <label className="text-xs text-slate-500 mb-1 block">{t('insurer')}</label>
           <select
             value={selectedPartner}
             onChange={(e) => setSelectedPartner(e.target.value)}
@@ -95,7 +99,7 @@ export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireL
         </div>
 
         <div>
-          <label className="text-xs text-slate-500 mb-1 block">Type de couverture</label>
+          <label className="text-xs text-slate-500 mb-1 block">{t('typeOfCover')}</label>
           <select
             value={productType}
             onChange={(e) => setProductType(e.target.value)}
@@ -108,14 +112,14 @@ export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireL
         </div>
 
         {!user ? (
-          <p className="text-xs text-slate-400">Connectez-vous pour obtenir un devis.</p>
+          <p className="text-xs text-slate-400">{t('logInToGetA')}</p>
         ) : (
           <button
             onClick={requestQuote}
             disabled={loading}
             className="w-full bg-brand-navy text-white text-sm font-semibold py-2.5 rounded-lg hover:bg-brand-navy-dark transition disabled:opacity-50"
           >
-            {loading ? 'Calcul...' : 'Obtenir un devis'}
+            {loading ? t('calculating') : t('getAQuote')}
           </button>
         )}
 
@@ -123,12 +127,12 @@ export default function InsuranceQuoteWidget({ vehicleValueXaf, listingId, hireL
 
         {quote && (
           <div className="bg-white border border-green-200 rounded-lg p-3 text-center">
-            <p className="text-xs text-slate-500 mb-1">Prime annuelle estimée</p>
+            <p className="text-xs text-slate-500 mb-1">{t('estimatedAnnualPremium')}</p>
             <p className="text-xl font-extrabold text-brand-green">
-              {quote.annual_premium_xaf.toLocaleString('fr-FR')} XAF
+              {t('xaf', { annualpremiumxaf: formatNumber(quote.annual_premium_xaf, locale) })}
             </p>
             <p className="text-[10px] text-slate-400 mt-1">
-              soit ~{Math.round(quote.annual_premium_xaf / 12).toLocaleString('fr-FR')} XAF/mois
+              {t('aboutXafmonth', { round: formatNumber(Math.round(quote.annual_premium_xaf / 12), locale) })}
             </p>
           </div>
         )}

@@ -1,3 +1,6 @@
+import { localizePath } from '@/i18n/routing';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatXAF } from '@/lib/format';
 import Link from '@/i18n/Link';
 import { SITE_URL } from '@/lib/site';
 import type { HireListing } from '@/lib/types';
@@ -10,29 +13,23 @@ interface Props {
   listing: HireListing;
 }
 
-function formatXAF(amount: number): string {
-  if (amount >= 1_000_000) return `${(amount / 1_000_000).toLocaleString('fr-FR', { maximumFractionDigits: 1 })} M FCFA`;
-  return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(amount);
-}
-
-const FUEL_FR: Record<string, string> = {
-  petrol: 'Essence', diesel: 'Diesel', electric: 'Électrique', hybrid: 'Hybride', other: 'Autre',
-};
-
-const HIRE_TYPE_FR: Record<string, string> = {
-  self_drive: 'Sans chauffeur',
-  with_driver: 'Avec chauffeur',
-  both: 'Avec/Sans chauffeur',
-};
-
-const AVAIL: Record<string, { label: string; cls: string }> = {
-  available:    { label: 'Disponible',   cls: 'bg-green-50 text-green-700 border-green-200' },
-  hired_out:    { label: 'En location',  cls: 'bg-amber-50 text-amber-700 border-amber-200' },
-  maintenance:  { label: 'Maintenance',  cls: 'bg-slate-50 text-slate-600 border-slate-200' },
-  unavailable:  { label: 'Indisponible', cls: 'bg-red-50 text-red-600 border-red-200' },
-};
-
 export default function HireCard({ listing }: Props) {
+  const t = useTranslations('Shared');
+  const locale = useLocale();
+  const FUEL_FR: Record<string, string> = {
+    petrol: t('petrol'), diesel: t('diesel'), electric: t('electric'), hybrid: t('hybrid'), other: t('other'),
+  };
+  const HIRE_TYPE_FR: Record<string, string> = {
+    self_drive: t('selfdrive'),
+    with_driver: t('withDriver'),
+    both: t('withOrWithoutDriver'),
+  };
+  const AVAIL: Record<string, { label: string; cls: string }> = {
+    available:    { label: t('available'),   cls: 'bg-green-50 text-green-700 border-green-200' },
+    hired_out:    { label: t('rentedOut'),  cls: 'bg-amber-50 text-amber-700 border-amber-200' },
+    maintenance:  { label: t('maintenance'),  cls: 'bg-slate-50 text-slate-600 border-slate-200' },
+    unavailable:  { label: t('unavailable'), cls: 'bg-red-50 text-red-600 border-red-200' },
+  };
   const hasPhoto = listing.media && listing.media.length > 0;
   const avail = AVAIL[listing.availability] ?? AVAIL.unavailable;
 
@@ -57,7 +54,7 @@ export default function HireCard({ listing }: Props) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M9 17a2 2 0 11-4 0 2 2 0 014 0zM19 17a2 2 0 11-4 0 2 2 0 014 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1} d="M13 16V6a1 1 0 00-1-1H4a1 1 0 00-1 1v10l2-.001M3 7l2-3h10l2 3M13 6h5l2 4-1 1v5" />
             </svg>
-            <span className="text-xs">Pas de photo</span>
+            <span className="text-xs">{t('noPhoto')}</span>
           </div>
         )}
 
@@ -88,7 +85,7 @@ export default function HireCard({ listing }: Props) {
         <div className="absolute top-2 right-2 z-10 flex gap-1 opacity-0 transition-opacity group-hover:opacity-100 focus-within:opacity-100">
           <CompareButton item={{ id: listing.id, type: 'hire', label: `${listing.year} ${listing.make} ${listing.model}` }} compact />
           <WhatsAppShareButton
-            text={`${listing.year} ${listing.make} ${listing.model} à louer sur MotoPayee ${SITE_URL}/hire/${listing.id}`}
+            text={t('forRentOnMotopayeeEnhire', { year: listing.year, make: listing.make, model: listing.model, url: `${SITE_URL}${localizePath(`/hire/${listing.id}`, locale)}` })}
             compact
           />
         </div>
@@ -103,7 +100,7 @@ export default function HireCard({ listing }: Props) {
         </h3>
 
         <p className="mt-1 text-xs text-slate-500">
-          {listing.year} · {FUEL_FR[listing.fuel_type] ?? listing.fuel_type} · {listing.transmission === 'automatic' ? 'Auto' : 'Manuel'} · {listing.seats} places
+          {t('seats', { year: listing.year, fueltype: FUEL_FR[listing.fuel_type] ?? listing.fuel_type, part: listing.transmission === 'automatic' ? t('automatic') : t('manual'), seats: listing.seats })}
         </p>
 
         {(
@@ -112,15 +109,15 @@ export default function HireCard({ listing }: Props) {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
             </svg>
-            {listing.city ? `${listing.city} · ` : ''}Zone {listing.zone}
+            {t('zone2', { part: listing.city ? `${listing.city} · ` : '', zone: listing.zone })}
           </p>
         )}
 
         <div className="mt-3 flex items-end justify-between">
           <div>
-            <p className="text-lg font-semibold tracking-tight text-slate-900 tabular">{formatXAF(listing.daily_rate)}<span className="ml-0.5 text-xs font-normal text-slate-500">/jour</span></p>
+            <p className="text-lg font-semibold tracking-tight text-slate-900 tabular">{formatXAF(listing.daily_rate, locale)}<span className="ml-0.5 text-xs font-normal text-slate-500">{t('day')}</span></p>
             {listing.weekly_rate && (
-              <p className="text-[11px] text-slate-500">{formatXAF(listing.weekly_rate)}/sem</p>
+              <p className="text-[11px] text-slate-500">{t('week', { weeklyrate: formatXAF(listing.weekly_rate, locale) })}</p>
             )}
           </div>
         </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState, useEffect, useRef } from 'react';
 import { useUser } from '@/lib/auth/client';
 
@@ -18,6 +19,7 @@ interface Message {
 }
 
 export default function ChatWidget({ otherUserId, otherUserName, listingId, hireListingId }: Props) {
+  const t = useTranslations('Shared');
   const { user } = useUser();
   const [open, setOpen] = useState(false);
   const [convId, setConvId] = useState<string | null>(null);
@@ -84,7 +86,7 @@ export default function ChatWidget({ otherUserId, otherUserName, listingId, hire
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
         </svg>
-        Envoyer un message
+        {t('sendAMessage')}
       </button>
 
       {open && (
@@ -100,7 +102,7 @@ export default function ChatWidget({ otherUserId, otherUserName, listingId, hire
 
           <div className="h-64 overflow-y-auto p-3 space-y-2">
             {messages.length === 0 ? (
-              <p className="text-xs text-slate-400 text-center mt-8">Commencez la conversation</p>
+              <p className="text-xs text-slate-400 text-center mt-8">{t('startTheConversation')}</p>
             ) : (
               messages.map((m) => {
                 const isMine = m.sender_id === user.id;
@@ -122,7 +124,7 @@ export default function ChatWidget({ otherUserId, otherUserName, listingId, hire
               value={newMsg}
               onChange={(e) => setNewMsg(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && send()}
-              placeholder="Message..."
+              placeholder={t('message')}
               className="flex-1 border border-slate-200 rounded-lg px-3 py-2 text-xs focus:outline-none focus:border-brand-green"
             />
             <button

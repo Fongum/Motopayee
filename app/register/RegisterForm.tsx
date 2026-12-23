@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import Link from '@/i18n/Link';
 import { useSearchParams } from 'next/navigation';
@@ -7,20 +8,19 @@ import { useLocale } from 'next-intl';
 import { useRouter } from '@/i18n/navigation';
 import type { Role } from '@/lib/types';
 
-const ROLES: { value: Role; label: string }[] = [
-  { value: 'buyer', label: 'Acheteur — Je veux financer un véhicule' },
-  { value: 'seller_individual', label: 'Vendeur particulier — Je veux vendre mon véhicule' },
-  { value: 'seller_dealer', label: 'Concessionnaire — Je gère un parc de véhicules' },
-];
-
-const MFI_ROLE: { value: Role; label: string } = {
-  value: 'mfi_partner',
-  label: 'Partenaire MFI — Je traite des dossiers de financement',
-};
-
 const ROLE_VALUES = ['buyer', 'seller_individual', 'seller_dealer', 'mfi_partner'];
 
 export default function RegisterForm() {
+  const t = useTranslations('RegisterForm');
+  const ROLES: { value: Role; label: string }[] = [
+    { value: 'buyer', label: t('buyerIWantToFinance') },
+    { value: 'seller_individual', label: t('privateSellerIWantTo') },
+    { value: 'seller_dealer', label: t('dealerIManageAStock') },
+  ];
+  const MFI_ROLE: { value: Role; label: string } = {
+    value: 'mfi_partner',
+    label: t('mfiPartnerIHandleFinancing'),
+  };
   const router = useRouter();
   const locale = useLocale();
   const searchParams = useSearchParams();
@@ -51,7 +51,7 @@ export default function RegisterForm() {
 
     const data = await res.json();
     if (!res.ok) {
-      setError(data.error ?? 'Inscription échouée.');
+      setError(data.error ?? t('signupFailed'));
       setLoading(false);
       return;
     }
@@ -77,12 +77,12 @@ export default function RegisterForm() {
   return (
     <div className="w-full max-w-md">
       <div className="bg-white border border-slate-200 rounded-xl shadow-card p-8">
-        <h1 className="text-2xl font-bold text-brand-navy mb-2">Créer un compte</h1>
-        <p className="text-slate-500 text-sm mb-8">Rejoignez MotoPayee gratuitement</p>
+        <h1 className="text-2xl font-bold text-brand-navy mb-2">{t('createAnAccount')}</h1>
+        <p className="text-slate-500 text-sm mb-8">{t('joinMotopayeeForFree')}</p>
 
         <form onSubmit={handleSubmit} className="space-y-5">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Nom complet</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('fullName')}</label>
             <input
               type="text"
               value={name}
@@ -93,18 +93,18 @@ export default function RegisterForm() {
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Email</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('email')}</label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
-              placeholder="votre@email.com"
+              placeholder={t('emailExample')}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Mot de passe</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('password')}</label>
             <input
               type="password"
               value={password}
@@ -112,11 +112,11 @@ export default function RegisterForm() {
               required
               minLength={8}
               className="w-full border border-slate-300 rounded-lg px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-brand-green/40 focus:border-brand-green transition"
-              placeholder="Minimum 8 caractères"
+              placeholder={t('atLeast8Characters')}
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Je suis</label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('iAmA')}</label>
             <div className="space-y-2">
               {roleOptions.map((r) => (
                 <label key={r.value} className="flex items-start gap-3 cursor-pointer">
@@ -135,7 +135,7 @@ export default function RegisterForm() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Code de parrainage <span className="text-slate-400 font-normal">(optionnel)</span></label>
+            <label className="block text-sm font-medium text-slate-700 mb-1.5">{t('referralCode')} <span className="text-slate-400 font-normal">{t('optional')}</span></label>
             <input
               type="text"
               value={referralCode}
@@ -156,14 +156,14 @@ export default function RegisterForm() {
             disabled={loading}
             className="w-full bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark disabled:opacity-50 transition shadow-sm"
           >
-            {loading ? 'Création...' : 'Créer mon compte'}
+            {loading ? t('creating') : t('createMyAccount')}
           </button>
         </form>
 
         <p className="text-sm text-slate-500 text-center mt-6">
-          Déjà un compte ?{' '}
+          {t('alreadyHaveAnAccount')}
           <Link href="/login" className="text-brand-navy hover:text-brand-green font-semibold transition-colors">
-            Se connecter
+            {t('logIn')}
           </Link>
         </p>
       </div>

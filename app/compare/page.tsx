@@ -1,3 +1,5 @@
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatNumber, formatXAF } from '@/lib/format';
 import Link from '@/i18n/Link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -8,23 +10,23 @@ import { shapeListingMedia } from '@/lib/listing-query';
 import type { ListingQuery } from '@/lib/listing-query';
 import type { Listing, HireListing } from '@/lib/types';
 
-export const metadata: Metadata = {
-  title: 'Comparer les véhicules',
-};
-
-function formatXAF(amount: number): string {
-  return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(amount);
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('ComparePage');
+  return {
+    title: t('compareVehicles'),
+  };
 }
-
-const FUEL_FR: Record<string, string> = {
-  petrol: 'Essence', diesel: 'Diesel', electric: 'Électrique', hybrid: 'Hybride', other: 'Autre',
-};
 
 export default async function ComparePage(
   props: {
     searchParams: Promise<{ ids?: string; type?: string }>;
   }
 ) {
+  const t = await getTranslations('ComparePage');
+  const locale = await getLocale();
+  const FUEL_FR: Record<string, string> = {
+    petrol: t('petrol'), diesel: t('diesel'), electric: t('electric'), hybrid: t('hybrid'), other: t('other'),
+  };
   const searchParams = await props.searchParams;
   const ids = (searchParams.ids ?? '').split(',').filter(Boolean);
   if (ids.length < 2) notFound();
@@ -44,7 +46,7 @@ export default async function ComparePage(
       <>
         <Navbar />
         <main className="container-page py-8">
-          <h1 className="mb-6 text-3xl font-semibold text-brand-navy">Comparer les véhicules en location</h1>
+          <h1 className="mb-6 text-3xl font-semibold text-brand-navy">{t('compareRentalVehicles')}</h1>
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
@@ -69,18 +71,18 @@ export default async function ComparePage(
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {([
-                  ['Tarif/jour', (l: HireListing) => formatXAF(l.daily_rate)],
-                  ['Tarif/semaine', (l: HireListing) => l.weekly_rate ? formatXAF(l.weekly_rate) : '—'],
-                  ['Tarif/mois', (l: HireListing) => l.monthly_rate ? formatXAF(l.monthly_rate) : '—'],
-                  ['Caution', (l: HireListing) => formatXAF(l.deposit_amount)],
-                  ['Carburant', (l: HireListing) => FUEL_FR[l.fuel_type] ?? l.fuel_type],
-                  ['Boîte', (l: HireListing) => l.transmission === 'automatic' ? 'Automatique' : 'Manuelle'],
-                  ['Places', (l: HireListing) => String(l.seats)],
-                  ['Ville', (l: HireListing) => l.city],
-                  ['Zone', (l: HireListing) => l.zone],
-                  ['Type location', (l: HireListing) => l.hire_type === 'self_drive' ? 'Sans chauffeur' : l.hire_type === 'with_driver' ? 'Avec chauffeur' : 'Les deux'],
-                  ['Assurance incluse', (l: HireListing) => l.insurance_included ? 'Oui' : 'Non'],
-                  ['Propriétaire vérifié', (l: HireListing) => l.owner?.is_verified ? 'Oui' : 'Non'],
+                  [t('ratePerDay'), (l: HireListing) => formatXAF(l.daily_rate, locale)],
+                  [t('ratePerWeek'), (l: HireListing) => l.weekly_rate ? formatXAF(l.weekly_rate, locale) : '—'],
+                  [t('ratePerMonth'), (l: HireListing) => l.monthly_rate ? formatXAF(l.monthly_rate, locale) : '—'],
+                  [t('deposit'), (l: HireListing) => formatXAF(l.deposit_amount, locale)],
+                  [t('fuel'), (l: HireListing) => FUEL_FR[l.fuel_type] ?? l.fuel_type],
+                  [t('gearbox'), (l: HireListing) => l.transmission === 'automatic' ? t('automatic') : t('manual')],
+                  [t('seats'), (l: HireListing) => String(l.seats)],
+                  [t('city'), (l: HireListing) => l.city],
+                  [t('zone'), (l: HireListing) => l.zone],
+                  [t('rentalType'), (l: HireListing) => l.hire_type === 'self_drive' ? t('selfdrive') : l.hire_type === 'with_driver' ? t('withDriver') : t('both')],
+                  [t('insuranceIncluded'), (l: HireListing) => l.insurance_included ? t('yes') : t('no')],
+                  [t('verifiedOwner'), (l: HireListing) => l.owner?.is_verified ? t('yes') : t('no')],
                 ] as [string, (l: HireListing) => string][]).map(([label, fn]) => (
                   <tr key={label}>
                     <td className="p-3 font-semibold text-slate-600">{label}</td>
@@ -119,7 +121,7 @@ export default async function ComparePage(
     <>
       <Navbar />
       <main className="container-page py-8">
-        <h1 className="mb-6 text-3xl font-semibold text-brand-navy">Comparer les véhicules</h1>
+        <h1 className="mb-6 text-3xl font-semibold text-brand-navy">{t('compareVehicles')}</h1>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <thead>
@@ -128,13 +130,13 @@ export default async function ComparePage(
                 {listings.map((l) => (
                   <th key={l.id} className="p-3 bg-slate-50 text-center min-w-[200px]">
                     <Link href={`/listings/${l.id}`} className="text-brand-navy hover:text-brand-green font-bold">
-                      {l.vehicle ? `${l.vehicle.year} ${l.vehicle.make} ${l.vehicle.model}` : 'Véhicule'}
+                      {l.vehicle ? `${l.vehicle.year} ${l.vehicle.make} ${l.vehicle.model}` : t('vehicle')}
                     </Link>
                     {l.media && l.media.length > 0 && (
                       /* eslint-disable-next-line @next/next/no-img-element */
                       <img
                         src={`/api/files/thumb/${l.media[0].id}`}
-                        alt="Véhicule"
+                        alt={t('vehicle')}
                         className="w-full h-32 object-cover rounded-lg mt-2"
                       />
                     )}
@@ -144,19 +146,19 @@ export default async function ComparePage(
             </thead>
             <tbody className="divide-y divide-slate-100">
               {([
-                ['Prix', (l: Listing) => formatXAF(l.asking_price)],
-                ['Année', (l: Listing) => l.vehicle ? String(l.vehicle.year) : '—'],
-                ['Kilométrage', (l: Listing) => l.vehicle ? `${l.vehicle.mileage_km.toLocaleString('fr-FR')} km` : '—'],
-                ['Carburant', (l: Listing) => l.vehicle ? (FUEL_FR[l.vehicle.fuel_type] ?? l.vehicle.fuel_type) : '—'],
-                ['Boîte', (l: Listing) => l.vehicle ? (l.vehicle.transmission === 'automatic' ? 'Automatique' : 'Manuelle') : '—'],
-                ['Moteur', (l: Listing) => l.vehicle?.engine_cc ? `${l.vehicle.engine_cc} cc` : '—'],
-                ['Places', (l: Listing) => l.vehicle?.seats ? String(l.vehicle.seats) : '—'],
-                ['Couleur', (l: Listing) => l.vehicle?.color ?? '—'],
-                ['Grade', (l: Listing) => l.vehicle?.condition_grade ?? '—'],
-                ['Zone', (l: Listing) => l.zone],
-                ['Ville', (l: Listing) => l.city ?? '—'],
-                ['Finançable', (l: Listing) => l.financeable ? 'Oui' : 'Non'],
-                ['Vendeur vérifié', (l: Listing) => l.seller?.is_verified ? 'Oui' : 'Non'],
+                [t('price'), (l: Listing) => formatXAF(l.asking_price, locale)],
+                [t('year'), (l: Listing) => l.vehicle ? String(l.vehicle.year) : '—'],
+                [t('mileage'), (l: Listing) => l.vehicle ? `${formatNumber(l.vehicle.mileage_km, locale)} km` : '—'],
+                [t('fuel'), (l: Listing) => l.vehicle ? (FUEL_FR[l.vehicle.fuel_type] ?? l.vehicle.fuel_type) : '—'],
+                [t('gearbox'), (l: Listing) => l.vehicle ? (l.vehicle.transmission === 'automatic' ? t('automatic') : t('manual')) : '—'],
+                [t('engine'), (l: Listing) => l.vehicle?.engine_cc ? `${l.vehicle.engine_cc} cc` : '—'],
+                [t('seats'), (l: Listing) => l.vehicle?.seats ? String(l.vehicle.seats) : '—'],
+                [t('colour'), (l: Listing) => l.vehicle?.color ?? '—'],
+                [t('grade'), (l: Listing) => l.vehicle?.condition_grade ?? '—'],
+                [t('zone'), (l: Listing) => l.zone],
+                [t('city'), (l: Listing) => l.city ?? '—'],
+                [t('financingAvailable'), (l: Listing) => l.financeable ? t('yes') : t('no')],
+                [t('verifiedSeller'), (l: Listing) => l.seller?.is_verified ? t('yes') : t('no')],
               ] as [string, (l: Listing) => string][]).map(([label, fn]) => (
                 <tr key={label}>
                   <td className="p-3 font-semibold text-slate-600">{label}</td>

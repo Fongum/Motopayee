@@ -1,3 +1,6 @@
+import type { Metadata } from 'next';
+import { languageAlternates } from '@/i18n/server';
+import { getTranslations } from 'next-intl/server';
 import Link from '@/i18n/Link';
 import Navbar from '../(components)/Navbar';
 import Footer from '../(components)/Footer';
@@ -5,11 +8,21 @@ import LeadCaptureForm from '../(components)/LeadCaptureForm';
 import PageHeader from '../(components)/PageHeader';
 import { campaignNameFromSearch, leadSourceFromSearch, type AcquisitionSearchParams } from '@/lib/campaigns';
 
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('ApplyPage');
+  return {
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    alternates: await languageAlternates('/apply'),
+  };
+}
+
 export default async function ApplyPage(
   props: {
     searchParams?: Promise<AcquisitionSearchParams>;
   }
 ) {
+  const t = await getTranslations('ApplyPage');
   const searchParams = await props.searchParams;
   const campaignName = campaignNameFromSearch(searchParams, 'Buyer finance page');
   const source = leadSourceFromSearch(searchParams);
@@ -19,10 +32,10 @@ export default async function ApplyPage(
       <Navbar />
       <main className="bg-slate-50">
         <PageHeader
-          title="Financer votre véhicule"
-          crumbs={[{ href: '/apply', label: 'Financement' }]}
-          description="MotoPayee prépare votre dossier et le transmet à des institutions de microfinance partenaires. La décision de crédit leur appartient."
-          actions={<Link href="/calculator" className="btn-secondary">Simuler une mensualité</Link>}
+          title={t('financeYourVehicle')}
+          crumbs={[{ href: '/apply', label: t('financing') }]}
+          description={t('motopayeePreparesYourApplicationAnd')}
+          actions={<Link href="/calculator" className="btn-secondary">{t('estimateAMonthlyPayment')}</Link>}
         />
 
         <div className="container-page py-12">
@@ -30,28 +43,28 @@ export default async function ApplyPage(
 
         {/* Eligibility factors */}
         <div className="bg-white border border-slate-200 rounded-xl p-8 mb-10">
-          <h2 className="text-xl font-bold text-brand-navy mb-6">Comment est calculée l&apos;éligibilité ?</h2>
+          <h2 className="text-xl font-bold text-brand-navy mb-6">{t('howIsEligibilityWorkedOut')}</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {[
               {
                 icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M17.657 16.657L13.414 20.9a2 2 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0zM15 11a3 3 0 11-6 0 3 3 0 016 0z" />,
-                title: 'Votre zone géographique',
-                desc: 'Zone A (Douala/Yaoundé), Zone B (villes secondaires) ou Zone C (zones rurales).',
+                title: t('yourLocation'),
+                desc: t('zoneADoualayaoundeZoneB'),
               },
               {
                 icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />,
-                title: 'Votre classe de revenus',
-                desc: 'De A (revenus élevés) à D (revenus modestes). Évalué par notre équipe.',
+                title: t('yourIncomeBracket'),
+                desc: t('fromAHighIncomeTo'),
               },
               {
                 icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M3 13l2-5a2 2 0 011.9-1.4h10.2A2 2 0 0119 8l2 5m-18 0v5a1 1 0 001 1h1a1 1 0 001-1v-1h12v1a1 1 0 001 1h1a1 1 0 001-1v-5m-18 0h18M7 16h.01M17 16h.01" />,
-                title: "L'état du véhicule",
-                desc: 'Grade A (excellent) à D (à réparer). Déterminé par notre inspecteur certifié.',
+                title: t('theVehiclesCondition'),
+                desc: t('gradeAExcellentToD'),
               },
               {
                 icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z" />,
-                title: 'La bande de prix',
-                desc: 'Vert (prix juste), jaune (légèrement surévalué) ou rouge (trop cher).',
+                title: t('thePriceBand'),
+                desc: t('greenFairPriceYellowSlightly'),
               },
             ].map((item) => (
               <div key={item.title} className="flex gap-4">
@@ -69,27 +82,27 @@ export default async function ApplyPage(
 
         {/* Steps */}
         <div className="space-y-4 mb-12">
-          <h2 className="text-xl font-bold text-brand-navy mb-4">Comment ça marche</h2>
+          <h2 className="text-xl font-bold text-brand-navy mb-4">{t('howItWorks')}</h2>
           {[
             {
               num: 1,
-              title: 'Créez un compte acheteur',
-              desc: 'Renseignez votre email, téléphone et ville. Gratuit et rapide.',
+              title: t('createABuyerAccount'),
+              desc: t('enterYourEmailPhoneAnd'),
             },
             {
               num: 2,
-              title: 'Choisissez un véhicule',
-              desc: 'Parcourez les véhicules marqués "finançable" et cliquez sur "Demander un financement".',
+              title: t('chooseAVehicle'),
+              desc: t('browseTheVehiclesMarkedFinancing'),
             },
             {
               num: 3,
-              title: 'Déposez vos documents',
-              desc: "CNI/Passeport, justificatif de revenus, relevé bancaire des 3 derniers mois.",
+              title: t('submitYourDocuments'),
+              desc: t('nationalIdOrPassportProof'),
             },
             {
               num: 4,
-              title: 'Décision sous 5 jours ouvrés',
-              desc: 'Notre équipe analyse votre dossier et vous communique la décision via l\'application.',
+              title: t('decisionWithin5WorkingDays'),
+              desc: t('ourTeamReviewsYourApplication'),
             },
           ].map((item) => (
             <div key={item.num} className="flex gap-4 items-start bg-slate-50 rounded-lg p-4 border border-slate-100">
@@ -109,25 +122,25 @@ export default async function ApplyPage(
             href="/register?role=buyer"
             className="bg-brand-green text-white font-semibold px-8 py-3 rounded-lg hover:bg-brand-green-dark transition shadow-sm text-center"
           >
-            Créer mon compte acheteur
+            {t('createMyBuyerAccount')}
           </Link>
           <Link
             href="/listings"
             className="border border-slate-300 text-slate-700 font-semibold px-8 py-3 rounded-lg hover:bg-slate-50 text-center"
           >
-            Voir les véhicules disponibles
+            {t('seeAvailableVehicles')}
           </Link>
         </div>
         <div className="mt-10 bg-white border border-slate-200 rounded-xl p-6">
-          <h2 className="text-xl font-bold text-brand-navy mb-2">Vous cherchez un financement?</h2>
+          <h2 className="text-xl font-bold text-brand-navy mb-2">{t('lookingForFinancing')}</h2>
           <p className="text-sm text-slate-500 mb-6">
-            Laissez vos informations si vous voulez que MotoPayee vous aide à trouver un véhicule financeable et un partenaire IMF.
+            {t('leaveYourDetailsIfYou')}
           </p>
           <LeadCaptureForm
             leadType="buyer"
             source={source}
             campaignName={campaignName}
-            defaultInterest="Je cherche un véhicule financeable avec un partenaire MotoPayee."
+            defaultInterest={t('iAmLookingForA')}
           />
         </div>
         </div>

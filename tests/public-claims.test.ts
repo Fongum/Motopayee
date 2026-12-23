@@ -67,11 +67,21 @@ const FORBIDDEN_EN: Array<{ label: string; re: RegExp }> = [
   { label: 'number one marketplace', re: /(?:#1|no\.?\s*1|number\s+one)\b/i },
 ];
 
+const messages = (locale: string) =>
+  JSON.parse(readFileSync(join(process.cwd(), 'messages', `${locale}.json`), 'utf8')) as Record<string, Record<string, string>>;
+
+/** The claims /trust quotes under "What MotoPayee does not promise". */
+const DISOWNED_KEYS = [
+  'everyVehicleIsVerified', 'everyVehicleIsInspected', 'financingIsGuaranteed',
+  'motopayeeGuaranteesTheTransaction', 'noRisk',
+];
+
 describe('translated text', () => {
   it.each([['fr', FORBIDDEN], ['en', FORBIDDEN_EN]] as const)('makes none of the forbidden claims in %s', (locale, rules) => {
     // One message per line. The page checks below cannot see text that lives here.
     const lines = readFileSync(join(process.cwd(), 'messages', `${locale}.json`), 'utf8').split('\n');
-    const offences = lines.flatMap((line) => rules.filter(({ re }) => re.test(line)).map(({ label }) => `${label}: ${line.trim()}`));
+    const quoted = DISOWNED_KEYS.map((key) => `"${key}": ${JSON.stringify(messages(locale).TrustPage[key])}`);
+    const offences = lines.filter((line) => !quoted.some((q) => line.includes(q))).flatMap((line) => rules.filter(({ re }) => re.test(line)).map(({ label }) => `${label}: ${line.trim()}`));
     expect(offences).toEqual([]);
   });
 
@@ -115,8 +125,17 @@ describe('the policy and /trust still agree', () => {
 
   it('keeps /trust disowning them publicly', () => {
     const trust = readFileSync(join(APP, 'trust', 'page.tsx'), 'utf8');
-    expect(trust).toMatch(/Tous les vehicules sont verifies\.|Tous les véhicules sont vérifiés\./);
-    expect(trust).toMatch(/ne promettons pas/);
+    // Quoted only inside the list of claims MotoPayee does not make.
+    const list = trust.match(/const (\w+) = \[([^\]]*everyVehicleIsVerified[^\]]*)\]/);
+    expect(list).not.toBeNull();
+    for (const key of DISOWNED_KEYS) expect(list![2]).toContain(`t('${key}')`);
+    const heading = trust.indexOf("t('whatMotopayeeDoesNotPromise')");
+    expect(heading).toBeGreaterThan(0);
+    expect(trust.indexOf(`${list![1]}.map`)).toBeGreaterThan(heading);
+
+    expect(messages('fr').TrustPage.everyVehicleIsVerified).toBe('Tous les véhicules sont vérifiés.');
+    expect(Object.values(messages('fr').TrustPage).join(' ')).toContain('ne promettons pas');
+    expect(Object.values(messages('en').TrustPage).join(' ')).toContain('do not promise');
   });
 });
 
@@ -126,7 +145,8 @@ describe('rating badge is not dressed as a trust label', () => {
   // "Concessionnaire de confiance", for something MotoPayee never checks.
   it('does not call a well-rated seller "de confiance"', () => {
     const src = readFileSync(join(process.cwd(), 'app', '(components)', 'SellerTrustBadge.tsx'), 'utf8');
-    expect(src).not.toMatch(/>\s*Vendeur de confiance\s*</);
-    expect(src).toContain('Bien noté');
+    expect(src).toContain("t('wellRated')");
+    expect(messages('fr').Shared.wellRated).toBe('Bien noté');
+    expect(messages('en').Shared.wellRated).toBe('Well rated');
   });
 });

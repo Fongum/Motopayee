@@ -1,5 +1,7 @@
 'use client';
 
+import { useLocale, useTranslations } from 'next-intl';
+import { formatXAF } from '@/lib/format';
 import { useState, useEffect, useRef } from 'react';
 
 interface EligibilityResult {
@@ -17,20 +19,6 @@ interface Props {
   compact?: boolean;
 }
 
-const INCOME_GRADES = [
-  { value: 'A', label: 'Grade A — Plus de 500 000 XAF/mois' },
-  { value: 'B', label: 'Grade B — 150 000 à 500 000 XAF/mois' },
-  { value: 'C', label: 'Grade C — 80 000 à 150 000 XAF/mois' },
-  { value: 'D', label: 'Grade D — Moins de 80 000 XAF/mois' },
-];
-
-const CONDITION_GRADES = [
-  { value: 'A', label: 'A — Excellent' },
-  { value: 'B', label: 'B — Bon' },
-  { value: 'C', label: 'C — Correct' },
-  { value: 'D', label: 'D — Passable' },
-];
-
 const TENORS = [6, 12, 18, 24, 36, 48, 60];
 const RATES = [
   { value: 12, label: '12%' },
@@ -38,11 +26,6 @@ const RATES = [
   { value: 18, label: '18%' },
   { value: 24, label: '24%' },
 ];
-
-function formatXAF(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(2)}M XAF`;
-  return `${Math.round(n).toLocaleString('fr-FR')} XAF`;
-}
 
 /** Standard PMT amortization formula */
 function pmt(principal: number, annualRatePct: number, months: number): number {
@@ -60,6 +43,20 @@ export default function FinancingCalculator({
   defaultPriceBand,
   compact = false,
 }: Props) {
+  const t = useTranslations('Shared');
+  const locale = useLocale();
+  const INCOME_GRADES = [
+    { value: 'A', label: t('gradeAOver500000Xafmonth') },
+    { value: 'B', label: t('gradeB150000To500000') },
+    { value: 'C', label: t('gradeC80000To150000') },
+    { value: 'D', label: t('gradeDUnder80000Xafmonth') },
+  ];
+  const CONDITION_GRADES = [
+    { value: 'A', label: t('aExcellent') },
+    { value: 'B', label: t('bGood') },
+    { value: 'C', label: t('cFair') },
+    { value: 'D', label: t('dPoor') },
+  ];
   const [price, setPrice] = useState(defaultPrice ?? 0);
   const [zone, setZone] = useState(defaultZone ?? 'A');
   const [incomeGrade, setIncomeGrade] = useState('B');
@@ -111,9 +108,9 @@ export default function FinancingCalculator({
     <div className={`bg-white rounded-xl border border-slate-200 overflow-hidden ${compact ? '' : 'shadow-md'}`}>
       {/* Header */}
       <div className={`bg-brand-navy ${compact ? 'px-4 py-3' : 'p-5'}`}>
-        <p className={`text-white font-bold ${compact ? 'text-sm' : 'text-xl'}`}>Simulateur de financement</p>
+        <p className={`text-white font-bold ${compact ? 'text-sm' : 'text-xl'}`}>{t('financingCalculator')}</p>
         {!compact && (
-          <p className="text-slate-300 text-sm mt-1">Estimez vos mensualités en quelques secondes</p>
+          <p className="text-slate-300 text-sm mt-1">{t('estimateYourMonthlyPaymentsIn')}</p>
         )}
       </div>
 
@@ -123,13 +120,13 @@ export default function FinancingCalculator({
         {defaultPrice === undefined && (
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
-              Prix du véhicule (XAF)
+              {t('vehiclePriceXaf')}
             </label>
             <input
               type="number"
               value={price || ''}
               onChange={(e) => setPrice(Number(e.target.value))}
-              placeholder="ex: 3 500 000"
+              placeholder={t('eg3500000')}
               className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm focus:outline-none focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10"
             />
           </div>
@@ -139,16 +136,16 @@ export default function FinancingCalculator({
         {defaultZone === undefined && (
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
-              Zone
+              {t('zone')}
             </label>
             <select
               value={zone}
               onChange={(e) => setZone(e.target.value)}
               className="w-full border border-slate-300 rounded-lg px-3 py-2.5 text-sm bg-white focus:outline-none focus:border-brand-navy focus:ring-2 focus:ring-brand-navy/10"
             >
-              <option value="A">Zone A — Grandes villes</option>
-              <option value="B">Zone B — Villes secondaires</option>
-              <option value="C">Zone C — Rural</option>
+              <option value="A">{t('zoneAMajorCities')}</option>
+              <option value="B">{t('zoneBSecondaryTowns')}</option>
+              <option value="C">{t('zoneCRural')}</option>
             </select>
           </div>
         )}
@@ -157,7 +154,7 @@ export default function FinancingCalculator({
         {defaultConditionGrade === undefined && (
           <div>
             <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
-              État du véhicule
+              {t('vehicleCondition')}
             </label>
             <select
               value={conditionGrade}
@@ -174,7 +171,7 @@ export default function FinancingCalculator({
         {/* Income grade */}
         <div>
           <label className="block text-xs font-semibold text-slate-500 mb-1.5 uppercase tracking-wide">
-            Votre revenu mensuel
+            {t('yourMonthlyIncome')}
           </label>
           <select
             value={incomeGrade}
@@ -191,24 +188,24 @@ export default function FinancingCalculator({
         {loading && (
           <div className="flex items-center gap-2 text-xs text-slate-400">
             <div className="w-2.5 h-2.5 rounded-full bg-slate-300 animate-pulse" />
-            {"Vérification de l'éligibilité\u2026"}
+            {t('checkingEligibility')}
           </div>
         )}
         {!loading && isEligible === false && (
           <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-            <p className="text-red-700 text-sm font-semibold">{"Ce profil n'est pas éligible au financement."}</p>
-            <p className="text-red-600 text-xs mt-1">Essayez une autre zone ou une catégorie de revenu plus élevée.</p>
+            <p className="text-red-700 text-sm font-semibold">{t('thisProfileIsNotEligible')}</p>
+            <p className="text-red-600 text-xs mt-1">{t('tryAnotherZoneOrA')}</p>
           </div>
         )}
         {!loading && isEligible === true && eligibility?.manual_review_required && (
           <div className="bg-amber-50 border border-amber-200 rounded-lg p-3">
-            <p className="text-amber-800 text-sm font-semibold">Éligible — Examen individuel requis</p>
-            <p className="text-amber-700 text-xs mt-1">Votre dossier sera examiné par notre équipe sous 48h.</p>
+            <p className="text-amber-800 text-sm font-semibold">{t('eligibleIndividualReviewRequired')}</p>
+            <p className="text-amber-700 text-xs mt-1">{t('ourTeamWillReviewYour')}</p>
           </div>
         )}
         {!loading && isEligible === true && !eligibility?.manual_review_required && (
           <div className="bg-green-50 border border-green-200 rounded-lg p-3">
-            <p className="text-green-700 text-sm font-semibold">✓ Éligible au financement automatique</p>
+            <p className="text-green-700 text-sm font-semibold">{t('eligibleForAutomaticFinancing')}</p>
           </div>
         )}
 
@@ -218,8 +215,8 @@ export default function FinancingCalculator({
             {/* Down payment slider */}
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">Apport initial</label>
-                <span className="text-sm font-bold text-brand-navy">{downPct}% — {formatXAF(downAmount)}</span>
+                <label className="text-xs font-semibold text-slate-500 uppercase tracking-wide">{t('downPayment')}</label>
+                <span className="text-sm font-bold text-brand-navy">{downPct}% — {formatXAF(downAmount, locale)}</span>
               </div>
               <input
                 type="range"
@@ -231,29 +228,29 @@ export default function FinancingCalculator({
                 className="w-full h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-brand-green"
               />
               <div className="flex justify-between text-xs text-slate-400 mt-1">
-                <span>Min {minDown}%</span>
-                <span>Max 70%</span>
+                <span>{t('min', { minDown })}</span>
+                <span>{t('max70')}</span>
               </div>
             </div>
 
             {/* Tenor pills */}
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wide">
-                Durée de remboursement
+                {t('repaymentPeriod')}
               </label>
               <div className="flex flex-wrap gap-2">
-                {TENORS.filter((t) => t <= maxTenor).map((t) => (
+                {TENORS.filter((n) => n <= maxTenor).map((n) => (
                   <button
-                    key={t}
+                    key={n}
                     type="button"
-                    onClick={() => setTenor(t)}
+                    onClick={() => setTenor(n)}
                     className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
-                      tenor === t
+                      tenor === n
                         ? 'bg-brand-navy text-white shadow-sm'
                         : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
                     }`}
                   >
-                    {t} mois
+                    {t('months', { t: n })}
                   </button>
                 ))}
               </div>
@@ -262,7 +259,7 @@ export default function FinancingCalculator({
             {/* Interest rate pills */}
             <div>
               <label className="block text-xs font-semibold text-slate-500 mb-2 uppercase tracking-wide">
-                {"Taux d'intérêt annuel"}
+                {t('annualInterestRate')}
               </label>
               <div className="flex gap-2">
                 {RATES.map((r) => (
@@ -286,28 +283,28 @@ export default function FinancingCalculator({
             {monthlyPayment > 0 && (
               <div className="bg-brand-navy rounded-lg p-4 text-white">
                 <p className="text-slate-300 text-xs font-semibold uppercase tracking-wide mb-1">
-                  Mensualité estimée
+                  {t('estimatedMonthlyPayment')}
                 </p>
                 <p className="text-3xl font-extrabold mb-3">
-                  {formatXAF(monthlyPayment)}
-                  <span className="text-base font-normal text-slate-300"> /mois</span>
+                  {formatXAF(monthlyPayment, locale)}
+                  <span className="text-base font-normal text-slate-300"> {t('month')}</span>
                 </p>
                 <div className="grid grid-cols-3 gap-2 border-t border-white/20 pt-3 text-center">
                   <div>
-                    <p className="text-xs text-slate-300">Montant financé</p>
-                    <p className="text-sm font-bold">{formatXAF(loanAmount)}</p>
+                    <p className="text-xs text-slate-300">{t('amountFinanced')}</p>
+                    <p className="text-sm font-bold">{formatXAF(loanAmount, locale)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-300">Total remboursé</p>
-                    <p className="text-sm font-bold">{formatXAF(totalRepayment)}</p>
+                    <p className="text-xs text-slate-300">{t('totalRepaid')}</p>
+                    <p className="text-sm font-bold">{formatXAF(totalRepayment, locale)}</p>
                   </div>
                   <div>
-                    <p className="text-xs text-slate-300">Coût du crédit</p>
-                    <p className="text-sm font-bold">{formatXAF(totalInterest)}</p>
+                    <p className="text-xs text-slate-300">{t('costOfCredit')}</p>
+                    <p className="text-sm font-bold">{formatXAF(totalInterest, locale)}</p>
                   </div>
                 </div>
                 <p className="text-xs text-slate-400 mt-3 text-center">
-                  {"* Simulation indicative \u2014 sous réserve d'approbation de votre dossier"}
+                  {t('estimateOnlySubjectToApproval')}
                 </p>
               </div>
             )}

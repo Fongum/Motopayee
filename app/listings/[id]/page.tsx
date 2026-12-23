@@ -1,3 +1,7 @@
+import { languageAlternates } from '@/i18n/server';
+import { localizePath } from '@/i18n/routing';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatDate, formatNumber, formatXAF, formatXAFShort } from '@/lib/format';
 import { notFound } from 'next/navigation';
 import { rowOrNull } from '@/lib/query-result';
 import Link from '@/i18n/Link';
@@ -91,26 +95,26 @@ async function getReviews(sellerId: string): Promise<ReviewData[]> {
 // ─── Dynamic SEO metadata ──────────────────────────────────────────────────────
 
 export async function generateMetadata(props: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const t = await getTranslations('ListingsPage');
+  const locale = await getLocale();
   const params = await props.params;
   const listing = await getListing(params.id);
-  if (!listing) return { title: 'Annonce introuvable' };
+  if (!listing) return { title: t('listingNotFound') };
 
   const v = listing.vehicle;
-  const priceStr = listing.asking_price >= 1_000_000
-    ? `${(listing.asking_price / 1_000_000).toFixed(1)}M XAF`
-    : `${listing.asking_price.toLocaleString('fr-FR')} XAF`;
+  const priceStr = formatXAFShort(listing.asking_price, locale);
 
   const title = v
     ? `${v.year} ${v.make} ${v.model} — ${priceStr} | MotoPayee`
-    : `Annonce véhicule — ${priceStr} | MotoPayee`;
+    : t('vehicleListingMotopayee', { priceStr });
 
   const description = [
-    v ? `${v.make} ${v.model} ${v.year}` : 'Véhicule',
-    v ? `${v.mileage_km.toLocaleString('fr-FR')} km` : null,
-    `Zone ${listing.zone} au Cameroun`,
-    `Prix: ${priceStr}`,
-    listing.financeable ? 'Financement disponible via MotoPayee.' : null,
-    'Annonce revue par MotoPayee.',
+    v ? `${v.make} ${v.model} ${v.year}` : t('vehicle'),
+    v ? `${formatNumber(v.mileage_km, locale)} km` : null,
+    t('zoneCameroon', { zone: listing.zone }),
+    t('price', { priceStr }),
+    listing.financeable ? t('financingAvailableThroughMotopayee') : null,
+    t('listingReviewedByMotopayee'),
   ].filter(Boolean).join(' · ');
 
   const imageUrl = listing.media && listing.media.length > 0
@@ -118,6 +122,7 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
     : undefined;
 
   return {
+    alternates: await languageAlternates(`/listings/${listing.id}`),
     // Already ends in "| MotoPayee" for social cards; skip the layout template.
     title: { absolute: title },
     description,
@@ -135,18 +140,6 @@ export async function generateMetadata(props: { params: Promise<{ id: string }> 
   };
 }
 
-function formatXAF(amount: number): string {
-  return new Intl.NumberFormat('fr-CM', {
-    style: 'currency',
-    currency: 'XAF',
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
-
-const FUEL_FR: Record<string, string> = {
-  petrol: 'Essence', diesel: 'Diesel', electric: 'Électrique', hybrid: 'Hybride', other: 'Autre',
-};
-
 function getLatestInspection(listing: PublicListing): Inspection | null {
   const inspections = listing.inspections ?? [];
   if (inspections.length === 0) return null;
@@ -160,6 +153,11 @@ export default async function ListingDetailPage(
     params: Promise<{ id: string }>;
   }
 ) {
+  const t = await getTranslations('ListingsPage');
+  const locale = await getLocale();
+  const FUEL_FR: Record<string, string> = {
+    petrol: t('petrol'), diesel: t('diesel'), electric: t('electric'), hybrid: t('hybrid'), other: t('other'),
+  };
   const params = await props.params;
   const [listing, user] = await Promise.all([
     getListing(params.id),
@@ -182,7 +180,7 @@ export default async function ListingDetailPage(
   }
 
   const v = listing.vehicle;
-  const vehicleLabel = v ? `${v.year} ${v.make} ${v.model}` : 'ce véhicule';
+  const vehicleLabel = v ? `${v.year} ${v.make} ${v.model}` : t('thisVehicle');
   const hasInspection = Boolean(v?.condition_grade);
   const latestInspection = getLatestInspection(listing);
 
@@ -191,7 +189,7 @@ export default async function ListingDetailPage(
       <JsonLd data={{
         '@context': 'https://schema.org',
         '@type': 'Vehicle',
-        name: v ? `${v.year} ${v.make} ${v.model}` : 'Véhicule',
+        name: v ? `${v.year} ${v.make} ${v.model}` : t('vehicle'),
         brand: { '@type': 'Brand', name: v?.make ?? '' },
         model: v?.model ?? '',
         modelDate: String(v?.year ?? ''),
@@ -214,10 +212,10 @@ export default async function ListingDetailPage(
       <Navbar />
       <ViewTracker listingId={listing.id} />
       <main className="container-page py-8 lg:py-10">
-        <nav aria-label="Fil d’Ariane" className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-          <Link href="/" className="hover:text-brand-navy">Accueil</Link>
+        <nav aria-label={t('breadcrumb')} className="mb-6 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
+          <Link href="/" className="hover:text-brand-navy">{t('home')}</Link>
           <span aria-hidden className="text-slate-300">/</span>
-          <Link href="/listings" className="hover:text-brand-navy">Acheter</Link>
+          <Link href="/listings" className="hover:text-brand-navy">{t('buy')}</Link>
           {v && (
             <>
               <span aria-hidden className="text-slate-300">/</span>
@@ -233,19 +231,19 @@ export default async function ListingDetailPage(
               photos={(listing.media ?? []).map((m) => ({
                 id: m.id,
                 src: `/api/files/thumb/${m.id}`,
-                alt: v ? `${v.make} ${v.model}` : 'Véhicule',
+                alt: v ? `${v.make} ${v.model}` : t('vehicle'),
               }))}
             />
           </div>
 
           {/* Info */}
           <div className="space-y-4 lg:col-span-5">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <h1 className="text-2xl font-semibold text-brand-navy sm:text-3xl">
-                {v ? `${v.year} ${v.make} ${v.model}` : 'Véhicule'}
+                {v ? `${v.year} ${v.make} ${v.model}` : t('vehicle')}
               </h1>
               <div className="flex items-center gap-2 flex-shrink-0">
-                <CompareButton item={{ id: listing.id, type: 'listing', label: v ? `${v.year} ${v.make} ${v.model}` : 'Véhicule', image: listing.media?.[0] ? `/api/files/thumb/${listing.media[0].id}` : undefined }} />
+                <CompareButton item={{ id: listing.id, type: 'listing', label: v ? `${v.year} ${v.make} ${v.model}` : t('vehicle'), image: listing.media?.[0] ? `/api/files/thumb/${listing.media[0].id}` : undefined }} />
                 <ZoneBadge zone={listing.zone} />
                 <FavouriteButton
                   listingId={listing.id}
@@ -267,7 +265,7 @@ export default async function ListingDetailPage(
             {/* Price */}
             <div className="bg-slate-50 rounded-lg p-4 border border-slate-200">
               <div className="flex items-center justify-between mb-2">
-                <p className="text-3xl font-semibold tracking-tight text-slate-900 tabular">{formatXAF(listing.asking_price)}</p>
+                <p className="text-3xl font-semibold tracking-tight text-slate-900 tabular">{formatXAF(listing.asking_price, locale)}</p>
 
               </div>
               {/* The estimated range is not published. See ListingCard: the model
@@ -279,17 +277,17 @@ export default async function ListingDetailPage(
             {/* Financing badge */}
             {listing.financeable && (
               <div className="bg-green-50 border border-green-200 rounded-lg p-4">
-                <p className="text-green-800 font-semibold text-sm">Ce véhicule est éligible au financement</p>
+                <p className="text-green-800 font-semibold text-sm">{t('thisVehicleIsEligibleFor')}</p>
                 <p className="text-green-600 text-xs mt-1">
-                  Sous réserve de vérification et d&apos;approbation par un partenaire de financement.
+                  {t('subjectToChecksAndApproval')}
                 </p>
               </div>
             )}
             {!listing.financeable && (
               <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
-                <p className="text-amber-800 font-semibold text-sm">Financement non disponible pour cette annonce</p>
+                <p className="text-amber-800 font-semibold text-sm">{t('financingIsNotAvailableFor')}</p>
                 <p className="text-amber-700 text-xs mt-1">
-                  Seules les annonces éligibles au financement peuvent recevoir une demande via MotoPayee.
+                  {t('youCanOnlyApplyThrough')}
                 </p>
               </div>
             )}
@@ -298,12 +296,12 @@ export default async function ListingDetailPage(
             {v && (
               <div className="grid grid-cols-2 gap-3 text-sm">
                 {[
-                  { label: 'Kilométrage', value: `${v.mileage_km.toLocaleString()} km` },
-                  { label: 'Carburant', value: FUEL_FR[v.fuel_type] ?? v.fuel_type },
-                  { label: 'Transmission', value: v.transmission === 'automatic' ? 'Automatique' : 'Manuelle' },
-                  { label: 'Couleur', value: v.color ?? '—' },
-                  { label: 'Cylindrée', value: v.engine_cc ? `${v.engine_cc} cc` : '—' },
-                  { label: 'Places', value: v.seats ? `${v.seats}` : '—' },
+                  { label: t('mileage'), value: `${formatNumber(v.mileage_km, locale)} km` },
+                  { label: t('fuel'), value: FUEL_FR[v.fuel_type] ?? v.fuel_type },
+                  { label: t('gearbox'), value: v.transmission === 'automatic' ? 'Automatique' : 'Manuelle' },
+                  { label: t('colour'), value: v.color ?? '—' },
+                  { label: t('engineSize'), value: v.engine_cc ? `${v.engine_cc} cc` : '—' },
+                  { label: t('seats'), value: v.seats ? `${v.seats}` : '—' },
                 ].map(({ label, value }) => (
                   <div key={label} className="bg-slate-50 rounded-lg p-3 border border-slate-100">
                     <p className="text-xs text-slate-500 mb-0.5">{label}</p>
@@ -315,8 +313,9 @@ export default async function ListingDetailPage(
 
             {listing.description && (
               <div>
-                <p className="text-sm font-semibold text-slate-700 mb-1">Description</p>
+                <p className="text-sm font-semibold text-slate-700 mb-1">{t('description')}</p>
                 <p className="text-sm text-slate-600 leading-relaxed">{listing.description}</p>
+                {locale === 'en' && <p className="mt-2 text-xs text-slate-400">{t('sellerTextNote')}</p>}
               </div>
             )}
 
@@ -327,18 +326,18 @@ export default async function ListingDetailPage(
                   href={`/me/applications/new?listing=${listing.id}`}
                   className="block w-full text-center bg-brand-green text-white font-semibold py-3 rounded-lg hover:bg-brand-green-dark transition shadow-sm"
                 >
-                  Demander un financement
+                  {t('applyForFinancing')}
                 </Link>
               ) : (
                 <div className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-3 text-center text-sm font-medium text-slate-600">
-                  Financement disponible uniquement sur les véhicules éligibles.
+                  {t('financingIsOnlyAvailableOn')}
                 </div>
               )}
               {listing.seller?.phone && (
                 <WhatsAppContactButton
                   phone={listing.seller.phone}
-                  message={`Bonjour, je suis intéressé par votre ${v ? `${v.year} ${v.make} ${v.model}` : 'véhicule'} sur MotoPayee.`}
-                  label="Contacter via WhatsApp"
+                  message={t('helloIAmInterestedIn', { part: v ? `${v.year} ${v.make} ${v.model}` : t('vehicle2') })}
+                  label={t('contactOnWhatsapp')}
                   surface="listing"
                   listingId={listing.id}
                   className="block w-full text-center bg-[#25D366] text-white font-semibold py-3 rounded-lg hover:bg-[#1da851] transition flex items-center justify-center gap-2"
@@ -346,11 +345,11 @@ export default async function ListingDetailPage(
               )}
               <div className="flex gap-2 flex-wrap">
                 <WhatsAppShareButton
-                  text={`Regardez ce ${v ? `${v.year} ${v.make} ${v.model}` : 'véhicule'} sur MotoPayee ! ${SITE_URL}/listings/${listing.id}`}
+                  text={t('takeALookOnMotopayee', { part: v ? `${v.year} ${v.make} ${v.model}` : t('vehicle2'), url: `${SITE_URL}${localizePath(`/listings/${listing.id}`, locale)}` })}
                 />
                 <SocialShareButtons
                   url={`${SITE_URL}/listings/${listing.id}`}
-                  title={v ? `${v.year} ${v.make} ${v.model} sur MotoPayee` : 'Véhicule sur MotoPayee'}
+                  title={v ? t('onMotopayee', { year: v.year, make: v.make, model: v.model }) : t('vehicleOnMotopayee')}
                   compact
                 />
               </div>
@@ -361,7 +360,7 @@ export default async function ListingDetailPage(
               />
               <ChatWidget
                 otherUserId={listing.seller_id}
-                otherUserName={listing.seller?.full_name ?? 'Vendeur'}
+                otherUserName={listing.seller?.full_name ?? t('seller')}
                 listingId={listing.id}
               />
               {!hasInspection && (
@@ -398,40 +397,40 @@ export default async function ListingDetailPage(
           <section className="mt-10 rounded-xl border border-slate-200 bg-white p-6">
             <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
               <div>
-                <h2 className="text-lg font-bold text-slate-900">Résumé inspection MotoPayee</h2>
+                <h2 className="text-lg font-bold text-slate-900">{t('motopayeeInspectionSummary')}</h2>
                 <p className="mt-1 text-sm text-slate-500">
-                  Rapport effectué le {new Date(latestInspection.inspected_at).toLocaleDateString('fr-FR')}.
+                  {t('reportDated', { value: formatDate(latestInspection.inspected_at, locale) })}
                 </p>
               </div>
               <span className="inline-flex w-fit rounded-full bg-slate-100 px-3 py-1 text-sm font-semibold text-brand-navy">
-                Grade {latestInspection.condition_grade}
+                {t('grade', { conditiongrade: latestInspection.condition_grade })}
               </span>
             </div>
 
             <div className="grid gap-3 sm:grid-cols-3">
               <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs text-slate-500">Condition</p>
-                <p className="mt-1 text-lg font-bold text-slate-900">Grade {latestInspection.condition_grade}</p>
+                <p className="text-xs text-slate-500">{t('condition')}</p>
+                <p className="mt-1 text-lg font-bold text-slate-900">{t('grade', { conditiongrade: latestInspection.condition_grade })}</p>
               </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs text-slate-500">Financement</p>
+                <p className="text-xs text-slate-500">{t('financing')}</p>
                 <p className={`mt-1 text-lg font-bold ${latestInspection.financeable ? 'text-green-700' : 'text-amber-700'}`}>
-                  {latestInspection.financeable ? 'Éligible' : 'Non éligible'}
+                  {latestInspection.financeable ? t('eligible') : t('notEligible')}
                 </p>
               </div>
               <div className="rounded-lg border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs text-slate-500">Réparations estimées</p>
+                <p className="text-xs text-slate-500">{t('estimatedRepairs')}</p>
                 <p className="mt-1 text-lg font-bold text-slate-900">
                   {latestInspection.repair_estimate_low || latestInspection.repair_estimate_high
-                    ? `${formatXAF(latestInspection.repair_estimate_low ?? 0)} - ${formatXAF(latestInspection.repair_estimate_high ?? latestInspection.repair_estimate_low ?? 0)}`
-                    : 'Non indiqué'}
+                    ? `${formatXAF(latestInspection.repair_estimate_low ?? 0, locale)} - ${formatXAF(latestInspection.repair_estimate_high ?? latestInspection.repair_estimate_low ?? 0, locale)}`
+                    : t('notStated')}
                 </p>
               </div>
             </div>
 
             {latestInspection.notes && (
               <div className="mt-4 rounded-lg border border-slate-100 bg-slate-50 p-4">
-                <p className="text-xs font-medium text-slate-500">Notes inspecteur</p>
+                <p className="text-xs font-medium text-slate-500">{t('inspectorsNotes')}</p>
                 <p className="mt-1 text-sm leading-relaxed text-slate-700">{latestInspection.notes}</p>
               </div>
             )}
@@ -441,7 +440,7 @@ export default async function ListingDetailPage(
         {/* Reviews section */}
         <div className="mt-10">
           <h2 className="text-lg font-bold text-slate-900 mb-4">
-            Avis sur le vendeur ({reviews.length})
+            {t('reviewsOfTheSeller', { reviews: reviews.length })}
           </h2>
           {reviews.length > 0 ? (
             <div className="space-y-3 mb-6">
@@ -450,7 +449,7 @@ export default async function ListingDetailPage(
               ))}
             </div>
           ) : (
-            <p className="text-sm text-slate-400 mb-6">Aucun avis pour ce vendeur.</p>
+            <p className="text-sm text-slate-400 mb-6">{t('noReviewsForThisSeller')}</p>
           )}
           {user && user.id !== listing.seller_id && (
             <ReviewForm

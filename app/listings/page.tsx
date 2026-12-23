@@ -1,3 +1,6 @@
+import { languageAlternates } from '@/i18n/server';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { formatNumber } from '@/lib/format';
 import { Suspense } from 'react';
 import Link from '@/i18n/Link';
 import type { Metadata } from 'next';
@@ -22,37 +25,23 @@ import type { Listing } from '@/lib/types';
 
 // ─── SEO Metadata ─────────────────────────────────────────────────────────────
 
-export const metadata: Metadata = {
-  title: 'Véhicules à vendre',
-  description: 'Parcourez des annonces revues par MotoPayee au Cameroun. Filtrez par marque, zone, prix, kilométrage et carburant. Inspection et éligibilité au financement indiquées par annonce.',
-  openGraph: {
-    title: 'Acheter un véhicule au Cameroun — MotoPayee',
-    description: 'Marketplace automobile au Cameroun. Annonces revues, prix transparents, financement soumis à l\'accord d\'un partenaire.',
-    type: 'website',
-  },
-};
+export async function generateMetadata(props: { searchParams: Promise<RawSearchParams> }): Promise<Metadata> {
+  const t = await getTranslations('ListingsPage');
+  const filtered = Object.keys(await props.searchParams).length > 0;
+  return {
+    // Filtered and paginated addresses are not versions of the plain page.
+    ...(filtered ? {} : { alternates: await languageAlternates('/listings') }),
+    title: t('vehiclesForSale'),
+    description: t('browseListingsReviewedByMotopayee'),
+    openGraph: {
+      title: t('buyAVehicleInCameroon'),
+      description: t('cameroonsVehicleMarketplaceReviewedListings'),
+      type: 'website',
+    },
+  };
+}
 
 // ─── Filter chip labels ───────────────────────────────────────────────────────
-
-const FUEL_FR: Record<string, string> = {
-  petrol: 'Essence', diesel: 'Diesel', electric: 'Électrique', hybrid: 'Hybride', other: 'Autre',
-};
-const SORT_FR: Record<string, string> = {
-  newest: 'Plus récents', price_asc: 'Prix croissant', price_desc: 'Prix décroissant', mileage: 'Km le plus bas',
-};
-const CHIP_LABELS: Record<string, string | ((value: string) => string)> = {
-  make: (v) => `Marque : ${v}`,
-  zone: (v) => `Zone ${v}`,
-  min_price: (v) => `Prix min : ${Number(v).toLocaleString('fr-FR')} XAF`,
-  max_price: (v) => `Prix max : ${Number(v).toLocaleString('fr-FR')} XAF`,
-  sort: (v) => `Tri : ${SORT_FR[v] ?? v}`,
-  min_year: (v) => `Année min : ${v}`,
-  max_year: (v) => `Année max : ${v}`,
-  max_mileage: (v) => `Km max : ${Number(v).toLocaleString('fr-FR')}`,
-  fuel_type: (v) => `Carburant : ${FUEL_FR[v] ?? v}`,
-  condition_grade: (v) => `Grade : ${v}`,
-  financeable: () => 'Finançable uniquement',
-};
 
 // ─── Data fetching ────────────────────────────────────────────────────────────
 
@@ -85,6 +74,27 @@ async function getListings(params: ListingSearchParams) {
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function ListingsPage(props: { searchParams: Promise<RawSearchParams> }) {
+  const t = await getTranslations('ListingsPage');
+  const locale = await getLocale();
+  const FUEL_FR: Record<string, string> = {
+    petrol: t('petrol'), diesel: t('diesel'), electric: t('electric'), hybrid: t('hybrid'), other: t('other'),
+  };
+  const SORT_FR: Record<string, string> = {
+    newest: t('newest'), price_asc: t('priceLowToHigh'), price_desc: t('priceHighToLow'), mileage: t('lowestMileage'),
+  };
+  const CHIP_LABELS: Record<string, string | ((value: string) => string)> = {
+    make: (v) => t('make', { v }),
+    zone: (v) => t('zone', { v }),
+    min_price: (v) => t('minPriceXaf', { v: formatNumber(Number(v), locale) }),
+    max_price: (v) => t('maxPriceXaf', { v: formatNumber(Number(v), locale) }),
+    sort: (v) => t('sort', { v: SORT_FR[v] ?? v }),
+    min_year: (v) => t('from', { v }),
+    max_year: (v) => t('to', { v }),
+    max_mileage: (v) => t('maxKm', { v: formatNumber(Number(v), locale) }),
+    fuel_type: (v) => t('fuel2', { v: FUEL_FR[v] ?? v }),
+    condition_grade: (v) => t('grade2', { v }),
+    financeable: () => t('financingAvailableOnly'),
+  };
   const searchParams = await props.searchParams;
   const params = parseListingSearch(searchParams);
   const page = params.page;
@@ -104,14 +114,14 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
       <Navbar />
       <main className="bg-slate-50 min-h-screen">
         <PageHeader
-          title="Véhicules à vendre"
-          crumbs={[{ href: '/listings', label: 'Acheter' }]}
+          title={t('vehiclesForSale')}
+          crumbs={[{ href: '/listings', label: t('buy') }]}
           description={
             total > 0
-              ? `${total} annonce${total > 1 ? 's' : ''} revue${total > 1 ? 's' : ''} par MotoPayee. Inspection et éligibilité au financement sont indiquées sur chaque annonce.`
-              : 'Annonces revues par MotoPayee. L’inspection, la vérification et l’éligibilité au financement sont indiquées sur chaque annonce.'
+              ? t('resultSummary', { total })
+              : t('listingsReviewedByMotopayeeEach')
           }
-          actions={<Link href="/sell" className="btn-secondary">Vendre un véhicule</Link>}
+          actions={<Link href="/sell" className="btn-secondary">{t('sellAVehicle')}</Link>}
         />
 
         <div className="container-page py-8">
@@ -130,20 +140,20 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
             failed ? (
               <EmptyState
                 tone="error"
-                title="Recherche momentanément indisponible"
-                description="Un incident technique nous empêche de charger les véhicules. Réessayez dans un instant."
+                title={t('searchIsTemporarilyUnavailable')}
+                description={t('aTechnicalProblemIsStopping')}
               />
             ) : hasFilters ? (
               <EmptyState
-                title="Aucun véhicule ne correspond à ces critères"
-                description="Élargissez votre budget ou retirez un filtre pour voir plus d’annonces."
-                action={{ href: '/listings', label: 'Effacer les filtres' }}
+                title={t('noVehiclesMatchTheseCriteria')}
+                description={t('raiseYourBudgetOrRemove')}
+                action={{ href: '/listings', label: t('clearFilters') }}
               />
             ) : (
               <EmptyState
-                title="Les premières annonces sont en cours de vérification"
-                description="Chaque véhicule est revu par notre équipe avant d’être publié. Revenez bientôt, ou demandez un import depuis les États-Unis."
-                action={{ href: '/imports/request', label: 'Demander un import' }}
+                title={t('theFirstListingsAreBeing')}
+                description={t('ourTeamReviewsEachVehicle')}
+                action={{ href: '/imports/request', label: t('requestAnImport') }}
               />
             )
           ) : (
@@ -158,22 +168,22 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
           {totalPages > 1 && (
             <div className="mt-12 flex items-center justify-center gap-2">
               {page > 1 && (
-                <a
+                <Link
                   href={pageHref(page - 1)}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white hover:bg-slate-50 hover:border-slate-400 transition flex items-center gap-2"
                 >
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                   </svg>
-                  Précédent
-                </a>
+                  {t('previous')}
+                </Link>
               )}
               <div className="flex gap-1">
                 {Array.from({ length: Math.min(totalPages, 5) }, (_, i) => {
                   const p = page <= 3 ? i + 1 : page - 2 + i;
                   if (p < 1 || p > totalPages) return null;
                   return (
-                    <a
+                    <Link
                       key={p}
                       href={pageHref(p)}
                       className={`w-9 h-9 flex items-center justify-center rounded-lg tabular text-sm font-semibold transition ${
@@ -183,20 +193,20 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
                       }`}
                     >
                       {p}
-                    </a>
+                    </Link>
                   );
                 })}
               </div>
               {page < totalPages && (
-                <a
+                <Link
                   href={pageHref(page + 1)}
                   className="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium bg-white hover:bg-slate-50 hover:border-slate-400 transition flex items-center gap-2"
                 >
-                  Suivant
+                  {t('next')}
                   <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
                   </svg>
-                </a>
+                </Link>
               )}
             </div>
           )}
