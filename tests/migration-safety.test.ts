@@ -178,6 +178,37 @@ describe('RLS policies', () => {
   });
 });
 
+// ─── Writes with the public key ───────────────────────────────────────────────
+
+describe('client writes', () => {
+  it('leaves no policy that lets a signed-in user write', () => {
+    // `profiles_update_own` let anyone set their own role to 'admin' through
+    // PostgREST. Writes belong to /api and the service role.
+    const live = new Map<string, string>();
+    for (const file of files) {
+      const re = /(drop|create)\s+policy\s+(?:if\s+exists\s+)?"?([^"\n]+?)"?\s+on\s+(?:public\.)?(\w+)([^;]*);/gi;
+      for (const [, verb, name, table, body] of Array.from(code.get(file)!.matchAll(re))) {
+        if (verb.toLowerCase() === 'drop') live.delete(`${table}.${name}`);
+        else live.set(`${table}.${name}`, body);
+      }
+    }
+    expect(live.size).toBeGreaterThan(20);
+    const writable = Array.from(live)
+      .filter(([, body]) => !/for\s+select/i.test(body) && !/service_role/.test(body))
+      .map(([key]) => key);
+    expect(writable).toEqual([]);
+  });
+
+  it('never hands write privileges back to the public roles', () => {
+    const lock = files.indexOf('048_lock_client_writes.sql');
+    expect(lock).toBeGreaterThan(-1);
+    const later = files.slice(lock + 1).filter((f) =>
+      /grant\s+(?:all|[^;]*\b(?:insert|update|delete)\b)[^;]*\bto\b[^;]*\b(?:anon|authenticated)\b/i.test(code.get(f)!)
+    );
+    expect(later).toEqual([]);
+  });
+});
+
 // ─── Embeds PostgREST cannot resolve ──────────────────────────────────────────
 
 describe('polymorphic tables are never embedded', () => {
