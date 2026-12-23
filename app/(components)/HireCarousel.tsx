@@ -1,21 +1,11 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { useRef } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import type { HireListing } from '@/lib/types';
 import { BRAND } from '@/lib/brand-colors';
-
-function formatXAF(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K`;
-  return `${n}`;
-}
-
-const HIRE_TYPE_SHORT: Record<string, string> = {
-  self_drive: 'Self-drive',
-  with_driver: 'Chauffeur',
-  both: 'Les 2',
-};
+import { formatXAFShort } from '@/lib/format';
 
 export default function HireCarousel({
   listings,
@@ -28,6 +18,9 @@ export default function HireCarousel({
   seeAllHref: string;
   accent?: string;
 }) {
+  const t = useTranslations('Carousel');
+  const common = useTranslations('Common');
+  const locale = useLocale();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   function scroll(dir: 'left' | 'right') {
@@ -50,7 +43,7 @@ export default function HireCarousel({
           className="text-sm font-semibold flex items-center gap-1 hover:gap-2 transition-all"
           style={{ color: accent }}
         >
-          Voir tout
+          {common('seeAll')}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
@@ -61,6 +54,7 @@ export default function HireCarousel({
       <div className="relative group">
         <button
           onClick={() => scroll('left')}
+          aria-label={common('previous')}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-16 bg-white/90 shadow-md rounded-r-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
         >
           <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,11 +94,11 @@ export default function HireCarousel({
                   )}
                   {/* Badges */}
                   <span className="absolute top-1.5 left-1.5 bg-brand-navy text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-                    {HIRE_TYPE_SHORT[listing.hire_type]}
+                    {t(`hireType.${listing.hire_type}`)}
                   </span>
                   {listing.availability === 'available' && (
                     <span className="absolute top-1.5 right-1.5 bg-green-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-                      Dispo
+                      {t('available')}
                     </span>
                   )}
                 </div>
@@ -116,7 +110,7 @@ export default function HireCarousel({
                   {listing.year} · {listing.city}
                 </p>
                 <p className="text-sm font-semibold mt-1 text-brand-navy">
-                  {formatXAF(listing.daily_rate)} XAF<span className="text-[10px] font-normal text-slate-400">/jour</span>
+                  {formatXAFShort(listing.daily_rate, locale)}<span className="text-[10px] font-normal text-slate-400">{t('perDay')}</span>
                 </p>
               </Link>
             );
@@ -125,6 +119,7 @@ export default function HireCarousel({
 
         <button
           onClick={() => scroll('right')}
+          aria-label={common('next')}
           className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-16 bg-white/90 shadow-md rounded-l-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
         >
           <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

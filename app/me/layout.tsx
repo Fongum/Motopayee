@@ -1,11 +1,12 @@
 import { redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser } from '@/lib/auth/server';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 
 export default async function MeLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) {
-    redirect('/login');
+    redirect(await localePath('/login'));
   }
 
   const sellerLinks = [

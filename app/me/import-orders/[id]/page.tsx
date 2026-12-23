@@ -1,6 +1,7 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { rowOrNull } from '@/lib/query-result';
 import { notFound, redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { ImportDocument, ImportOrder, ImportPayment, ImportQuote, ImportRequest, ImportShipment, Profile } from '@/lib/types';
 import ImportPaymentRequestForm from './ImportPaymentRequestForm';
@@ -51,7 +52,7 @@ export default async function ImportOrderDetailPage(
   const params = await props.params;
   const user = await getCurrentUser();
   if (!user || user.role !== 'buyer') {
-    redirect('/login');
+    redirect(await localePath('/login'));
   }
 
   const orderData = rowOrNull(

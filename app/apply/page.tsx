@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import Navbar from '../(components)/Navbar';
 import Footer from '../(components)/Footer';
 import LeadCaptureForm from '../(components)/LeadCaptureForm';

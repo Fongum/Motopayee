@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import './globals.css';
 import WhatsAppFloatingSupport from './(components)/WhatsAppFloatingSupport';
 import ComparisonBar from './(components)/ComparisonBar';
@@ -18,37 +20,39 @@ const geistMono = localFont({
   weight: '100 900',
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: 'MotoPayee — Achetez, vendez et financez votre véhicule au Cameroun',
-    template: '%s | MotoPayee',
-  },
-  description: "Marketplace automobile au Cameroun. Annonces revues par MotoPayee, prix transparents, financement soumis à l'accord de nos IMF partenaires.",
-  keywords: ['voiture Cameroun', 'achat véhicule Douala', 'financement auto Yaoundé', 'marketplace automobile', 'MotoPayee'],
-  authors: [{ name: 'MotoPayee' }],
-  creator: 'MotoPayee',
-  metadataBase: new URL(SITE_URL),
-  openGraph: {
-    type: 'website',
-    locale: 'fr_CM',
-    siteName: 'MotoPayee',
-    title: 'MotoPayee — Marketplace automobile du Cameroun',
-    description: 'Achetez, vendez et financez votre véhicule. Véhicules inspectés, prix transparents, financement sous 72h.',
-    images: [{ url: '/og.jpg', width: 1200, height: 630, alt: 'MotoPayee — Marketplace automobile du Cameroun' }],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'MotoPayee — Marketplace automobile du Cameroun',
-    description: 'Achetez, vendez et financez votre véhicule au Cameroun.',
-  },
-  robots: { index: true, follow: true },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Meta');
+  const locale = await getLocale();
+  return {
+    title: { default: t('title'), template: '%s | MotoPayee' },
+    description: t('description'),
+    keywords: ['voiture Cameroun', 'achat véhicule Douala', 'financement auto Yaoundé', 'marketplace automobile', 'MotoPayee'],
+    authors: [{ name: 'MotoPayee' }],
+    creator: 'MotoPayee',
+    metadataBase: new URL(SITE_URL),
+    openGraph: {
+      type: 'website',
+      locale: locale === 'en' ? 'en_CM' : 'fr_CM',
+      siteName: 'MotoPayee',
+      title: t('ogTitle'),
+      description: t('ogDescription'),
+      images: [{ url: '/og.jpg', width: 1200, height: 630, alt: t('ogTitle') }],
+    },
+    twitter: { card: 'summary_large_image', title: t('ogTitle'), description: t('ogDescription') },
+    robots: { index: true, follow: true },
+  };
+}
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const locale = await getLocale();
+  // Text used only by server components stays out of the browser download.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { Home, Meta, ...clientMessages } = await getMessages();
+
   return (
-    <html lang="fr">
+    <html lang={locale}>
       <head>
         <link rel="manifest" href="/manifest.json" />
         <meta name="theme-color" content="#0a1a3a" />
@@ -58,11 +62,13 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
       </head>
       <body className={`${geistSans.variable} ${geistMono.variable} antialiased bg-white text-gray-900`}>
-        {children}
-        <WhatsAppFloatingSupport />
-        <ComparisonBar />
-        <InstallPrompt />
-        <ServiceWorkerRegistration />
+        <NextIntlClientProvider messages={clientMessages}>
+          {children}
+          <WhatsAppFloatingSupport />
+          <ComparisonBar />
+          <InstallPrompt />
+          <ServiceWorkerRegistration />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -23,7 +23,7 @@ import ViewTracker from '../../(components)/ViewTracker';
 import PhotoGallery from '../../(components)/PhotoGallery';
 import JsonLd from '../../(components)/JsonLd';
 import { HireTrustBadges } from '../../(components)/TrustLabelBadges';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 
 type Props = { params: Promise<{ id: string }> };
 

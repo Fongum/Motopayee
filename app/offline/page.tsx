@@ -1,11 +1,15 @@
 import type { Metadata } from 'next';
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import RetryButton from './RetryButton';
 
-export const metadata: Metadata = {
-  title: 'Hors ligne',
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Errors');
+  return { title: t('offlineTitle') };
+}
 
 export default function OfflinePage() {
+  const t = useTranslations('Errors');
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
       <div className="text-center">
@@ -19,8 +23,8 @@ export default function OfflinePage() {
             />
           </svg>
         </div>
-        <h1 className="text-2xl font-bold text-slate-900 mb-2">Pas de connexion</h1>
-        <p className="text-slate-500 mb-6">Verifiez votre connexion internet et reessayez.</p>
+        <h1 className="text-2xl font-bold text-slate-900 mb-2">{t('offlineTitle')}</h1>
+        <p className="text-slate-500 mb-6">{t('offlineText')}</p>
         <RetryButton />
       </div>
     </div>

@@ -1,11 +1,12 @@
 // MotoPayee Service Worker — Cache app shell, network-first for API
 // Bump on any change to caching behaviour: activate() deletes every other cache.
-const CACHE_NAME = 'motopayee-v2';
+const CACHE_NAME = 'motopayee-v3';
 const APP_SHELL = [
   '/',
   '/listings',
   '/hire',
   '/offline',
+  '/en/offline',
 ];
 
 // Install — pre-cache app shell
@@ -46,7 +47,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
           return response;
         })
-        .catch(() => caches.match(request).then((r) => r || caches.match('/offline')))
+        .catch(() => caches.match(request).then((r) => r || caches.match(/^\/en(\/|$)/.test(url.pathname) ? '/en/offline' : '/offline')))
     );
     return;
   }

@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import { useTranslations } from 'next-intl';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -12,6 +13,8 @@ const DISMISS_DAYS = 7;
 const VISITS_KEY = 'mp_visits';
 
 export default function InstallPrompt() {
+  const t = useTranslations('Install');
+  const common = useTranslations('Common');
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [show, setShow] = useState(false);
 
@@ -59,19 +62,19 @@ export default function InstallPrompt() {
           </svg>
         </div>
         <div className="flex-1 min-w-0">
-          <p className="font-bold text-sm">Installez MotoPayee</p>
-          <p className="text-xs text-white/70">Accès rapide depuis votre écran d&apos;accueil</p>
+          <p className="font-bold text-sm">{t('title')}</p>
+          <p className="text-xs text-white/70">{t('text')}</p>
         </div>
         <button
           onClick={install}
           className="flex-shrink-0 bg-white text-brand-navy font-bold text-xs px-3 py-2 rounded-lg hover:bg-slate-100 transition"
         >
-          Installer
+          {t('action')}
         </button>
         <button
           onClick={dismiss}
           className="flex-shrink-0 text-white/50 hover:text-white transition p-1"
-          aria-label="Fermer"
+          aria-label={common('close')}
         >
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />

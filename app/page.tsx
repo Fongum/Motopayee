@@ -1,5 +1,8 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
+import type { Metadata } from 'next';
 import Image from 'next/image';
+import { getTranslations } from 'next-intl/server';
+import { localePath } from '@/i18n/server';
 import Navbar from './(components)/Navbar';
 import Footer from './(components)/Footer';
 import ListingCarousel from './(components)/ListingCarousel';
@@ -100,51 +103,49 @@ function Eyebrow({ children, light = false }: { children: React.ReactNode; light
   );
 }
 
+const HERO_POINTS = ['reviewed', 'value', 'hire', 'imports'] as const;
+
 const SERVICES = [
-  { href: '/listings', title: 'Acheter', desc: 'Des annonces revues avant publication, avec une estimation de prix.', icon: ICON.search },
-  { href: '/hire', title: 'Louer', desc: 'À la journée, la semaine ou le mois — avec ou sans chauffeur.', icon: ICON.key },
-  { href: '/sell', title: 'Vendre', desc: 'Publiez votre véhicule avec une valeur de marché estimée.', icon: ICON.tag },
-  { href: '/apply', title: 'Financer', desc: 'Simulez une mensualité et déposez votre demande auprès d’IMF partenaires.', icon: ICON.bank },
-  { href: '/imports', title: 'Importer', desc: 'Import assisté depuis les États-Unis : devis, transport, dédouanement.', icon: ICON.globe },
-];
+  { href: '/listings', key: 'buy', icon: ICON.search },
+  { href: '/hire', key: 'hire', icon: ICON.key },
+  { href: '/sell', key: 'sell', icon: ICON.tag },
+  { href: '/apply', key: 'finance', icon: ICON.bank },
+  { href: '/imports', key: 'imports', icon: ICON.globe },
+] as const;
 
 const ASSURANCES = [
-  { title: 'Chaque annonce est revue', desc: 'Notre équipe contrôle chaque annonce avant sa mise en ligne.', icon: ICON.clipboard },
-  { title: 'Un prix expliqué', desc: 'Une estimation de valeur de marché (MVE) accompagne les annonces.', icon: ICON.chart },
-  { title: 'Des statuts affichés', desc: 'Inspection et vérification des documents sont indiquées annonce par annonce.', icon: ICON.check },
-  { title: 'Un interlocuteur', desc: 'Une équipe joignable sur WhatsApp, du premier contact à la remise des clés.', icon: ICON.chat },
-];
+  { key: 'reviewed', icon: ICON.clipboard },
+  { key: 'price', icon: ICON.chart },
+  { key: 'status', icon: ICON.check },
+  { key: 'contact', icon: ICON.chat },
+] as const;
 
-const STEPS = [
-  {
-    title: 'Acheter',
-    href: '/listings',
-    cta: 'Voir les véhicules',
-    steps: ['Choisissez parmi des annonces revues', 'Vérifiez votre éligibilité au financement', 'Déposez vos documents — réponse sous 72 h'],
-  },
-  {
-    title: 'Louer',
-    href: '/hire',
-    cta: 'Voir les locations',
-    steps: ['Trouvez un véhicule disponible dans votre ville', 'Choisissez vos dates, avec ou sans chauffeur', 'Réservez en ligne et récupérez le véhicule'],
-  },
-  {
-    title: 'Vendre',
-    href: '/sell',
-    cta: 'Publier une annonce',
-    steps: ['Décrivez votre véhicule et ajoutez des photos', 'Recevez une estimation de valeur de marché', 'Notre équipe revoit l’annonce puis la publie'],
-  },
-];
+const FLOWS = [
+  { key: 'buy', href: '/listings' },
+  { key: 'hire', href: '/hire' },
+  { key: 'sell', href: '/sell' },
+] as const;
+const STEPS = ['s1', 's2', 's3'] as const;
 
 const PARTNERS = [
-  { href: '/dealers', title: 'Concessionnaires', desc: 'Publiez votre stock et recevez des demandes suivies par notre équipe.' },
-  { href: '/rental-partners', title: 'Loueurs', desc: 'Mettez votre flotte en location et gérez les réservations en ligne.' },
-  { href: '/finance-partners', title: 'Institutions de microfinance', desc: 'Recevez des demandes de crédit auto déjà documentées.' },
-];
+  { href: '/dealers', key: 'dealers' },
+  { href: '/rental-partners', key: 'rental' },
+  { href: '/finance-partners', key: 'finance' },
+] as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  return {
+    alternates: {
+      canonical: await localePath('/'),
+      languages: { fr: '/', en: '/en', 'x-default': '/' },
+    },
+  };
+}
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function HomePage() {
+  const t = await getTranslations('Home');
   const [latest, financeable, hireListings] = await Promise.all([
     getLatestListings(14),
     getFinanceableListings(10),
@@ -166,21 +167,20 @@ export default async function HomePage() {
           <div className="mx-auto max-w-7xl px-4 pb-28 pt-14 sm:px-6 sm:pt-16 lg:px-8 lg:pb-36 lg:pt-20">
             <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-6">
-                <Eyebrow light>Marketplace automobile · Cameroun</Eyebrow>
+                <Eyebrow light>{t('heroEyebrow')}</Eyebrow>
                 <h1 className="mt-5 text-4xl font-semibold leading-[1.08] text-white sm:text-5xl lg:text-[3.5rem]">
-                  Votre prochain véhicule, acheté en confiance.
+                  {t('heroTitle')}
                 </h1>
                 <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300 sm:text-lg">
-                  Achetez, louez, vendez ou importez sur une seule plateforme. Des annonces revues,
-                  des prix expliqués, et un financement étudié par des IMF partenaires.
+                  {t('heroText')}
                 </p>
                 <ul className="mt-8 grid max-w-xl gap-x-6 gap-y-2.5 text-sm text-slate-300 sm:grid-cols-2">
-                  {['Annonces revues avant publication', 'Estimation de valeur de marché', 'Location avec ou sans chauffeur', 'Import assisté depuis les USA'].map((t) => (
-                    <li key={t} className="flex items-center gap-2.5">
+                  {HERO_POINTS.map((point) => (
+                    <li key={point} className="flex items-center gap-2.5">
                       <svg className="h-4 w-4 shrink-0 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M5 13l4 4L19 7" />
                       </svg>
-                      {t}
+                      {t(`heroPoints.${point}`)}
                     </li>
                   ))}
                 </ul>
@@ -190,7 +190,7 @@ export default async function HomePage() {
                 <div className="relative aspect-[16/10] overflow-hidden rounded-2xl ring-1 ring-white/10 lg:aspect-[5/4]">
                   <Image
                     src="/car-hero.webp"
-                    alt="Véhicule aux couleurs de MotoPayee"
+                    alt={t('heroImageAlt')}
                     fill
                     priority
                     sizes="(min-width: 1024px) 600px, 100vw"
@@ -214,8 +214,8 @@ export default async function HomePage() {
         <section className="px-4 pb-20 pt-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[76rem]">
             <div className="max-w-2xl">
-              <Eyebrow>Une plateforme, cinq services</Eyebrow>
-              <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">Tout le parcours automobile, au même endroit</h2>
+              <Eyebrow>{t('servicesEyebrow')}</Eyebrow>
+              <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">{t('servicesTitle')}</h2>
             </div>
             <div className="mt-12 grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-5">
               {SERVICES.map((svc) => (
@@ -227,10 +227,10 @@ export default async function HomePage() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-brand-navy transition-colors group-hover:border-brand-green/40 group-hover:text-brand-green">
                     <Icon d={svc.icon} />
                   </span>
-                  <h3 className="mt-5 text-base font-semibold text-brand-navy">{svc.title}</h3>
-                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{svc.desc}</p>
+                  <h3 className="mt-5 text-base font-semibold text-brand-navy">{t(`services.${svc.key}.title`)}</h3>
+                  <p className="mt-2 flex-1 text-sm leading-relaxed text-slate-600">{t(`services.${svc.key}.desc`)}</p>
                   <span className="mt-5 inline-flex items-center gap-1.5 text-sm font-medium text-brand-green">
-                    Découvrir
+                    {t('discover')}
                     <Icon d={ICON.arrow} className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
@@ -243,13 +243,13 @@ export default async function HomePage() {
         <section className="border-t border-slate-200 bg-slate-50 px-4 py-20 sm:px-6 lg:px-8">
           <div className="mx-auto max-w-[76rem] space-y-14">
             {latest.length > 0 && (
-              <ListingCarousel listings={toCarousel(latest)} title="Dernières annonces" seeAllHref="/listings" accent={BRAND.green} />
+              <ListingCarousel listings={toCarousel(latest)} title={t('latest')} seeAllHref="/listings" accent={BRAND.green} />
             )}
             {hireListings.length > 0 && (
-              <HireCarousel listings={hireListings} title="Disponibles à la location" seeAllHref="/hire" accent={BRAND.green} />
+              <HireCarousel listings={hireListings} title={t('availableHire')} seeAllHref="/hire" accent={BRAND.green} />
             )}
             {financeable.length > 0 && (
-              <ListingCarousel listings={toCarousel(financeable)} title="Éligibles au financement" seeAllHref="/listings?financeable=true" accent={BRAND.green} />
+              <ListingCarousel listings={toCarousel(financeable)} title={t('financeable')} seeAllHref="/listings?financeable=true" accent={BRAND.green} />
             )}
 
             <RecommendationCarousel />
@@ -257,19 +257,18 @@ export default async function HomePage() {
             {!hasInventory && (
               <div className="grid items-center gap-8 rounded-2xl border border-slate-200 bg-white p-8 sm:p-10 lg:grid-cols-5">
                 <div className="lg:col-span-3">
-                  <Eyebrow>Lancement</Eyebrow>
-                  <h2 className="mt-3 text-2xl font-semibold text-brand-navy sm:text-3xl">Les premières annonces sont en cours de vérification</h2>
+                  <Eyebrow>{t('launchEyebrow')}</Eyebrow>
+                  <h2 className="mt-3 text-2xl font-semibold text-brand-navy sm:text-3xl">{t('launchTitle')}</h2>
                   <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">
-                    Chaque véhicule est revu par notre équipe avant d’apparaître ici. Vous vendez un véhicule ou gérez une flotte ?
-                    Publiez dès maintenant et soyez parmi les premiers vendeurs visibles.
+                    {t('launchText')}
                   </p>
                 </div>
                 <div className="flex flex-col gap-3 sm:flex-row lg:col-span-2 lg:justify-end">
                   <Link href="/sell" className="inline-flex items-center justify-center rounded-lg bg-brand-green px-5 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark">
-                    Publier une annonce
+                    {t('publishListing')}
                   </Link>
                   <Link href="/imports/request" className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-brand-navy transition hover:bg-slate-50">
-                    Demander un import
+                    {t('requestImport')}
                   </Link>
                 </div>
               </div>
@@ -278,9 +277,9 @@ export default async function HomePage() {
             {/* Browse by make */}
             <div>
               <div className="flex items-end justify-between gap-4">
-                <h2 className="text-xl font-semibold text-brand-navy">Parcourir par marque</h2>
+                <h2 className="text-xl font-semibold text-brand-navy">{t('browseByMake')}</h2>
                 <Link href="/listings" className="inline-flex items-center gap-1.5 text-sm font-medium text-brand-green hover:text-brand-green-dark">
-                  Toutes les annonces
+                  {t('allListings')}
                   <Icon d={ICON.arrow} className="h-4 w-4" />
                 </Link>
               </div>
@@ -307,26 +306,26 @@ export default async function HomePage() {
           <div className="mx-auto max-w-[76rem]">
             <div className="grid gap-12 lg:grid-cols-12">
               <div className="lg:col-span-4">
-                <Eyebrow>Comment ça marche</Eyebrow>
-                <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">Un parcours clair, du début à la fin</h2>
+                <Eyebrow>{t('howEyebrow')}</Eyebrow>
+                <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">{t('howTitle')}</h2>
                 <p className="mt-4 text-sm leading-relaxed text-slate-600">
-                  Que vous achetiez, louiez ou vendiez, chaque étape est expliquée et suivie par notre équipe.
+                  {t('howText')}
                 </p>
               </div>
               <div className="grid gap-px overflow-hidden rounded-2xl border border-slate-200 bg-slate-200 md:grid-cols-3 lg:col-span-8">
-                {STEPS.map((flow) => (
-                  <div key={flow.title} className="flex flex-col bg-white p-7">
-                    <h3 className="text-lg font-semibold text-brand-navy">{flow.title}</h3>
+                {FLOWS.map((flow) => (
+                  <div key={flow.key} className="flex flex-col bg-white p-7">
+                    <h3 className="text-lg font-semibold text-brand-navy">{t(`steps.${flow.key}.title`)}</h3>
                     <ol className="mt-6 flex-1 space-y-5">
-                      {flow.steps.map((s, i) => (
+                      {STEPS.map((s, i) => (
                         <li key={s} className="flex gap-4">
                           <span className="tabular w-6 shrink-0 pt-px text-sm font-semibold text-brand-green">0{i + 1}</span>
-                          <span className="text-sm leading-relaxed text-slate-600">{s}</span>
+                          <span className="text-sm leading-relaxed text-slate-600">{t(`steps.${flow.key}.${s}`)}</span>
                         </li>
                       ))}
                     </ol>
                     <Link href={flow.href} className="mt-8 inline-flex items-center gap-1.5 text-sm font-medium text-brand-navy hover:text-brand-green">
-                      {flow.cta}
+                      {t(`steps.${flow.key}.cta`)}
                       <Icon d={ICON.arrow} className="h-4 w-4" />
                     </Link>
                   </div>
@@ -340,30 +339,29 @@ export default async function HomePage() {
         <section className="bg-brand-navy-dark px-4 py-24 sm:px-6 lg:px-8">
           <div className="mx-auto grid max-w-[76rem] items-center gap-14 lg:grid-cols-2">
             <div className="relative aspect-[4/3] overflow-hidden rounded-2xl ring-1 ring-white/10">
-              <Image src="/team.webp" alt="L’équipe MotoPayee au travail" fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
+              <Image src="/team.webp" alt={t('teamImageAlt')} fill sizes="(min-width: 1024px) 600px, 100vw" className="object-cover" />
             </div>
             <div>
-              <Eyebrow light>Pourquoi MotoPayee</Eyebrow>
-              <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">La confiance se construit à chaque étape</h2>
+              <Eyebrow light>{t('trustEyebrow')}</Eyebrow>
+              <h2 className="mt-3 text-3xl font-semibold text-white sm:text-4xl">{t('trustTitle')}</h2>
               <p className="mt-4 max-w-lg text-sm leading-relaxed text-slate-400">
-                Nous disons clairement ce qui a été vérifié et ce qui ne l’a pas été. L’inspection et la vérification des documents
-                ne sont pas systématiques : elles sont affichées sur les annonces concernées.
+                {t('trustText')}
               </p>
               <dl className="mt-10 grid gap-x-8 gap-y-8 sm:grid-cols-2">
                 {ASSURANCES.map((a) => (
-                  <div key={a.title}>
+                  <div key={a.key}>
                     <dt className="flex items-center gap-3 text-sm font-semibold text-white">
                       <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white/5 text-emerald-300 ring-1 ring-white/10">
                         <Icon d={a.icon} className="h-[18px] w-[18px]" />
                       </span>
-                      {a.title}
+                      {t(`assurances.${a.key}.title`)}
                     </dt>
-                    <dd className="mt-3 text-sm leading-relaxed text-slate-400">{a.desc}</dd>
+                    <dd className="mt-3 text-sm leading-relaxed text-slate-400">{t(`assurances.${a.key}.desc`)}</dd>
                   </div>
                 ))}
               </dl>
               <Link href="/trust" className="mt-10 inline-flex items-center gap-1.5 text-sm font-medium text-white hover:text-emerald-300">
-                Comprendre nos labels de confiance
+                {t('trustLink')}
                 <Icon d={ICON.arrow} className="h-4 w-4" />
               </Link>
             </div>
@@ -375,17 +373,17 @@ export default async function HomePage() {
           <div className="mx-auto max-w-[76rem]">
             <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
               <div className="max-w-2xl">
-                <Eyebrow>Professionnels</Eyebrow>
-                <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">Développez votre activité avec MotoPayee</h2>
+                <Eyebrow>{t('partnersEyebrow')}</Eyebrow>
+                <h2 className="mt-3 text-3xl font-semibold text-brand-navy sm:text-4xl">{t('partnersTitle')}</h2>
               </div>
             </div>
             <div className="mt-12 grid gap-6 md:grid-cols-3">
               {PARTNERS.map((p) => (
                 <Link key={p.href} href={p.href} className="group rounded-2xl border border-slate-200 p-7 transition hover:border-slate-300 hover:shadow-card-hover">
-                  <h3 className="text-lg font-semibold text-brand-navy">{p.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{p.desc}</p>
+                  <h3 className="text-lg font-semibold text-brand-navy">{t(`partners.${p.key}.title`)}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-600">{t(`partners.${p.key}.desc`)}</p>
                   <span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-brand-green">
-                    En savoir plus
+                    {t('learnMore')}
                     <Icon d={ICON.arrow} className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </Link>
@@ -398,15 +396,15 @@ export default async function HomePage() {
         <section className="px-4 pb-24 sm:px-6 lg:px-8">
           <div className="mx-auto flex max-w-[76rem] flex-col items-start justify-between gap-8 rounded-2xl bg-slate-50 px-8 py-12 ring-1 ring-slate-200 sm:px-12 lg:flex-row lg:items-center">
             <div>
-              <h2 className="text-2xl font-semibold text-brand-navy sm:text-3xl">Prêt à trouver votre véhicule ?</h2>
-              <p className="mt-2 text-sm text-slate-600">Créez un compte gratuit pour enregistrer vos recherches et suivre vos demandes.</p>
+              <h2 className="text-2xl font-semibold text-brand-navy sm:text-3xl">{t('ctaTitle')}</h2>
+              <p className="mt-2 text-sm text-slate-600">{t('ctaText')}</p>
             </div>
             <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
               <Link href="/listings" className="inline-flex items-center justify-center rounded-lg bg-brand-green px-6 py-3 text-sm font-semibold text-white transition hover:bg-brand-green-dark">
-                Voir les véhicules
+                {t('ctaVehicles')}
               </Link>
               <Link href="/register" className="inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-6 py-3 text-sm font-semibold text-brand-navy transition hover:bg-slate-100">
-                Créer un compte
+                {t('ctaRegister')}
               </Link>
             </div>
           </div>

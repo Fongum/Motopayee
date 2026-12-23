@@ -1,12 +1,15 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import Link from '@/i18n/Link';
+import { useSearchParams } from 'next/navigation';
+import { useLocale } from 'next-intl';
+import { useRouter } from '@/i18n/navigation';
 import { login } from '@/lib/auth/client';
 
 export default function LoginForm() {
   const router = useRouter();
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const justReset = searchParams.get('reset') === 'success';
   const [email, setEmail] = useState('');
@@ -19,7 +22,7 @@ export default function LoginForm() {
     setError('');
     setLoading(true);
 
-    const result = await login(email, password);
+    const result = await login(email, password, locale);
     if (!result.success) {
       setError(result.error ?? 'Connexion échouée.');
       setLoading(false);
@@ -32,7 +35,11 @@ export default function LoginForm() {
       const { user } = await meRes.json();
       if (user.role === 'buyer') router.push('/me/applications');
       else if (user.role === 'seller_individual' || user.role === 'seller_dealer') router.push('/me/listings');
-      else router.push('/admin/dashboard');
+      else {
+        // A full load: staff screens use the worker's saved language, not this page's.
+        window.location.assign('/admin/dashboard');
+        return;
+      }
     } else {
       router.push('/');
     }

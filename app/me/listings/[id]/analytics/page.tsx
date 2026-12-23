@@ -1,7 +1,8 @@
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { redirect, notFound } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getListingAnalytics, type ListingAnalytics } from '@/lib/listing-analytics.server';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -55,7 +56,7 @@ function BarChart({ data, unit, color = '#1a3a6b' }: { data: DayData[]; unit: st
 export default async function ListingAnalyticsPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const user = await getCurrentUser();
-  if (!user || !['seller_individual', 'seller_dealer'].includes(user.role)) redirect('/login');
+  if (!user || !['seller_individual', 'seller_dealer'].includes(user.role)) redirect(await localePath('/login'));
 
   const analytics = await getAnalytics(params.id, user.id);
   if (!analytics) notFound();

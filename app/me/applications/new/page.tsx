@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 import Navbar from '@/app/(components)/Navbar';
 import type { Listing } from '@/lib/types';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 
 export default function NewApplicationPage() {
   const router = useRouter();

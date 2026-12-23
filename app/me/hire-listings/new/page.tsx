@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, use } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter } from '@/i18n/navigation';
 
 const FEATURES_OPTIONS = [
   'Climatisation', 'GPS', 'Bluetooth', 'Caméra de recul', 'Toit ouvrant',

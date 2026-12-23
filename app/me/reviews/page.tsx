@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { Metadata } from 'next';
 import ReviewCard from '../../(components)/ReviewCard';
@@ -7,7 +8,7 @@ export const metadata: Metadata = { title: 'Mes avis' };
 
 export default async function MyReviewsPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) redirect(await localePath('/login'));
 
   // Reviews I wrote
   const { data: given } = await supabaseAdmin

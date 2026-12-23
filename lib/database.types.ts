@@ -985,13 +985,13 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "auth_id": string | null,"avg_rating": number | null,"city": string | null,"created_at": string,"email": string,"full_name": string | null,"id": string,"is_verified": boolean,"last_login_at": string | null,"mfi_institution_id": string | null,"phone": string | null,"role": string,"status": string,"total_reviews": number,"updated_at": string,"zone": string | null
+                    "auth_id": string | null,"avg_rating": number | null,"city": string | null,"created_at": string,"email": string,"full_name": string | null,"id": string,"is_verified": boolean,"last_login_at": string | null,"mfi_institution_id": string | null,"phone": string | null,"preferred_language": string | null,"role": string,"status": string,"total_reviews": number,"updated_at": string,"zone": string | null
                   }
                   Insert: {
-                    "auth_id"?: string | null,"avg_rating"?: number | null,"city"?: string | null,"created_at"?: string,"email": string,"full_name"?: string | null,"id"?: string,"is_verified"?: boolean,"last_login_at"?: string | null,"mfi_institution_id"?: string | null,"phone"?: string | null,"role": string,"status"?: string,"total_reviews"?: number,"updated_at"?: string,"zone"?: string | null
+                    "auth_id"?: string | null,"avg_rating"?: number | null,"city"?: string | null,"created_at"?: string,"email": string,"full_name"?: string | null,"id"?: string,"is_verified"?: boolean,"last_login_at"?: string | null,"mfi_institution_id"?: string | null,"phone"?: string | null,"preferred_language"?: string | null,"role": string,"status"?: string,"total_reviews"?: number,"updated_at"?: string,"zone"?: string | null
                   }
                   Update: {
-                    "auth_id"?: string | null,"avg_rating"?: number | null,"city"?: string | null,"created_at"?: string,"email"?: string,"full_name"?: string | null,"id"?: string,"is_verified"?: boolean,"last_login_at"?: string | null,"mfi_institution_id"?: string | null,"phone"?: string | null,"role"?: string,"status"?: string,"total_reviews"?: number,"updated_at"?: string,"zone"?: string | null
+                    "auth_id"?: string | null,"avg_rating"?: number | null,"city"?: string | null,"created_at"?: string,"email"?: string,"full_name"?: string | null,"id"?: string,"is_verified"?: boolean,"last_login_at"?: string | null,"mfi_institution_id"?: string | null,"phone"?: string | null,"preferred_language"?: string | null,"role"?: string,"status"?: string,"total_reviews"?: number,"updated_at"?: string,"zone"?: string | null
                   }
                   Relationships: [
                     {

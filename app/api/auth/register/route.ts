@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
-import { getUserByEmail, signUp, signIn } from '@/lib/auth/server';
+import { getUserByEmail, saveLanguage, signUp, signIn } from '@/lib/auth/server';
 import { guardRateLimit, getClientId } from '@/lib/rate-limit';
+import { LANGUAGE_COOKIE, LANGUAGE_COOKIE_MAX_AGE } from '@/i18n/routing';
 import { z } from 'zod';
 import type { Role } from '@/lib/types';
 
@@ -10,6 +11,7 @@ const schema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters.'),
   name: z.string().min(1).optional(),
   role: z.enum(['buyer', 'seller_individual', 'seller_dealer', 'mfi_partner']),
+  language: z.enum(['fr', 'en']).optional(),
 });
 
 const COOKIE_OPTIONS = {
@@ -34,7 +36,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { email, password, name, role } = parsed.data;
+  const { email, password, name, role, language: pageLanguage } = parsed.data;
 
   if (role === 'mfi_partner') {
     const existingProfile = await getUserByEmail(email);
@@ -51,10 +53,17 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: result.error }, { status: 400 });
   }
 
+  // An admin may already have chosen a language for an invited partner.
+  const language = result.user.language ?? pageLanguage;
+  if (language && !result.user.language) await saveLanguage(result.user.id, language);
+
   // Auto sign-in after registration
   const loginResult = await signIn(email, password);
   if (loginResult.success && loginResult.session) {
     const cookieStore = await cookies();
+    if (language) {
+      cookieStore.set(LANGUAGE_COOKIE, language, { ...COOKIE_OPTIONS, httpOnly: false, maxAge: LANGUAGE_COOKIE_MAX_AGE });
+    }
     cookieStore.set('mp_access_token', loginResult.session.accessToken, {
       ...COOKIE_OPTIONS,
       maxAge: 60 * 60,

@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { requireAdmin } from '@/lib/auth/middleware';
-import { supabaseAdmin } from '@/lib/auth/server';
+import { saveLanguage, supabaseAdmin } from '@/lib/auth/server';
 import { z } from 'zod';
 
 const ROLE_VALUES = ['buyer', 'seller_individual', 'seller_dealer', 'field_agent', 'inspector', 'verifier', 'admin', 'mfi_partner'] as const;
@@ -59,6 +59,7 @@ const postSchema = z.object({
   city: z.string().trim().optional(),
   role: z.enum(ROLE_VALUES).default('buyer'),
   mfi_institution_id: z.string().uuid().optional().nullable(),
+  preferred_language: z.enum(['fr', 'en']).optional(),
 });
 
 export async function PATCH(request: Request) {
@@ -152,6 +153,8 @@ export async function POST(request: Request) {
   if (result.error || !result.data) {
     return NextResponse.json({ error: 'Failed to save user.' }, { status: 500 });
   }
+
+  if (parsed.data.preferred_language) await saveLanguage(result.data.id, parsed.data.preferred_language);
 
   await supabaseAdmin.from('audit_logs').insert({
     actor_id: auth.user.id,

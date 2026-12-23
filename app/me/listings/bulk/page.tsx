@@ -1,11 +1,12 @@
 import { getCurrentUser } from '@/lib/auth/server';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
+import { localePath } from '@/i18n/server';
+import Link from '@/i18n/Link';
 import BulkUploadForm from '@/app/(components)/BulkUploadForm';
 
 export default async function BulkUploadPage() {
   const user = await getCurrentUser();
-  if (!user || user.role !== 'seller_dealer') redirect('/me/listings');
+  if (!user || user.role !== 'seller_dealer') redirect(await localePath('/me/listings'));
 
   return (
     <div>

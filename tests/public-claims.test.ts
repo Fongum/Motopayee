@@ -53,6 +53,34 @@ const FORBIDDEN: Array<{ label: string; re: RegExp }> = [
   { label: 'number one marketplace', re: /(?:marketplace|plateforme)[^.\n]{0,40}(?:#1\b|n[°o]\s*1\b|num[ée]ro\s*1)/i },
 ];
 
+/** The same claims in English, checked against messages/en.json. */
+const FORBIDDEN_EN: Array<{ label: string; re: RegExp }> = [
+  { label: 'all vehicles are verified or inspected', re: /(?:all|every|each)\s+(?:our\s+|of our\s+)?(?:vehicles?|cars?)\s+(?:is|are|has been|have been)\s+(?:fully\s+)?(?:verified|inspected)/i },
+  { label: 'every document is verified', re: /(?:all|every|each)\s+documents?\s+(?:is|are)\s+(?:verified|checked)/i },
+  { label: 'financing guaranteed', re: /guaranteed\s+(?:financing|approval|loan)|financing\s+(?:is\s+)?guaranteed/i },
+  { label: 'MotoPayee guarantees the transaction', re: /MotoPayee\s+guarantees/i },
+  { label: 'no risk', re: /risk[- ]free|no\s+risk|without\s+risk/i },
+  { label: 'cheapest in Cameroon', re: /cheapest/i },
+  { label: 'all sellers are trusted', re: /(?:all|every)\s+(?:our\s+)?sellers?\s+(?:is|are)\s+(?:trusted|reliable)/i },
+  { label: 'deposits protected by MotoPayee', re: /deposits?\s+(?:is|are)\s+(?:protected|guaranteed)/i },
+  { label: 'MotoPayee is the lender', re: /MotoPayee\s+(?:is\s+(?:the|a)\s+lender|lends)/i },
+  { label: 'number one marketplace', re: /(?:#1|no\.?\s*1|number\s+one)\b/i },
+];
+
+describe('translated text', () => {
+  it.each([['fr', FORBIDDEN], ['en', FORBIDDEN_EN]] as const)('makes none of the forbidden claims in %s', (locale, rules) => {
+    // One message per line. The page checks below cannot see text that lives here.
+    const lines = readFileSync(join(process.cwd(), 'messages', `${locale}.json`), 'utf8').split('\n');
+    const offences = lines.flatMap((line) => rules.filter(({ re }) => re.test(line)).map(({ label }) => `${label}: ${line.trim()}`));
+    expect(offences).toEqual([]);
+  });
+
+  it('recognises the claims in English', () => {
+    expect(FORBIDDEN_EN.some(({ re }) => re.test('Every vehicle is inspected'))).toBe(true);
+    expect(FORBIDDEN_EN.some(({ re }) => re.test('Guaranteed financing'))).toBe(true);
+  });
+});
+
 const PAGES = publicPages();
 
 describe('public pages', () => {

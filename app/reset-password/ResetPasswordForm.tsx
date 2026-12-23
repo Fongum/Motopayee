@@ -1,8 +1,8 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import Link from 'next/link';
+import { useRouter } from '@/i18n/navigation';
+import Link from '@/i18n/Link';
 import { createBrowserClient } from '@/lib/supabase';
 
 type Status = 'verifying' | 'ready' | 'invalid' | 'submitting';

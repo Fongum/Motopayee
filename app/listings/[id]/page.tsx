@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation';
 import { rowOrNull } from '@/lib/query-result';
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { SITE_URL } from '@/lib/site';
 import type { Metadata } from 'next';
 import Navbar from '../../(components)/Navbar';

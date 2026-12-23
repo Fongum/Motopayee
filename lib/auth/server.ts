@@ -7,6 +7,7 @@ import type { Database } from '@/lib/database.types';
 import { cookies } from 'next/headers';
 import type { AuthUser, Session, AuthResult } from './types';
 import type { Profile, Role } from '../types';
+import { logger } from '../logger';
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!;
 const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY!;
@@ -44,6 +45,7 @@ function profileToAuthUser(profile: Profile): AuthUser {
     name: profile.full_name ?? undefined,
     role: profile.role,
     status: profile.status,
+    language: profile.preferred_language ?? null,
   };
 }
 
@@ -69,6 +71,16 @@ export async function getUserByAuthId(authId: string): Promise<AuthUser | null> 
     .single();
   if (error || !data) return null;
   return profileToAuthUser(data as Profile);
+}
+
+/** False if it could not be saved. Never worth failing a sign-up or sign-in over. */
+export async function saveLanguage(profileId: string, language: 'fr' | 'en'): Promise<boolean> {
+  const { error } = await supabaseAdmin
+    .from('profiles')
+    .update({ preferred_language: language })
+    .eq('id', profileId);
+  if (error) logger.error('Failed to save preferred language', { err: error, profileId });
+  return !error;
 }
 
 export async function getUserByEmail(email: string): Promise<Profile | null> {

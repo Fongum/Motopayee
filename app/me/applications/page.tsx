@@ -1,6 +1,7 @@
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { redirect } from 'next/navigation';
-import Link from 'next/link';
+import { localePath } from '@/i18n/server';
+import Link from '@/i18n/Link';
 import type { FinancingApplication } from '@/lib/types';
 
 const STATUS_LABELS: Record<string, string> = {
@@ -29,7 +30,7 @@ const STATUS_COLORS: Record<string, string> = {
 
 export default async function ApplicationsPage() {
   const user = await getCurrentUser();
-  if (!user || user.role !== 'buyer') redirect('/login');
+  if (!user || user.role !== 'buyer') redirect(await localePath('/login'));
 
   const { data: apps } = await supabaseAdmin
     .from('financing_applications')

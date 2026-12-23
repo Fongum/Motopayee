@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import Navbar from '@/app/(components)/Navbar';
 import Footer from '@/app/(components)/Footer';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';

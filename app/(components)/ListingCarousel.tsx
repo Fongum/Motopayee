@@ -1,8 +1,10 @@
 'use client';
 
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { useRef } from 'react';
+import { useLocale, useTranslations } from 'next-intl';
 import { BRAND } from '@/lib/brand-colors';
+import { formatNumber, formatXAFShort } from '@/lib/format';
 
 interface CarouselListing {
   id: string;
@@ -20,12 +22,6 @@ interface CarouselListing {
   media?: { id: string }[];
 }
 
-function formatXAF(n: number) {
-  if (n >= 1_000_000) return `${(n / 1_000_000).toFixed(1)}M XAF`;
-  if (n >= 1_000) return `${(n / 1_000).toFixed(0)}K XAF`;
-  return `${n} XAF`;
-}
-
 export default function ListingCarousel({
   listings,
   title,
@@ -37,6 +33,9 @@ export default function ListingCarousel({
   seeAllHref: string;
   accent?: string;
 }) {
+  const t = useTranslations('Carousel');
+  const common = useTranslations('Common');
+  const locale = useLocale();
   const scrollRef = useRef<HTMLDivElement>(null);
 
   function scroll(dir: 'left' | 'right') {
@@ -59,7 +58,7 @@ export default function ListingCarousel({
           className="text-sm font-semibold flex items-center gap-1 hover:gap-2 transition-all"
           style={{ color: accent }}
         >
-          Voir tout
+          {common('seeAll')}
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
           </svg>
@@ -71,6 +70,7 @@ export default function ListingCarousel({
         {/* Left arrow */}
         <button
           onClick={() => scroll('left')}
+          aria-label={common('previous')}
           className="absolute left-0 top-1/2 -translate-y-1/2 z-10 w-9 h-16 bg-white/90 shadow-md rounded-r-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
         >
           <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +100,7 @@ export default function ListingCarousel({
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={`/api/files/thumb/${listing.media[0].id}`}
-                      alt={v ? `${v.make} ${v.model}` : 'Véhicule'}
+                      alt={v ? `${v.make} ${v.model}` : common('vehicle')}
                       className="w-full h-full object-cover group-hover/card:scale-105 transition-transform duration-500"
                     />
                   ) : (
@@ -113,10 +113,10 @@ export default function ListingCarousel({
                   )}
                   {/* Zone badge */}
                   <span className="absolute top-1.5 left-1.5 bg-brand-navy text-white text-[10px] font-bold px-1.5 py-0.5 rounded">
-                    Zone {listing.zone}
+                    {common('zone', { zone: listing.zone })}
                   </span>
                   {listing.financeable && (
-                    <span className="absolute top-1.5 right-1.5 bg-brand-green text-white text-[10px] font-bold px-1.5 py-0.5 rounded">F</span>
+                    <span className="absolute top-1.5 right-1.5 bg-brand-green text-white text-[10px] font-bold px-1.5 py-0.5 rounded" title={t('financeable')}>F</span>
                   )}
                 </div>
                 {/* Info */}
@@ -124,10 +124,10 @@ export default function ListingCarousel({
                   {v?.make ?? '—'} {v?.model ?? ''}
                 </p>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  {v?.year ?? ''}{v?.mileage_km ? ` · ${(v.mileage_km / 1000).toFixed(0)}k km` : ''}
+                  {v?.year ?? ''}{v?.mileage_km ? ` · ${formatNumber(v.mileage_km, locale)} km` : ''}
                 </p>
                 <p className={`text-sm font-extrabold mt-1 ${bandColor}`}>
-                  {formatXAF(listing.asking_price)}
+                  {formatXAFShort(listing.asking_price, locale)}
                 </p>
               </Link>
             );
@@ -137,6 +137,7 @@ export default function ListingCarousel({
         {/* Right arrow */}
         <button
           onClick={() => scroll('right')}
+          aria-label={common('next')}
           className="absolute right-0 top-1/2 -translate-y-1/2 z-10 w-9 h-16 bg-white/90 shadow-md rounded-l-lg flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity hover:bg-white"
         >
           <svg className="w-5 h-5 text-slate-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">

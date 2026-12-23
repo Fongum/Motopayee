@@ -1,5 +1,8 @@
 'use client';
 
+import { useLocale } from 'next-intl';
+import { localizePath } from '@/i18n/routing';
+
 export default function HireError({
   error,
   reset,
@@ -7,6 +10,7 @@ export default function HireError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const locale = useLocale();
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-50 px-4">
       <div className="text-center max-w-md">
@@ -23,8 +27,8 @@ export default function HireError({
           <button onClick={reset} className="bg-brand-navy text-white font-semibold px-5 py-2.5 rounded-lg hover:bg-brand-navy-dark transition text-sm">
             Réessayer
           </button>
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- a full page load clears whatever state broke this page */}
-          <a href="/hire" className="border border-slate-300 text-slate-700 font-medium px-5 py-2.5 rounded-lg hover:bg-slate-50 transition text-sm">
+          {/* Not a <Link>: a full page load clears whatever state broke this page */}
+          <a href={localizePath('/hire', locale)} className="border border-slate-300 text-slate-700 font-medium px-5 py-2.5 rounded-lg hover:bg-slate-50 transition text-sm">
             Toutes les locations
           </a>
         </div>

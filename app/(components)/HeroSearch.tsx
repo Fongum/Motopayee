@@ -1,14 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { formatXAF, formatXAFShort } from '@/lib/format';
+import { useRouter } from '@/i18n/navigation';
 
 const TABS = [
-  { key: 'buy', label: 'Acheter', action: '/listings' },
-  { key: 'hire', label: 'Louer', action: '/hire' },
-  { key: 'finance', label: 'Financer', action: '/apply' },
-  { key: 'import', label: 'Importer', action: '/imports' },
-  { key: 'sell', label: 'Vendre', action: '/sell' },
+  { key: 'buy', action: '/listings' },
+  { key: 'hire', action: '/hire' },
+  { key: 'finance', action: '/apply' },
+  { key: 'import', action: '/imports' },
+  { key: 'sell', action: '/sell' },
 ] as const;
 
 type Tab = typeof TABS[number]['key'];
@@ -46,6 +48,8 @@ function SearchIcon() {
 export default function HeroSearch({ makes }: { makes: string[] }) {
   const [tab, setTab] = useState<Tab>('buy');
   const router = useRouter();
+  const t = useTranslations('Search');
+  const locale = useLocale();
 
   function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -79,21 +83,21 @@ export default function HeroSearch({ makes }: { makes: string[] }) {
   return (
     <div className="overflow-hidden rounded-xl bg-white shadow-panel ring-1 ring-black/5">
       {/* Tabs */}
-      <div role="tablist" aria-label="Que souhaitez-vous faire ?" className="flex overflow-x-auto border-b border-slate-200 px-2 [scrollbar-width:none]">
-        {TABS.map((t) => (
+      <div role="tablist" aria-label={t('label')} className="flex overflow-x-auto border-b border-slate-200 px-2 [scrollbar-width:none]">
+        {TABS.map((item) => (
           <button
-            key={t.key}
+            key={item.key}
             type="button"
             role="tab"
-            aria-selected={tab === t.key}
-            onClick={() => setTab(t.key)}
+            aria-selected={tab === item.key}
+            onClick={() => setTab(item.key)}
             className={`relative shrink-0 px-4 py-3.5 text-sm font-medium transition-colors ${
-              tab === t.key
+              tab === item.key
                 ? 'text-brand-navy after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full after:bg-brand-green'
                 : 'text-slate-500 hover:text-brand-navy'
             }`}
           >
-            {t.label}
+            {t(`tabs.${item.key}`)}
           </button>
         ))}
       </div>
@@ -101,28 +105,28 @@ export default function HeroSearch({ makes }: { makes: string[] }) {
       <form onSubmit={handleSubmit} className="p-4 sm:p-5">
         {tab === 'buy' && (
           <div className="flex flex-col gap-3 md:flex-row md:items-end">
-            <Select name="make" label="Marque">
-              <option value="">Toutes les marques</option>
+            <Select name="make" label={t('make')}>
+              <option value="">{t('allMakes')}</option>
               {makes.map((m) => (
                 <option key={m} value={m}>{m}</option>
               ))}
             </Select>
-            <Select name="zone" label="Zone">
-              <option value="">Toutes les zones</option>
-              <option value="A">Zone A — Grandes villes</option>
-              <option value="B">Zone B — Villes secondaires</option>
-              <option value="C">Zone C — Rural</option>
+            <Select name="zone" label={t('zone')}>
+              <option value="">{t('allZones')}</option>
+              <option value="A">{t('zoneA')}</option>
+              <option value="B">{t('zoneB')}</option>
+              <option value="C">{t('zoneC')}</option>
             </Select>
-            <Select name="max_price" label="Budget">
-              <option value="">Sans limite</option>
-              <option value="2000000">Jusqu’à 2 M XAF</option>
-              <option value="5000000">Jusqu’à 5 M XAF</option>
-              <option value="8000000">Jusqu’à 8 M XAF</option>
-              <option value="12000000">Jusqu’à 12 M XAF</option>
+            <Select name="max_price" label={t('budget')}>
+              <option value="">{t('noLimit')}</option>
+              <option value="2000000">{t('upTo', { amount: formatXAFShort(2000000, locale) })}</option>
+              <option value="5000000">{t('upTo', { amount: formatXAFShort(5000000, locale) })}</option>
+              <option value="8000000">{t('upTo', { amount: formatXAFShort(8000000, locale) })}</option>
+              <option value="12000000">{t('upTo', { amount: formatXAFShort(12000000, locale) })}</option>
             </Select>
             <button type="submit" className={`${primaryBtn} md:w-auto`}>
               <SearchIcon />
-              Rechercher
+              {t('submit')}
             </button>
           </div>
         )}
@@ -130,46 +134,46 @@ export default function HeroSearch({ makes }: { makes: string[] }) {
         {tab === 'hire' && (
           <div className="flex flex-col gap-3 md:flex-row md:items-end">
             <label className="block min-w-0 flex-1">
-              <span className={labelCls}>Ville</span>
-              <input name="city" type="text" placeholder="ex. Douala" className={fieldCls} />
+              <span className={labelCls}>{t('city')}</span>
+              <input name="city" type="text" placeholder={t('cityPlaceholder')} className={fieldCls} />
             </label>
-            <Select name="hire_type" label="Formule">
-              <option value="">Avec ou sans chauffeur</option>
-              <option value="self_drive">Sans chauffeur</option>
-              <option value="with_driver">Avec chauffeur</option>
+            <Select name="hire_type" label={t('hireType')}>
+              <option value="">{t('anyDriver')}</option>
+              <option value="self_drive">{t('selfDrive')}</option>
+              <option value="with_driver">{t('withDriver')}</option>
             </Select>
-            <Select name="max_price" label="Budget par jour">
-              <option value="">Sans limite</option>
-              <option value="15000">Jusqu’à 15 000 XAF</option>
-              <option value="25000">Jusqu’à 25 000 XAF</option>
-              <option value="50000">Jusqu’à 50 000 XAF</option>
-              <option value="100000">Jusqu’à 100 000 XAF</option>
+            <Select name="max_price" label={t('budgetPerDay')}>
+              <option value="">{t('noLimit')}</option>
+              <option value="15000">{t('upTo', { amount: formatXAF(15000, locale) })}</option>
+              <option value="25000">{t('upTo', { amount: formatXAF(25000, locale) })}</option>
+              <option value="50000">{t('upTo', { amount: formatXAF(50000, locale) })}</option>
+              <option value="100000">{t('upTo', { amount: formatXAF(100000, locale) })}</option>
             </Select>
             <button type="submit" className={`${primaryBtn} md:w-auto`}>
               <SearchIcon />
-              Rechercher
+              {t('submit')}
             </button>
           </div>
         )}
 
         {tab === 'finance' && (
-          <Panel text="Estimez votre mensualité, puis transmettez votre demande à nos IMF partenaires. La décision de financement leur appartient.">
-            <button type="button" onClick={() => router.push('/apply')} className={primaryBtn}>Demander un financement</button>
-            <button type="button" onClick={() => router.push('/calculator')} className={secondaryBtn}>Simuler une mensualité</button>
+          <Panel text={t('financeText')}>
+            <button type="button" onClick={() => router.push('/apply')} className={primaryBtn}>{t('financeApply')}</button>
+            <button type="button" onClick={() => router.push('/calculator')} className={secondaryBtn}>{t('financeSimulate')}</button>
           </Panel>
         )}
 
         {tab === 'import' && (
-          <Panel text="Import assisté depuis les enchères américaines : devis détaillé, suivi logistique et dédouanement.">
-            <button type="button" onClick={() => router.push('/imports/request')} className={primaryBtn}>Demander un devis</button>
-            <button type="button" onClick={() => router.push('/imports')} className={secondaryBtn}>Voir les offres</button>
+          <Panel text={t('importText')}>
+            <button type="button" onClick={() => router.push('/imports/request')} className={primaryBtn}>{t('importQuote')}</button>
+            <button type="button" onClick={() => router.push('/imports')} className={secondaryBtn}>{t('importOffers')}</button>
           </Panel>
         )}
 
         {tab === 'sell' && (
-          <Panel text="Publiez votre véhicule avec une estimation de prix, ou mettez-le en location.">
-            <button type="button" onClick={() => router.push('/sell')} className={primaryBtn}>Vendre mon véhicule</button>
-            <button type="button" onClick={() => router.push('/me/hire-listings/new')} className={secondaryBtn}>Mettre en location</button>
+          <Panel text={t('sellText')}>
+            <button type="button" onClick={() => router.push('/sell')} className={primaryBtn}>{t('sellVehicle')}</button>
+            <button type="button" onClick={() => router.push('/me/hire-listings/new')} className={secondaryBtn}>{t('sellHire')}</button>
           </Panel>
         )}
       </form>

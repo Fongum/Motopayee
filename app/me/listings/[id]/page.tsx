@@ -1,7 +1,8 @@
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import { rowOrNull } from '@/lib/query-result';
 import { redirect, notFound } from 'next/navigation';
-import Link from 'next/link';
+import { localePath } from '@/i18n/server';
+import Link from '@/i18n/Link';
 import type { Listing } from '@/lib/types';
 
 const NEXT_STEPS: Record<string, string> = {
@@ -20,7 +21,7 @@ const NEXT_STEPS: Record<string, string> = {
 export default async function SellerListingDetailPage(props: { params: Promise<{ id: string }> }) {
   const params = await props.params;
   const user = await getCurrentUser();
-  if (!user || !['seller_individual', 'seller_dealer'].includes(user.role)) redirect('/login');
+  if (!user || !['seller_individual', 'seller_dealer'].includes(user.role)) redirect(await localePath('/login'));
 
   // The previous select embedded `documents(*)`. documents is polymorphic with
   // no foreign key here, so PostgREST rejected it with PGRST200 and the error

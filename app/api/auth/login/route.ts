@@ -2,11 +2,13 @@ import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { signIn } from '@/lib/auth/server';
 import { guardRateLimit, getClientId } from '@/lib/rate-limit';
+import { LANGUAGE_COOKIE, LANGUAGE_COOKIE_MAX_AGE } from '@/i18n/routing';
 import { z } from 'zod';
 
 const schema = z.object({
   email: z.string().email(),
   password: z.string().min(1),
+  language: z.enum(['fr', 'en']).optional(),
 });
 
 const COOKIE_OPTIONS = {
@@ -32,8 +34,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: result.error }, { status: 401 });
   }
 
+  // Their saved choice wins; otherwise the language of the page they signed in on.
+  const language = result.user.language ?? parsed.data.language;
+
   const cookieStore = await cookies();
   if (result.session) {
+    if (language) {
+      cookieStore.set(LANGUAGE_COOKIE, language, { ...COOKIE_OPTIONS, httpOnly: false, maxAge: LANGUAGE_COOKIE_MAX_AGE });
+    }
     cookieStore.set('mp_access_token', result.session.accessToken, {
       ...COOKIE_OPTIONS,
       maxAge: 60 * 60,

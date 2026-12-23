@@ -20,11 +20,11 @@ export function useUser() {
   return { user, loading };
 }
 
-export async function login(email: string, password: string): Promise<{ success: boolean; error?: string }> {
+export async function login(email: string, password: string, language: 'fr' | 'en'): Promise<{ success: boolean; error?: string }> {
   const res = await fetch('/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ email, password }),
+    body: JSON.stringify({ email, password, language }),
   });
   const data = await res.json();
   if (!res.ok) return { success: false, error: data.error ?? 'Login failed.' };

@@ -1,0 +1,210 @@
+{
+  "Meta": {
+    "title": "MotoPayee — Achetez, vendez et financez votre véhicule au Cameroun",
+    "description": "Marketplace automobile au Cameroun. Annonces revues par MotoPayee, prix transparents, financement soumis à l'accord de nos IMF partenaires.",
+    "ogTitle": "MotoPayee — Marketplace automobile du Cameroun",
+    "ogDescription": "Achetez, vendez et financez votre véhicule au Cameroun : annonces revues, prix expliqués, financement soumis à l'accord de nos IMF partenaires."
+  },
+  "Common": {
+    "zone": "Zone {zone}",
+    "vehicle": "Véhicule",
+    "seeAll": "Voir tout",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "retry": "Réessayer",
+    "home": "Accueil",
+    "close": "Fermer",
+    "reference": "Référence : {reference}",
+    "whatsappHelp": "Aide WhatsApp",
+    "whatsappHelpTitle": "Aide via WhatsApp",
+    "whatsappMessage": "Bonjour MotoPayee, j'ai besoin d'aide."
+  },
+  "Nav": {
+    "homeLabel": "MotoPayee — accueil",
+    "mainLabel": "Navigation principale",
+    "openMenu": "Ouvrir le menu",
+    "closeMenu": "Fermer le menu",
+    "language": "Langue",
+    "buy": "Acheter",
+    "hire": "Louer",
+    "sell": "Vendre",
+    "finance": "Financement",
+    "imports": "Import US",
+    "services": "Services",
+    "messages": "Messages",
+    "login": "Connexion",
+    "logout": "Déconnexion",
+    "register": "Créer un compte",
+    "myApplications": "Mes demandes",
+    "myListings": "Mes annonces",
+    "mfiApplications": "Demandes IMF",
+    "myInspections": "Mes inspections",
+    "dashboard": "Tableau de bord",
+    "more": {
+      "calculator": { "label": "Simulateur de prix", "desc": "Estimez la valeur d’un véhicule" },
+      "inspection": { "label": "Inspection", "desc": "Faites inspecter avant d’acheter" },
+      "trust": { "label": "Labels de confiance", "desc": "Ce que signifient nos badges" },
+      "dealers": { "label": "Concessionnaires", "desc": "Programme vendeurs professionnels" },
+      "rentalPartners": { "label": "Loueurs", "desc": "Mettez votre flotte en location" },
+      "financePartners": { "label": "IMF partenaires", "desc": "Financement automobile" }
+    }
+  },
+  "Footer": {
+    "marketplace": "Marketplace",
+    "services": "Services",
+    "professionals": "Professionnels",
+    "buy": "Acheter un véhicule",
+    "hire": "Louer un véhicule",
+    "sell": "Vendre un véhicule",
+    "imports": "Importer des États-Unis",
+    "finance": "Financement",
+    "calculator": "Simulateur de prix",
+    "inspection": "Inspection",
+    "trust": "Labels de confiance",
+    "dealers": "Concessionnaires",
+    "rentalPartners": "Loueurs",
+    "financePartners": "IMF partenaires",
+    "tagline": "Acheter, vendre, louer et financer un véhicule au Cameroun — avec des annonces revues et des prix expliqués.",
+    "whatsapp": "Nous écrire sur WhatsApp",
+    "rights": "© {year} MotoPayee. Tous droits réservés.",
+    "place": "Marketplace automobile · Cameroun"
+  },
+  "Search": {
+    "label": "Que souhaitez-vous faire ?",
+    "tabs": { "buy": "Acheter", "hire": "Louer", "finance": "Financer", "import": "Importer", "sell": "Vendre" },
+    "make": "Marque",
+    "allMakes": "Toutes les marques",
+    "zone": "Zone",
+    "allZones": "Toutes les zones",
+    "zoneA": "Zone A — Grandes villes",
+    "zoneB": "Zone B — Villes secondaires",
+    "zoneC": "Zone C — Rural",
+    "budget": "Budget",
+    "budgetPerDay": "Budget par jour",
+    "noLimit": "Sans limite",
+    "upTo": "Jusqu’à {amount}",
+    "submit": "Rechercher",
+    "city": "Ville",
+    "cityPlaceholder": "ex. Douala",
+    "hireType": "Formule",
+    "anyDriver": "Avec ou sans chauffeur",
+    "selfDrive": "Sans chauffeur",
+    "withDriver": "Avec chauffeur",
+    "financeText": "Estimez votre mensualité, puis transmettez votre demande à nos IMF partenaires. La décision de financement leur appartient.",
+    "financeApply": "Demander un financement",
+    "financeSimulate": "Simuler une mensualité",
+    "importText": "Import assisté depuis les enchères américaines : devis détaillé, suivi logistique et dédouanement.",
+    "importQuote": "Demander un devis",
+    "importOffers": "Voir les offres",
+    "sellText": "Publiez votre véhicule avec une estimation de prix, ou mettez-le en location.",
+    "sellVehicle": "Vendre mon véhicule",
+    "sellHire": "Mettre en location"
+  },
+  "Carousel": {
+    "forYou": "Pour vous",
+    "recommendations": "Recommandations",
+    "financeable": "Éligible au financement",
+    "available": "Dispo",
+    "perDay": "/jour",
+    "hireType": { "self_drive": "Sans chauffeur", "with_driver": "Chauffeur", "both": "Les 2" }
+  },
+  "Compare": {
+    "clear": "Vider",
+    "compare": "Comparer ({count})",
+    "remove": "Retirer {vehicle}"
+  },
+  "Install": {
+    "title": "Installez MotoPayee",
+    "text": "Accès rapide depuis votre écran d’accueil",
+    "action": "Installer"
+  },
+  "Errors": {
+    "title": "Une erreur est survenue",
+    "text": "Quelque chose ne s’est pas passé comme prévu. Réessayez, ou contactez-nous si le problème persiste.",
+    "offlineTitle": "Pas de connexion",
+    "offlineText": "Vérifiez votre connexion internet et réessayez.",
+    "notFoundTitle": "Page introuvable",
+    "notFoundText": "Cette page n’existe pas ou n’est plus disponible."
+  },
+  "Home": {
+    "heroEyebrow": "Marketplace automobile · Cameroun",
+    "heroTitle": "Votre prochain véhicule, acheté en confiance.",
+    "heroText": "Achetez, louez, vendez ou importez sur une seule plateforme. Des annonces revues, des prix expliqués, et un financement étudié par des IMF partenaires.",
+    "heroImageAlt": "Véhicule aux couleurs de MotoPayee",
+    "heroPoints": {
+      "reviewed": "Annonces revues avant publication",
+      "value": "Estimation de valeur de marché",
+      "hire": "Location avec ou sans chauffeur",
+      "imports": "Import assisté depuis les USA"
+    },
+    "servicesEyebrow": "Une plateforme, cinq services",
+    "servicesTitle": "Tout le parcours automobile, au même endroit",
+    "discover": "Découvrir",
+    "services": {
+      "buy": { "title": "Acheter", "desc": "Des annonces revues avant publication, avec une estimation de prix." },
+      "hire": { "title": "Louer", "desc": "À la journée, la semaine ou le mois — avec ou sans chauffeur." },
+      "sell": { "title": "Vendre", "desc": "Publiez votre véhicule avec une valeur de marché estimée." },
+      "finance": { "title": "Financer", "desc": "Simulez une mensualité et déposez votre demande auprès d’IMF partenaires." },
+      "imports": { "title": "Importer", "desc": "Import assisté depuis les États-Unis : devis, transport, dédouanement." }
+    },
+    "latest": "Dernières annonces",
+    "availableHire": "Disponibles à la location",
+    "financeable": "Éligibles au financement",
+    "launchEyebrow": "Lancement",
+    "launchTitle": "Les premières annonces sont en cours de vérification",
+    "launchText": "Chaque véhicule est revu par notre équipe avant d’apparaître ici. Vous vendez un véhicule ou gérez une flotte ? Publiez dès maintenant et soyez parmi les premiers vendeurs visibles.",
+    "publishListing": "Publier une annonce",
+    "requestImport": "Demander un import",
+    "browseByMake": "Parcourir par marque",
+    "allListings": "Toutes les annonces",
+    "howEyebrow": "Comment ça marche",
+    "howTitle": "Un parcours clair, du début à la fin",
+    "howText": "Que vous achetiez, louiez ou vendiez, chaque étape est expliquée et suivie par notre équipe.",
+    "steps": {
+      "buy": {
+        "title": "Acheter",
+        "cta": "Voir les véhicules",
+        "s1": "Choisissez parmi des annonces revues",
+        "s2": "Vérifiez votre éligibilité au financement",
+        "s3": "Déposez vos documents — réponse sous 72 h"
+      },
+      "hire": {
+        "title": "Louer",
+        "cta": "Voir les locations",
+        "s1": "Trouvez un véhicule disponible dans votre ville",
+        "s2": "Choisissez vos dates, avec ou sans chauffeur",
+        "s3": "Réservez en ligne et récupérez le véhicule"
+      },
+      "sell": {
+        "title": "Vendre",
+        "cta": "Publier une annonce",
+        "s1": "Décrivez votre véhicule et ajoutez des photos",
+        "s2": "Recevez une estimation de valeur de marché",
+        "s3": "Notre équipe revoit l’annonce puis la publie"
+      }
+    },
+    "teamImageAlt": "L’équipe MotoPayee au travail",
+    "trustEyebrow": "Pourquoi MotoPayee",
+    "trustTitle": "La confiance se construit à chaque étape",
+    "trustText": "Nous disons clairement ce qui a été vérifié et ce qui ne l’a pas été. L’inspection et la vérification des documents ne sont pas systématiques : elles sont affichées sur les annonces concernées.",
+    "trustLink": "Comprendre nos labels de confiance",
+    "assurances": {
+      "reviewed": { "title": "Chaque annonce est revue", "desc": "Notre équipe contrôle chaque annonce avant sa mise en ligne." },
+      "price": { "title": "Un prix expliqué", "desc": "Une estimation de valeur de marché (MVE) accompagne les annonces." },
+      "status": { "title": "Des statuts affichés", "desc": "Inspection et vérification des documents sont indiquées annonce par annonce." },
+      "contact": { "title": "Un interlocuteur", "desc": "Une équipe joignable sur WhatsApp, du premier contact à la remise des clés." }
+    },
+    "partnersEyebrow": "Professionnels",
+    "partnersTitle": "Développez votre activité avec MotoPayee",
+    "learnMore": "En savoir plus",
+    "partners": {
+      "dealers": { "title": "Concessionnaires", "desc": "Publiez votre stock et recevez des demandes suivies par notre équipe." },
+      "rental": { "title": "Loueurs", "desc": "Mettez votre flotte en location et gérez les réservations en ligne." },
+      "finance": { "title": "Institutions de microfinance", "desc": "Recevez des demandes de crédit auto déjà documentées." }
+    },
+    "ctaTitle": "Prêt à trouver votre véhicule ?",
+    "ctaText": "Créez un compte gratuit pour enregistrer vos recherches et suivre vos demandes.",
+    "ctaVehicles": "Voir les véhicules",
+    "ctaRegister": "Créer un compte"
+  }
+}

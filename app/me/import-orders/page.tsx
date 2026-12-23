@@ -1,5 +1,6 @@
-import Link from 'next/link';
+import Link from '@/i18n/Link';
 import { redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { ImportOrder } from '@/lib/types';
 
@@ -15,7 +16,7 @@ function formatXAF(value: number | string | null) {
 export default async function ImportOrdersPage() {
   const user = await getCurrentUser();
   if (!user || user.role !== 'buyer') {
-    redirect('/login');
+    redirect(await localePath('/login'));
   }
 
   const { data } = await supabaseAdmin

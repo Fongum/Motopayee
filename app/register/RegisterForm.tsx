@@ -1,8 +1,10 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import Link from '@/i18n/Link';
+import { useSearchParams } from 'next/navigation';
+import { useLocale } from 'next-intl';
+import { useRouter } from '@/i18n/navigation';
 import type { Role } from '@/lib/types';
 
 const ROLES: { value: Role; label: string }[] = [
@@ -20,6 +22,7 @@ const ROLE_VALUES = ['buyer', 'seller_individual', 'seller_dealer', 'mfi_partner
 
 export default function RegisterForm() {
   const router = useRouter();
+  const locale = useLocale();
   const searchParams = useSearchParams();
   const requestedRole = searchParams.get('role');
   const defaultRole = (requestedRole && ROLE_VALUES.includes(requestedRole) ? requestedRole : 'buyer') as Role;
@@ -43,7 +46,7 @@ export default function RegisterForm() {
     const res = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name, email, password, role }),
+      body: JSON.stringify({ name, email, password, role, language: locale }),
     });
 
     const data = await res.json();
@@ -62,7 +65,12 @@ export default function RegisterForm() {
       }).catch(() => {});
     }
 
-    router.push(role === 'mfi_partner' ? '/mfi' : '/onboarding');
+    if (role === 'mfi_partner') {
+      // A full load: the partner portal has its own language setting.
+      window.location.assign('/mfi');
+      return;
+    }
+    router.push('/onboarding');
     router.refresh();
   }
 

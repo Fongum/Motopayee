@@ -1,4 +1,5 @@
 import { redirect } from 'next/navigation';
+import { localePath } from '@/i18n/server';
 import { getCurrentUser, supabaseAdmin } from '@/lib/auth/server';
 import type { Metadata } from 'next';
 import DealerDashboardClient from './DealerDashboardClient';
@@ -17,8 +18,8 @@ const PERFORMANCE_DAYS = 30;
 
 export default async function DealerPage() {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
-  if (user.role !== 'seller_dealer') redirect('/me/listings');
+  if (!user) redirect(await localePath('/login'));
+  if (user.role !== 'seller_dealer') redirect(await localePath('/me/listings'));
 
   // Fetch dealer stats
   const { data: listings } = await supabaseAdmin
