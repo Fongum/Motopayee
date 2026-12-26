@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/lib/auth/server';
 import { requireAdminPage } from '@/lib/auth/admin-access';
 import Link from 'next/link';
+import { AVAILABILITY_CHECK_DAYS, availabilityCutoff, needsAvailabilityCheck } from '@/lib/seller-agreements';
 
 const STATUS_LABELS: Record<string, string> = {
   draft: 'Brouillon',
@@ -11,6 +12,7 @@ const STATUS_LABELS: Record<string, string> = {
   inspected: 'Inspecté',
   pricing_review: 'Révision du prix',
   published: 'Publié',
+  to_confirm: `Disponibilité à confirmer (${AVAILABILITY_CHECK_DAYS} jours)`,
   sold: 'Vendu',
   withdrawn: 'Retiré',
 };
@@ -38,6 +40,10 @@ export default async function AdminListingsPage(
 
   if (searchParams.status === 'pending') {
     query = query.in('status', ['ownership_submitted', 'ownership_verified', 'media_done', 'inspected', 'pricing_review']);
+  } else if (searchParams.status === 'to_confirm') {
+    query = query
+      .eq('status', 'published')
+      .or(`availability_confirmed_at.is.null,availability_confirmed_at.lt.${availabilityCutoff()}`);
   } else if (searchParams.status) {
     query = query.eq('status', searchParams.status);
   }
@@ -64,7 +70,7 @@ export default async function AdminListingsPage(
 
       {/* Status filter */}
       <div className="flex flex-wrap gap-2 mb-6">
-        {['', 'pending', 'published', 'ownership_submitted', 'inspected'].map((s) => (
+        {['', 'pending', 'published', 'to_confirm', 'ownership_submitted', 'inspected'].map((s) => (
           <Link
             key={s}
             href={s ? `/admin/listings?status=${s}` : '/admin/listings'}
@@ -129,6 +135,9 @@ export default async function AdminListingsPage(
                     <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full">
                       {STATUS_LABELS[l.status as string] ?? l.status as string}
                     </span>
+                    {needsAvailabilityCheck(l as unknown as Parameters<typeof needsAvailabilityCheck>[0]) && (
+                      <p className="mt-1 text-xs font-medium text-amber-700">Disponibilité à confirmer</p>
+                    )}
                   </td>
                   <td className="px-4 py-3 text-gray-400 text-xs">
                     {new Date(l.created_at as string).toLocaleDateString('fr-FR')}

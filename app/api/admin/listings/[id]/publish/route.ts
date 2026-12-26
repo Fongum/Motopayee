@@ -1,4 +1,8 @@
 import { NextResponse } from 'next/server';
+import { reportError } from '@/lib/error-reporting';
+import { isQueryFailure } from '@/lib/query-result';
+import { needsLateOwnershipCheck, publishBlockers, type PublishBlocker } from '@/lib/seller-agreements';
+import { latestAgreement } from '@/lib/seller-agreements.server';
 import { requireAdmin } from '@/lib/auth/middleware';
 import { supabaseAdmin } from '@/lib/auth/server';
 import { notifyListingPublished } from '@/lib/notifications';
@@ -22,6 +26,8 @@ interface RouteParams { params: Promise<{ id: string }> }
  * verification.
  */
 const VALID_TRANSITIONS: Record<string, string[]> = {
+  // Staff enter vehicles for sellers who never sign in to submit them.
+  draft: ['ownership_submitted', 'withdrawn'],
   ownership_submitted: ['ownership_verified', 'withdrawn'],
   // Photography and inspection can happen in either order.
   ownership_verified: ['media_done', 'inspection_scheduled', 'withdrawn'],
@@ -30,6 +36,14 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
   inspected: ['pricing_review', 'published', 'withdrawn'],
   pricing_review: ['published', 'withdrawn'],
   published: ['sold', 'withdrawn'],
+};
+
+const ROUTE = '/api/admin/listings/[id]/publish';
+
+const BLOCKER_TEXT: Record<PublishBlocker, string> = {
+  ownership: 'ownership has not been verified',
+  agreement: "the seller's agreement is not recorded",
+  photos: 'at least one photo is needed',
 };
 
 export async function POST(request: Request, props: RouteParams) {
@@ -53,18 +67,26 @@ export async function POST(request: Request, props: RouteParams) {
     if (s) targetStatus = s;
   }
 
-  const { data: listing } = await supabaseAdmin
+  const { data: listing, error: listingError } = await supabaseAdmin
     .from('listings')
-    .select('id, status, seller_id, vehicle_id')
+    .select('id, status, seller_id, vehicle_id, ownership_verified_at')
     .eq('id', params.id)
     .single();
 
+  if (isQueryFailure(listingError)) {
+    reportError(listingError, { source: 'api', route: ROUTE });
+    return NextResponse.json({ error: 'Failed to load.' }, { status: 500 });
+  }
   if (!listing) {
     return NextResponse.json({ error: 'Listing not found.' }, { status: 404 });
   }
 
+  // An inspection can move a listing past verification. Confirming ownership
+  // then records the check without sending the listing back a step.
+  const lateCheck = targetStatus === 'ownership_verified' && needsLateOwnershipCheck(listing);
+
   const allowed = VALID_TRANSITIONS[listing.status] ?? [];
-  if (!allowed.includes(targetStatus)) {
+  if (!lateCheck && !allowed.includes(targetStatus)) {
     return NextResponse.json(
       { error: `Cannot transition from ${listing.status} to ${targetStatus}.` },
       { status: 400 }
@@ -77,22 +99,42 @@ export async function POST(request: Request, props: RouteParams) {
   // could reach published via inspection_scheduled -> inspected without ever
   // passing media_done, and then carry a review badge with no photographs.
   if (targetStatus === 'published') {
-    const { count: photoCount } = await supabaseAdmin
-      .from('media_assets')
-      .select('id', { count: 'exact', head: true })
-      .eq('listing_id', params.id)
-      .eq('asset_type', 'photo');
+    const [photos, agreement] = await Promise.all([
+      supabaseAdmin
+        .from('media_assets')
+        .select('id', { count: 'exact', head: true })
+        .eq('listing_id', params.id)
+        .eq('asset_type', 'photo'),
+      latestAgreement(params.id),
+    ]);
 
-    if (!photoCount) {
+    // Not being able to check is a failure, not a missing agreement.
+    const checkError = photos.error ?? agreement.error;
+    if (checkError) {
+      reportError(checkError, { source: 'api', route: ROUTE });
+      return NextResponse.json({ error: 'Failed to load.' }, { status: 500 });
+    }
+
+    const missing = publishBlockers({
+      ownershipVerifiedAt: listing.ownership_verified_at,
+      agreement: agreement.data,
+      photoCount: photos.count ?? 0,
+    });
+    if (missing.length > 0) {
       return NextResponse.json(
-        { error: 'Cannot publish without at least one photo — the review label requires usable photos.' },
+        { error: `Cannot publish yet: ${missing.map((m) => BLOCKER_TEXT[m]).join('; ')}.`, missing },
         { status: 400 }
       );
     }
   }
 
-  const updates: Record<string, unknown> = { status: targetStatus };
-  if (targetStatus === 'published') updates.published_at = new Date().toISOString();
+  const now = new Date().toISOString();
+  const updates: Record<string, unknown> = lateCheck ? {} : { status: targetStatus };
+  if (targetStatus === 'ownership_verified') updates.ownership_verified_at = now;
+  if (targetStatus === 'published') {
+    updates.published_at = now;
+    updates.availability_confirmed_at = now;
+  }
 
   const { data, error } = await supabaseAdmin
     .from('listings')
@@ -112,7 +154,7 @@ export async function POST(request: Request, props: RouteParams) {
     action: `listing_status_${targetStatus}`,
     entity_type: 'listings',
     entity_id: params.id,
-    meta: { from: listing.status, to: targetStatus },
+    meta: { from: listing.status, to: lateCheck ? listing.status : targetStatus },
   });
 
   // SMS notification to seller when published (fire-and-forget)
@@ -132,7 +174,7 @@ export async function POST(request: Request, props: RouteParams) {
   }
 
   if (request.headers.get('accept')?.includes('text/html')) {
-    return NextResponse.redirect(new URL(`/admin/listings/${params.id}`, request.url));
+    return NextResponse.redirect(new URL(`/admin/listings/${params.id}`, request.url), 303);
   }
 
   return NextResponse.json({ listing: data });
