@@ -7,6 +7,7 @@ const NAV = [
   { href: '/admin/dashboard', label: 'Vue d\'ensemble' },
   { href: '/admin/ops', label: 'Daily ops' },
   { href: '/admin/launch', label: 'Lancement' },
+  { href: '/admin/launch/pilot', label: 'Pilote' },
   { href: '/admin/listings', label: 'Annonces' },
   { href: '/admin/leads', label: 'Leads' },
   { href: '/admin/leads/action-board', label: 'Action leads' },

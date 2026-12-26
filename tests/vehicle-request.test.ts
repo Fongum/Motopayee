@@ -49,6 +49,20 @@ describe('a vehicle request', () => {
     expect(alert).toHaveBeenCalledOnce();
   });
 
+  it('keeps every request, new or repeated, in its own row', async () => {
+    const wanted = { details: 'Toyota RAV4', budget_max_xaf: 5_000_000, timing: 'month', financing: true, locale: 'en' };
+    for (const earlier of [null, { id: 'saved', status: 'contacted', interest: 'Yaris' }]) {
+      withEarlier(earlier);
+      await send({ ...request, city: 'Buea', request: wanted });
+      expect(mock.writesTo('buyer_requests').map((w) => w.payload)).toEqual([{ ...wanted, lead_id: 'saved', city: 'Buea' }]);
+      // The lead table has no such column.
+      expect(mock.writesTo('launch_leads')[0].payload).not.toHaveProperty('request');
+    }
+    withEarlier({ id: 'saved', status: 'new', interest: request.interest });
+    await send({ ...request, request: wanted });
+    expect(mock.writesTo('buyer_requests')).toEqual([]);
+  });
+
   it('sent twice does not alert the team twice', async () => {
     withEarlier({ id: 'old', status: 'new', interest: request.interest });
     await send(request);

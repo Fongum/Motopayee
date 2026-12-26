@@ -40,6 +40,7 @@ function transitions(): Record<string, string[]> {
   return out;
 }
 
+const SALE_SQL = readFileSync(join(MIGRATIONS, '050_deal_tracking.sql'), 'utf8');
 const STATUSES = schemaStatuses();
 const TABLE = transitions();
 
@@ -66,8 +67,11 @@ describe('every status is reachable', () => {
   it('can retire a published listing', () => {
     // `published` had no entry at all, and a missing key means an empty list,
     // so a vehicle that sold stayed in the browse results permanently.
-    expect(TABLE.published ?? []).toContain('sold');
     expect(TABLE.published ?? []).toContain('withdrawn');
+    // Sold is reached only by recording the sale, never as a bare status.
+    expect(TABLE.published ?? []).not.toContain('sold');
+    expect(SALE_SQL).toMatch(/set status = 'sold'/);
+    expect(readFileSync(join(process.cwd(), 'app/api/admin/listings/[id]/sale/route.ts'), 'utf8')).toContain('record_vehicle_sale');
   });
 
   it('can withdraw a listing at every stage before it is retired', () => {
@@ -80,8 +84,9 @@ describe('every status is reachable', () => {
 
   it('leaves no status in the constraint that nothing can reach', () => {
     // `draft` is the default and `ownership_submitted` comes from the seller's
-    // own submit route, so neither needs an entry here.
-    const reachable = new Set(['draft', 'ownership_submitted']);
+    // own submit route, so neither needs an entry here. `sold` comes from
+    // record_vehicle_sale, checked above.
+    const reachable = new Set(['draft', 'ownership_submitted', 'sold']);
     for (const tos of Object.values(TABLE)) for (const to of tos) reachable.add(to);
     expect(STATUSES.filter((s) => !reachable.has(s))).toEqual([]);
   });
