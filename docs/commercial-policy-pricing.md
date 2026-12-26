@@ -131,12 +131,16 @@ Featured placement should not override trust completely. Verified and inspected 
 
 ## Assisted Sale Support Fee
 
-Do not push assisted sale fees aggressively at launch.
+Pilot terms, decided December 2026:
 
-Possible future model:
+- Private sellers: 3% of the final sale price, due only when a buyer introduced by MotoPayee completes the purchase
+- Dealers: nothing during their free 6-month pilot
+- No upfront fee for either
+- The seller agrees before publication, and staff record the agreement on the listing
+
+Other models to consider later:
 
 - Fixed service fee
-- 1-2% success fee
 - Buyer/seller split
 - Premium transaction support package
 

@@ -786,13 +786,13 @@ isOneToOne: false
                   ]
                 },"listings": {
                   Row: {
-                    "asking_price": number,"city": string | null,"created_at": string,"dealer_id": string | null,"description": string | null,"field_agent_id": string | null,"financeable": boolean,"id": string,"inspector_id": string | null,"mve_high": number | null,"mve_low": number | null,"previous_price": number | null,"price_band": string | null,"published_at": string | null,"seller_id": string,"sold_at": string | null,"status": string,"suggested_price": number | null,"updated_at": string,"vehicle_id": string,"vehicle_mileage_km": number | null,"verifier_id": string | null,"zone": string
+                    "asking_price": number,"availability_confirmed_at": string | null,"city": string | null,"created_at": string,"dealer_id": string | null,"description": string | null,"field_agent_id": string | null,"financeable": boolean,"id": string,"inspector_id": string | null,"mve_high": number | null,"mve_low": number | null,"ownership_verified_at": string | null,"previous_price": number | null,"price_band": string | null,"published_at": string | null,"seller_id": string,"sold_at": string | null,"status": string,"suggested_price": number | null,"updated_at": string,"vehicle_id": string,"vehicle_mileage_km": number | null,"verifier_id": string | null,"zone": string
                   }
                   Insert: {
-                    "asking_price": number,"city"?: string | null,"created_at"?: string,"dealer_id"?: string | null,"description"?: string | null,"field_agent_id"?: string | null,"financeable"?: boolean,"id"?: string,"inspector_id"?: string | null,"mve_high"?: number | null,"mve_low"?: number | null,"previous_price"?: number | null,"price_band"?: string | null,"published_at"?: string | null,"seller_id": string,"sold_at"?: string | null,"status"?: string,"suggested_price"?: number | null,"updated_at"?: string,"vehicle_id": string,"vehicle_mileage_km"?: number | null,"verifier_id"?: string | null,"zone": string
+                    "asking_price": number,"availability_confirmed_at"?: string | null,"city"?: string | null,"created_at"?: string,"dealer_id"?: string | null,"description"?: string | null,"field_agent_id"?: string | null,"financeable"?: boolean,"id"?: string,"inspector_id"?: string | null,"mve_high"?: number | null,"mve_low"?: number | null,"ownership_verified_at"?: string | null,"previous_price"?: number | null,"price_band"?: string | null,"published_at"?: string | null,"seller_id": string,"sold_at"?: string | null,"status"?: string,"suggested_price"?: number | null,"updated_at"?: string,"vehicle_id": string,"vehicle_mileage_km"?: number | null,"verifier_id"?: string | null,"zone": string
                   }
                   Update: {
-                    "asking_price"?: number,"city"?: string | null,"created_at"?: string,"dealer_id"?: string | null,"description"?: string | null,"field_agent_id"?: string | null,"financeable"?: boolean,"id"?: string,"inspector_id"?: string | null,"mve_high"?: number | null,"mve_low"?: number | null,"previous_price"?: number | null,"price_band"?: string | null,"published_at"?: string | null,"seller_id"?: string,"sold_at"?: string | null,"status"?: string,"suggested_price"?: number | null,"updated_at"?: string,"vehicle_id"?: string,"vehicle_mileage_km"?: number | null,"verifier_id"?: string | null,"zone"?: string
+                    "asking_price"?: number,"availability_confirmed_at"?: string | null,"city"?: string | null,"created_at"?: string,"dealer_id"?: string | null,"description"?: string | null,"field_agent_id"?: string | null,"financeable"?: boolean,"id"?: string,"inspector_id"?: string | null,"mve_high"?: number | null,"mve_low"?: number | null,"ownership_verified_at"?: string | null,"previous_price"?: number | null,"price_band"?: string | null,"published_at"?: string | null,"seller_id"?: string,"sold_at"?: string | null,"status"?: string,"suggested_price"?: number | null,"updated_at"?: string,"vehicle_id"?: string,"vehicle_mileage_km"?: number | null,"verifier_id"?: string | null,"zone"?: string
                   }
                   Relationships: [
                     {
@@ -1110,6 +1110,31 @@ isOneToOne: false
                     {
       foreignKeyName: "saved_searches_user_id_fkey"
       columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"seller_agreements": {
+                  Row: {
+                    "agreed_by_name": string,"agreed_on": string,"created_at": string,"fee_percent": number,"id": string,"listing_id": string,"photos_allowed": boolean,"proof_reference": string,"proof_type": string,"recorded_by": string,"signer_capacity": string,"text_allowed": boolean
+                  }
+                  Insert: {
+                    "agreed_by_name": string,"agreed_on": string,"created_at"?: string,"fee_percent": number,"id"?: string,"listing_id": string,"photos_allowed": boolean,"proof_reference": string,"proof_type": string,"recorded_by": string,"signer_capacity": string,"text_allowed": boolean
+                  }
+                  Update: {
+                    "agreed_by_name"?: string,"agreed_on"?: string,"created_at"?: string,"fee_percent"?: number,"id"?: string,"listing_id"?: string,"photos_allowed"?: boolean,"proof_reference"?: string,"proof_type"?: string,"recorded_by"?: string,"signer_capacity"?: string,"text_allowed"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "seller_agreements_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "seller_agreements_recorded_by_fkey"
+      columns: ["recorded_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
