@@ -10,7 +10,8 @@ const MAKES = ['Toyota', 'Honda', 'Nissan', 'Hyundai', 'Mercedes', 'BMW', 'Peuge
 const CURRENT_YEAR = new Date().getFullYear();
 const YEARS = Array.from({ length: CURRENT_YEAR - 1994 }, (_, i) => CURRENT_YEAR - i);
 
-export default function SearchFilters({ total }: { total: number }) {
+/** `total` is null when the query failed: the count is then unknown, not zero. */
+export default function SearchFilters({ total }: { total: number | null }) {
   const t = useTranslations('ListingsForm');
   const FUEL_TYPES = [
     { value: 'petrol',   label: t('petrol') },
@@ -147,9 +148,11 @@ export default function SearchFilters({ total }: { total: number }) {
           </button>
           <div className="flex items-center gap-4">
             <SaveSearchButton searchType="listing" />
-            <p className="text-sm text-slate-500">
-              {t.rich('vehicleCount', { total, b: (chunks) => <span className="font-bold text-brand-navy">{chunks}</span> })}
-            </p>
+            {total !== null && (
+              <p className="text-sm text-slate-500">
+                {t.rich('vehicleCount', { total, b: (chunks) => <span className="font-bold text-brand-navy">{chunks}</span> })}
+              </p>
+            )}
             {hasAnyFilter && (
               <button
                 type="button"

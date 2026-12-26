@@ -6,7 +6,8 @@ import { useRouter } from '@/i18n/navigation';
 import { useCallback } from 'react';
 import SaveSearchButton from '../(components)/SaveSearchButton';
 
-export default function HireSearchFilters({ total }: { total: number }) {
+/** `total` is null when the query failed: the count is then unknown, not zero. */
+export default function HireSearchFilters({ total }: { total: number | null }) {
   const t = useTranslations('HireForm');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -144,9 +145,11 @@ export default function HireSearchFilters({ total }: { total: number }) {
         </label>
 
         <SaveSearchButton searchType="hire" />
-        <div className="ml-auto text-sm text-slate-500 font-medium tabular">
-          {t('vehicleCount', { total })}
-        </div>
+        {total !== null && (
+          <div className="ml-auto text-sm text-slate-500 font-medium tabular">
+            {t('vehicleCount', { total })}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -117,7 +117,7 @@ export default async function HirePage(props: { searchParams: Promise<RawHirePar
           {/* Filters */}
           <Suspense fallback={<div className="h-24 bg-white rounded-xl border border-slate-200 mb-6" />}>
             <div className="mb-6">
-              <HireSearchFilters total={total} />
+              <HireSearchFilters total={failed ? null : total} />
             </div>
           </Suspense>
 
