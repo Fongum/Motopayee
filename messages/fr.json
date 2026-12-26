@@ -1924,6 +1924,14 @@
     "budget": "Budget maximum",
     "budgetUnknown": "Je ne sais pas encore",
     "budgetUpTo": "Jusqu’à {amount}",
+    "timing": "Quand voulez-vous acheter ?",
+    "timingUnknown": "Je ne sais pas encore",
+    "timings": {
+      "now": "Dès que possible",
+      "month": "Ce mois-ci",
+      "quarter": "Dans les 3 mois",
+      "later": "Plus tard"
+    },
     "city": "Ville (facultatif)",
     "name": "Votre nom",
     "nameMissing": "Indiquez votre nom.",

@@ -12,6 +12,7 @@ import {
   needsAvailabilityCheck, needsLateOwnershipCheck, publishBlockers, standardFeePercent, type PublishBlocker,
 } from '@/lib/seller-agreements';
 import { latestAgreement } from '@/lib/seller-agreements.server';
+import SaleCard from './SaleCard';
 import SellerAgreementCard from './SellerAgreementCard';
 
 const BLOCKER_LABELS: Record<PublishBlocker, string> = {
@@ -255,6 +256,11 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
         </div>
       )}
 
+      {/* Buyers' names and money: administrators only, like the leads. */}
+      {isAdminRole(user.role) && (
+        <SaleCard listingId={listing.id} status={listing.status} feePercent={agreement ? Number(agreement.fee_percent) : null} />
+      )}
+
       {/* Action buttons */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6">
         <h2 className="font-semibold text-gray-900 mb-4">Actions</h2>
@@ -290,16 +296,6 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
           )}
           {['inspected', 'pricing_review'].includes(listing.status) && missing.length === 0 && isAdminRole(user.role) && (
             <PublishButton listingId={listing.id} />
-          )}
-          {/* A vehicle that has sold has to leave the browse results. Until
-              now nothing could move a listing out of "published" at all. */}
-          {listing.status === 'published' && isAdminRole(user.role) && (
-            <StatusActionButton
-              listingId={listing.id}
-              targetStatus="sold"
-              label="Marquer comme vendu"
-              className="bg-[#1a3a6b] text-white hover:bg-[#132a4d]"
-            />
           )}
           {listing.status !== 'sold' && listing.status !== 'withdrawn' && isAdminRole(user.role) && (
             <StatusActionButton

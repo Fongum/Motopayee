@@ -12,6 +12,10 @@ export const VEHICLE_REQUEST_BUDGETS = [2_000_000, 3_000_000, 5_000_000, 8_000_0
 
 export const VEHICLE_TEXT_MAX = 140;
 
+/** When the buyer wants to buy. Kept here because the public form loads this file. */
+export const REQUEST_TIMINGS = ['now', 'month', 'quarter', 'later'] as const;
+export type RequestTiming = (typeof REQUEST_TIMINGS)[number];
+
 /** Enough digits to be called back: a Cameroon number has nine. */
 export function isCallablePhone(phone: string | null | undefined): boolean {
   const digits = (phone ?? '').replace(/\D/g, '');
