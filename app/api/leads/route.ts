@@ -5,6 +5,8 @@ import { recordLeadActivity } from '@/lib/launch-lead-activities';
 import { isInboundLead } from '@/lib/inbound-response';
 import { notifyOpsCallbackRequested } from '@/lib/notifications';
 import { logFailure } from '@/lib/logger';
+import { publicRequestSchema } from '@/lib/deals';
+import { reportError } from '@/lib/error-reporting';
 import { VEHICLE_REQUEST_CAMPAIGN, isCallablePhone } from '@/lib/vehicle-request';
 import { z } from 'zod';
 
@@ -22,6 +24,8 @@ const schema = z.object({
   /** The vehicle this enquiry is about, when it came from a listing page. */
   listing_id: z.string().uuid().optional(),
   hire_listing_id: z.string().uuid().optional(),
+  /** The vehicle wanted, kept apart from the lead so that a later request does not replace it. */
+  request: publicRequestSchema.optional(),
 }).refine((lead) => lead.campaign_name !== VEHICLE_REQUEST_CAMPAIGN || isCallablePhone(lead.phone), {
   message: 'A vehicle request needs a phone number to answer.',
   path: ['phone'],
@@ -37,6 +41,15 @@ function alertOps(leadId: string, lead: z.infer<typeof schema>) {
   }).catch((err) => logFailure('lead.ops_alert_failed', { leadId, err }));
 }
 
+/** The lead already holds the request as text, so failing here must not lose it. */
+async function saveRequest(leadId: string, lead: z.infer<typeof schema>) {
+  if (!lead.request || lead.lead_type !== 'buyer') return;
+  const { error } = await supabaseAdmin
+    .from('buyer_requests')
+    .insert({ ...lead.request, lead_id: leadId, city: lead.city || null });
+  if (error) reportError(error, { source: 'api', route: '/api/leads', leadId });
+}
+
 export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => ({})));
   if (!parsed.success) {
@@ -45,8 +58,10 @@ export async function POST(request: Request) {
 
   const phoneKey = leadPhoneKey(parsed.data.phone);
   const emailKey = leadEmailKey(parsed.data.email);
+  const contact = { ...parsed.data };
+  delete contact.request;
   const payload = {
-    ...parsed.data,
+    ...contact,
     email: parsed.data.email || null,
     business_name: parsed.data.business_name || null,
     phone: parsed.data.phone || null,
@@ -108,6 +123,7 @@ export async function POST(request: Request) {
 
     // Sending the same form twice should not text the team twice.
     const alreadyWaiting = existingLead.status === 'new' && (existingLead.interest ?? null) === updates.interest;
+    if (!alreadyWaiting) await saveRequest(existingLead.id, parsed.data);
     if (inbound && !alreadyWaiting) await alertOps(existingLead.id, parsed.data);
 
     return NextResponse.json({ lead: data, duplicate: true });
@@ -133,6 +149,7 @@ export async function POST(request: Request) {
 
   // The callback form promises a call back, so the ops team is told now rather
   // than whenever someone next opens the dashboard.
+  await saveRequest(data.id, parsed.data);
   if (inbound) await alertOps(data.id, parsed.data);
 
   return NextResponse.json({ lead: data }, { status: 201 });

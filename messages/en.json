@@ -1924,6 +1924,14 @@
     "budget": "Maximum budget",
     "budgetUnknown": "I don’t know yet",
     "budgetUpTo": "Up to {amount}",
+    "timing": "When do you want to buy?",
+    "timingUnknown": "I don’t know yet",
+    "timings": {
+      "now": "As soon as possible",
+      "month": "This month",
+      "quarter": "Within 3 months",
+      "later": "Later"
+    },
     "city": "City (optional)",
     "name": "Your name",
     "nameMissing": "Enter your name.",

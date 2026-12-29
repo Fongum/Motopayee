@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/lib/auth/server';
 import { rowOrNull } from '@/lib/query-result';
 import { requireAdminPage } from '@/lib/auth/admin-access';
+import BuyerDeals from './BuyerDeals';
 import { buildContactUrl } from '@/lib/whatsapp';
 import { QUICK_LEAD_ACTIVITY_TEMPLATES, buildLeadOutreachMessage } from '@/lib/launch-lead-playbooks';
 import Link from 'next/link';
@@ -344,7 +345,8 @@ export default async function AdminLeadDetailPage(props: PageProps) {
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_380px]">
-        <div className="space-y-4">
+        <div className="min-w-0 space-y-4">
+          {lead.lead_type === 'buyer' && <BuyerDeals leadId={lead.id} />}
           <section className="rounded-2xl border border-gray-200 bg-white p-5">
             <h2 className="text-sm font-bold text-gray-900">Besoin et notes</h2>
             <dl className="mt-4 space-y-4 text-sm">

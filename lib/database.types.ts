@@ -37,6 +37,56 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"buyer_introductions": {
+                  Row: {
+                    "created_at": string,"id": string,"introduced_by": string,"lead_id": string,"listing_id": string,"lost_reason": string | null,"notes": string | null,"updated_at": string,"viewing_at": string | null,"viewing_result": string | null
+                  }
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"introduced_by": string,"lead_id": string,"listing_id": string,"lost_reason"?: string | null,"notes"?: string | null,"updated_at"?: string,"viewing_at"?: string | null,"viewing_result"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"introduced_by"?: string,"lead_id"?: string,"listing_id"?: string,"lost_reason"?: string | null,"notes"?: string | null,"updated_at"?: string,"viewing_at"?: string | null,"viewing_result"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "buyer_introductions_introduced_by_fkey"
+      columns: ["introduced_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "buyer_introductions_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "launch_leads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "buyer_introductions_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: false
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"buyer_requests": {
+                  Row: {
+                    "budget_max_xaf": number | null,"city": string | null,"created_at": string,"details": string,"financing": boolean,"id": string,"lead_id": string,"locale": string,"make": string | null,"model": string | null,"timing": string | null,"updated_at": string,"year_max": number | null,"year_min": number | null
+                  }
+                  Insert: {
+                    "budget_max_xaf"?: number | null,"city"?: string | null,"created_at"?: string,"details": string,"financing"?: boolean,"id"?: string,"lead_id": string,"locale"?: string,"make"?: string | null,"model"?: string | null,"timing"?: string | null,"updated_at"?: string,"year_max"?: number | null,"year_min"?: number | null
+                  }
+                  Update: {
+                    "budget_max_xaf"?: number | null,"city"?: string | null,"created_at"?: string,"details"?: string,"financing"?: boolean,"id"?: string,"lead_id"?: string,"locale"?: string,"make"?: string | null,"model"?: string | null,"timing"?: string | null,"updated_at"?: string,"year_max"?: number | null,"year_min"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "buyer_requests_lead_id_fkey"
+      columns: ["lead_id"]
+isOneToOne: false
+      referencedRelation: "launch_leads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"contact_events": {
                   Row: {
                     "actor_id": string | null,"channel": string,"created_at": string,"date_day": string,"hire_listing_id": string | null,"id": string,"listing_id": string | null,"surface": string,"visitor_key": string | null
@@ -1140,6 +1190,43 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"vehicle_sales": {
+                  Row: {
+                    "agreement_id": string | null,"created_at": string,"fee_collected_on": string | null,"fee_collected_xaf": number,"fee_due_xaf": number,"fee_note": string | null,"fee_percent": number,"final_price_xaf": number,"id": string,"introduction_id": string | null,"listing_id": string,"recorded_by": string,"sold_on": string,"updated_at": string
+                  }
+                  Insert: {
+                    "agreement_id"?: string | null,"created_at"?: string,"fee_collected_on"?: string | null,"fee_collected_xaf"?: number,"fee_due_xaf": number,"fee_note"?: string | null,"fee_percent": number,"final_price_xaf": number,"id"?: string,"introduction_id"?: string | null,"listing_id": string,"recorded_by": string,"sold_on": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "agreement_id"?: string | null,"created_at"?: string,"fee_collected_on"?: string | null,"fee_collected_xaf"?: number,"fee_due_xaf"?: number,"fee_note"?: string | null,"fee_percent"?: number,"final_price_xaf"?: number,"id"?: string,"introduction_id"?: string | null,"listing_id"?: string,"recorded_by"?: string,"sold_on"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vehicle_sales_agreement_id_fkey"
+      columns: ["agreement_id"]
+isOneToOne: false
+      referencedRelation: "seller_agreements"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicle_sales_introduction_id_fkey"
+      columns: ["introduction_id"]
+isOneToOne: false
+      referencedRelation: "buyer_introductions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicle_sales_listing_id_fkey"
+      columns: ["listing_id"]
+isOneToOne: true
+      referencedRelation: "listings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vehicle_sales_recorded_by_fkey"
+      columns: ["recorded_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"vehicles": {
                   Row: {
                     "color": string | null,"condition_grade": string | null,"created_at": string,"engine_cc": number | null,"fuel_type": string,"id": string,"inspection_notes": string | null,"make": string,"mileage_km": number,"model": string,"seats": number | null,"transmission": string,"vin": string | null,"year": number
@@ -1199,9 +1286,37 @@ isOneToOne: false
 "mfi_partner_stats":
 { Args: { "p_inactive_statuses": (string)[] }; Returns: Json
                            },
+"pilot_funnel":
+{ Args: { "p_since"?: string }; Returns: {
+              "city": string,"stage": string,"total": number
+            }[]
+                           },
 "recompute_profile_rating":
 { Args: { "p_profile_id": string }; Returns: undefined
                            },
+"record_vehicle_sale":
+{ Args: { "p_final_price_xaf": number,"p_introduction_id"?: string,"p_listing_id": string,"p_recorded_by": string,"p_sold_on": string }; Returns: {
+              "agreement_id": string | null,
+"created_at": string,
+"fee_collected_on": string | null,
+"fee_collected_xaf": number,
+"fee_due_xaf": number,
+"fee_note": string | null,
+"fee_percent": number,
+"final_price_xaf": number,
+"id": string,
+"introduction_id": string | null,
+"listing_id": string,
+"recorded_by": string,
+"sold_on": string,
+"updated_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "vehicle_sales"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "show_limit":
 { Args: Record<PropertyKey, never>; Returns: number
                            },

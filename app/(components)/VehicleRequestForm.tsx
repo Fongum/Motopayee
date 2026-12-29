@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useApiError } from '@/i18n/useApiError';
 import { formatXAF } from '@/lib/format';
 import {
+  REQUEST_TIMINGS,
   VEHICLE_REQUEST_BUDGETS,
   VEHICLE_REQUEST_CAMPAIGN,
   VEHICLE_TEXT_MAX,
@@ -82,6 +83,13 @@ export default function VehicleRequestForm({
             financing: data.get('financing') === 'on',
             locale,
           }),
+          request: {
+            details: text('vehicle').replace(/\s+/g, ' '),
+            budget_max_xaf: Number(text('budget')) || undefined,
+            timing: text('timing') || undefined,
+            financing: data.get('financing') === 'on',
+            locale,
+          },
         }),
       });
       if (!response.ok) {
@@ -134,6 +142,13 @@ export default function VehicleRequestForm({
         </select>
       </div>
       <div>
+        <label htmlFor="request-timing" className="field-label text-sm">{t('timing')}</label>
+        <select id="request-timing" name="timing" defaultValue="" className={inputCls}>
+          <option value="">{t('timingUnknown')}</option>
+          {REQUEST_TIMINGS.map((when) => <option key={when} value={when}>{t(`timings.${when}`)}</option>)}
+        </select>
+      </div>
+      <div className="sm:col-span-2">
         <label htmlFor="request-city" className="field-label text-sm">{t('city')}</label>
         <input id="request-city" name="city" maxLength={80} autoComplete="address-level2" className={inputCls} />
       </div>

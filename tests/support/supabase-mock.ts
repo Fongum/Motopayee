@@ -76,6 +76,12 @@ export function createSupabaseMock(
   }
 
   const client = {
+    /** Fixture key: `rpc:function_name`. Calls are recorded as writes. */
+    rpc: (name: string, payload: unknown) => {
+      writes.push({ table: `rpc:${name}`, operation: 'insert', payload });
+      const { data, error } = nextResponse(`rpc:${name}`);
+      return Promise.resolve({ data, error: error ?? null });
+    },
     from: vi.fn((table: string) => builder(table)),
     storage: {
       from: (bucket: string) => ({

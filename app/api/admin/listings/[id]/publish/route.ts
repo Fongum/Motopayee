@@ -35,7 +35,8 @@ const VALID_TRANSITIONS: Record<string, string[]> = {
   media_done: ['inspection_scheduled', 'inspected', 'withdrawn'],
   inspected: ['pricing_review', 'published', 'withdrawn'],
   pricing_review: ['published', 'withdrawn'],
-  published: ['sold', 'withdrawn'],
+  // 'sold' is not here: ../sale records the price and closes the listing together.
+  published: ['withdrawn'],
 };
 
 const ROUTE = '/api/admin/listings/[id]/publish';
