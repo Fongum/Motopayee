@@ -38,9 +38,10 @@ describe('the policy still says what these tests assume', () => {
 describe('publishing enforces the photo requirement', () => {
   it('refuses to publish a sale listing with no photo', () => {
     const route = read('app', 'api', 'admin', 'listings', '[id]', 'publish', 'route.ts');
+    // The refusal itself is exercised in seller-agreements.test.ts.
     expect(route).toMatch(/targetStatus === 'published'/);
     expect(route).toMatch(/from\('media_assets'\)/);
-    expect(route).toMatch(/Cannot publish without at least one photo/);
+    expect(route).toMatch(/publishBlockers\(/);
   });
 
   it('refuses to publish a hire listing with no photo', () => {

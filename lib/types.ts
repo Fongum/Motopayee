@@ -126,6 +126,8 @@ export interface Listing {
   financeable: boolean;
   published_at: string | null;
   sold_at: string | null;
+  ownership_verified_at: string | null;
+  availability_confirmed_at: string | null;
   // Assignments
   field_agent_id: string | null;
   inspector_id: string | null;

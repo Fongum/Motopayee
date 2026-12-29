@@ -8,6 +8,17 @@ import type { Inspection, Listing } from '@/lib/types';
 import { canOpenListingDocuments } from '@/lib/document-access';
 import { fetchDocumentsFor } from '@/lib/documents.server';
 import { DOCUMENT_STAFF_COLUMNS } from '@/lib/documents';
+import {
+  needsAvailabilityCheck, needsLateOwnershipCheck, publishBlockers, standardFeePercent, type PublishBlocker,
+} from '@/lib/seller-agreements';
+import { latestAgreement } from '@/lib/seller-agreements.server';
+import SellerAgreementCard from './SellerAgreementCard';
+
+const BLOCKER_LABELS: Record<PublishBlocker, string> = {
+  ownership: 'la propriété n’est pas vérifiée',
+  agreement: 'l’accord du vendeur n’est pas enregistré',
+  photos: 'il manque au moins une photo',
+};
 
 function formatXAF(amount: number) {
   return new Intl.NumberFormat('fr-CM', { style: 'currency', currency: 'XAF', maximumFractionDigits: 0 }).format(amount);
@@ -22,7 +33,7 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
     .select(`
       *,
       vehicle:vehicles(*),
-      seller:profiles!seller_id(id, email, full_name, phone),
+      seller:profiles!seller_id(id, email, full_name, phone, role),
       field_agent:profiles!field_agent_id(id, email, full_name),
       inspector:profiles!inspector_id(id, email, full_name),
       verifier:profiles!verifier_id(id, email, full_name),
@@ -35,7 +46,7 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
   if (!data) notFound();
 
   const listing = data as unknown as Listing & {
-    seller?: { id: string; email: string; full_name?: string; phone?: string };
+    seller?: { id: string; email: string; full_name?: string; phone?: string; role: string };
     field_agent?: { id: string; email: string; full_name?: string } | null;
     inspector?: { id: string; email: string; full_name?: string } | null;
     verifier?: { id: string; email: string; full_name?: string } | null;
@@ -46,6 +57,18 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
   // Fetched separately: documents is polymorphic and cannot be embedded.
   listing.documents = await fetchDocumentsFor('listing', params.id, DOCUMENT_STAFF_COLUMNS) as unknown as typeof listing.documents;
   const canOpenDocuments = canOpenListingDocuments(user, listing);
+  const [agreementResult, photos] = await Promise.all([
+    latestAgreement(params.id),
+    supabaseAdmin.from('media_assets').select('id', { count: 'exact', head: true }).eq('listing_id', params.id).eq('asset_type', 'photo'),
+  ]);
+  const agreement = rowOrNull(agreementResult, 'admin/listings/[id] agreement');
+  const missing = publishBlockers({
+    ownershipVerifiedAt: listing.ownership_verified_at,
+    agreement,
+    photoCount: photos.count ?? 0,
+  });
+  const closed = listing.status === 'sold' || listing.status === 'withdrawn';
+  const lateOwnershipCheck = needsLateOwnershipCheck(listing);
   const v = listing.vehicle;
   const latestInspection = (listing.inspections ?? []).length > 0
     ? [...(listing.inspections ?? [])].sort((a, b) => (
@@ -204,11 +227,52 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
         </div>
       )}
 
+      <SellerAgreementCard
+        listingId={listing.id}
+        sellerName={listing.seller?.full_name ?? ''}
+        agreement={agreement}
+        standardFee={standardFeePercent(listing.seller?.role)}
+        canChangeFee={isAdminRole(user.role)}
+        open={!closed}
+      />
+
+      {listing.status === 'published' && (
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 className="font-semibold text-gray-900">Disponibilité</h2>
+            <p className={`mt-1 text-sm ${needsAvailabilityCheck(listing) ? 'font-medium text-amber-700' : 'text-gray-600'}`}>
+              {listing.availability_confirmed_at
+                ? `Confirmée le ${new Date(listing.availability_confirmed_at).toLocaleDateString('fr-FR')}`
+                : 'Jamais confirmée'}
+              {needsAvailabilityCheck(listing) && '. Appelez le vendeur.'}
+            </p>
+          </div>
+          <form method="POST" action={`/api/admin/listings/${listing.id}/availability`}>
+            <button type="submit" className="rounded-lg border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-800 hover:bg-gray-50">
+              Toujours disponible
+            </button>
+          </form>
+        </div>
+      )}
+
       {/* Action buttons */}
       <div className="bg-white border border-gray-200 rounded-2xl p-6">
         <h2 className="font-semibold text-gray-900 mb-4">Actions</h2>
+        {!closed && missing.length > 0 && (
+          <p className="mb-4 text-sm text-amber-700">
+            Publication impossible pour l&apos;instant : {missing.map((m) => BLOCKER_LABELS[m]).join(' ; ')}.
+          </p>
+        )}
         <div className="flex flex-wrap gap-3">
-          {listing.status === 'ownership_submitted' && (
+          {listing.status === 'draft' && isAdminRole(user.role) && (
+            <StatusActionButton
+              listingId={listing.id}
+              targetStatus="ownership_submitted"
+              label="Envoyer en vérification"
+              className="bg-[#1a3a6b] text-white hover:bg-[#132a4d]"
+            />
+          )}
+          {(listing.status === 'ownership_submitted' || (lateOwnershipCheck && isAdminRole(user.role))) && (
             <StatusActionButton
               listingId={listing.id}
               targetStatus="ownership_verified"
@@ -224,10 +288,7 @@ export default async function AdminListingDetailPage(props: { params: Promise<{ 
               className="bg-purple-600 text-white hover:bg-purple-700"
             />
           )}
-          {listing.status === 'inspected' && isAdminRole(user.role) && (
-            <PublishButton listingId={listing.id} />
-          )}
-          {listing.status === 'pricing_review' && isAdminRole(user.role) && (
+          {['inspected', 'pricing_review'].includes(listing.status) && missing.length === 0 && isAdminRole(user.role) && (
             <PublishButton listingId={listing.id} />
           )}
           {/* A vehicle that has sold has to leave the browse results. Until

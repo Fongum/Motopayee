@@ -12,6 +12,8 @@ import { vi } from 'vitest';
 export interface TableResponse {
   data: unknown;
   error?: unknown;
+  /** What a `count: 'exact'` query reports. */
+  count?: number;
 }
 
 export interface RecordedWrite {
@@ -48,8 +50,8 @@ export function createSupabaseMock(
 
   function builder(table: string) {
     const settle = () => {
-      const { data, error } = nextResponse(table);
-      return Promise.resolve({ data, error: error ?? null });
+      const { data, error, count } = nextResponse(table);
+      return Promise.resolve({ data, error: error ?? null, count: count ?? null });
     };
 
     const chain: Record<string, unknown> = {
