@@ -151,7 +151,7 @@ export default async function ListingsPage(props: { searchParams: Promise<RawSea
           {/* Filters — wrapped in Suspense because SearchFilters uses useSearchParams */}
           <Suspense fallback={<div className="h-24 bg-white rounded-lg border border-slate-200 mb-6" />}>
             <div className="mb-6">
-              <SearchFilters total={total} />
+              <SearchFilters total={failed ? null : total} />
             </div>
           </Suspense>
 
